@@ -1,0 +1,38 @@
+const MILLISECONDS_PER_SECOND = 1000
+const SECONDS_PER_MINUTE = 60
+const SECONDS_PER_HOUR = 3600
+const SECONDS_PER_DAY = 86400
+
+export function toWholeSeconds(milliseconds: number): number {
+  return Math.max(0, Math.floor(milliseconds / MILLISECONDS_PER_SECOND))
+}
+
+export function formatElapsedTime(elapsedMilliseconds: number): string {
+  const totalSeconds = toWholeSeconds(elapsedMilliseconds)
+  const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR)
+  const minutes = Math.floor((totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE)
+  const seconds = totalSeconds % SECONDS_PER_MINUTE
+  const minutesAndSeconds = `${padToTwoDigits(minutes)}:${padToTwoDigits(seconds)}`
+  return hours > 0 ? `${hours}:${minutesAndSeconds}` : minutesAndSeconds
+}
+
+export function formatDayMonthYear(date: Date): string {
+  const day = padToTwoDigits(date.getDate())
+  const month = padToTwoDigits(date.getMonth() + 1)
+  return `${day}.${month}.${date.getFullYear()}`
+}
+
+export function toFractionOfDay(milliseconds: number): number {
+  return toWholeSeconds(milliseconds) / SECONDS_PER_DAY
+}
+
+export function toTimeOfDayFraction(timestamp: number): number {
+  const date = new Date(timestamp)
+  const secondsSinceMidnight =
+    date.getHours() * SECONDS_PER_HOUR + date.getMinutes() * SECONDS_PER_MINUTE + date.getSeconds()
+  return secondsSinceMidnight / SECONDS_PER_DAY
+}
+
+function padToTwoDigits(value: number): string {
+  return String(value).padStart(2, '0')
+}
