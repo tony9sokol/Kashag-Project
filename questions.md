@@ -29,8 +29,5 @@ Each question lists the choice currently implemented.
 9. **Wording and branding.** The original public app avoids military terms.
    - Current choice: neutral name "טיימר ריצה", Hebrew right-to-left UI, stopwatch icon, the word "הזנקה" for group starts.
 
-10. **Linter.** The skill names ESLint; the Vite template ships with oxlint.
-    - Current choice: oxlint with `rules-of-hooks` and `exhaustive-deps` as errors.
-
-11. **Hosting.** Not deployed anywhere and not pushed.
+10. **Hosting.** Not deployed anywhere and not pushed.
     - Current choice: local git repository only.
