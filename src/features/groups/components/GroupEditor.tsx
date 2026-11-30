@@ -1,25 +1,23 @@
+import type { Group } from '../group'
 import type { GroupListActions } from '../useGroupList'
-import { GroupEditorRow } from './GroupEditorRow'
+import { GroupCard } from './GroupCard'
 import { NewGroupForm } from './NewGroupForm'
 
-interface GroupEditorProps extends GroupListActions {
-  groupNames: string[]
+interface GroupEditorProps {
+  groups: Group[]
+  actions: GroupListActions
   onClose: () => void
 }
 
-export function GroupEditor({ groupNames, addGroup, removeGroup, moveGroupUp, onClose }: GroupEditorProps) {
+export function GroupEditor({ groups, actions, onClose }: GroupEditorProps) {
   return (
-    <section className="card group-editor" aria-label="עריכת קבוצות">
-      <NewGroupForm groupNames={groupNames} addGroup={addGroup} />
-      <ul className="group-editor-list">
-        {groupNames.map((groupName, index) => (
-          <GroupEditorRow
-            key={groupName}
-            groupName={groupName}
-            canMoveUp={index > 0}
-            onRemove={() => removeGroup(groupName)}
-            onMoveUp={() => moveGroupUp(groupName)}
-          />
+    <section className="group-editor" aria-label="עריכת קבוצות">
+      <div className="card">
+        <NewGroupForm groups={groups} addGroup={actions.addGroup} />
+      </div>
+      <ul className="group-card-list">
+        {groups.map((group, index) => (
+          <GroupCard key={group.name} group={group} groups={groups} canMoveUp={index > 0} actions={actions} />
         ))}
       </ul>
       <button type="button" className="wide-button" onClick={onClose}>

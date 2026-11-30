@@ -4,7 +4,7 @@ A phone-first React app for timing a group run: manage start groups, start them 
 
 ## Features
 
-- **Groups**: add, remove and reorder start groups (up to 20). Editing is available before the first start.
+- **Groups**: add, rename, reorder and remove start groups (up to 20). Removing takes two taps. Each group holds a list of runner names, typed or pasted one per line. Editing is available before the first start.
 - **Starts**: select one or more groups (or all waiting groups) and press start. A 10 second countdown with beeps and vibration follows, and can be cancelled. The start time is fixed at press time plus 10 seconds. Started groups show their elapsed time. Tapping a started group twice cancels its start.
 - **Finishes**: the finish button records a timestamp and gives it the next running number. The list shows each finish with its time since the first start.
 - **Two-tap actions**: undo last finish, end measurement, and new measurement.

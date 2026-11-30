@@ -12,7 +12,7 @@ Each question lists the choice currently implemented.
    - Current choice: export raw finish times since the first start, plus the start offset of every group. Option for later: let the timer operator tag each finish with a group.
 
 4. **Where groups come from.** The original loads start groups from the sheet.
-   - Current choice: groups are typed in the app and saved on the device. Editing is allowed only before the first start.
+   - Current choice: groups and their runner names are typed or pasted in the app and saved on the device. Editing (including runner names) is allowed only before the first start. A runner name may appear in more than one group.
 
 5. **Email export.** The original could email the Excel file.
    - Current choice: download only. Email needs a server.

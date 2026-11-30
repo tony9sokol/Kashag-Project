@@ -1,45 +1,45 @@
-export const MAXIMUM_GROUP_COUNT = 20
+import { canAddGroup, canRenameGroup, createGroup, type Group } from './group'
 
 export type GroupListAction =
   | { type: 'groupAdded'; groupName: string }
   | { type: 'groupRemoved'; groupName: string }
   | { type: 'groupMovedUp'; groupName: string }
+  | { type: 'groupRenamed'; groupName: string; newGroupName: string }
+  | { type: 'runnerNamesReplaced'; groupName: string; runnerNames: string[] }
 
-export function groupListReducer(groupNames: string[], action: GroupListAction): string[] {
+export function groupListReducer(groups: Group[], action: GroupListAction): Group[] {
   switch (action.type) {
     case 'groupAdded':
-      return addGroup(groupNames, action.groupName)
+      return canAddGroup(groups, action.groupName) ? [...groups, createGroup(action.groupName)] : groups
     case 'groupRemoved':
-      return groupNames.filter((groupName) => groupName !== action.groupName)
+      return groups.filter((group) => group.name !== action.groupName)
     case 'groupMovedUp':
-      return moveGroupUp(groupNames, action.groupName)
+      return moveGroupUp(groups, action.groupName)
+    case 'groupRenamed':
+      return renameGroup(groups, action.groupName, action.newGroupName)
+    case 'runnerNamesReplaced':
+      return updateGroup(groups, action.groupName, (group) => ({ ...group, runnerNames: action.runnerNames }))
   }
 }
 
-export function canAddGroup(groupNames: string[], groupName: string): boolean {
-  const trimmedName = groupName.trim()
-  return trimmedName !== '' && !groupNames.includes(trimmedName) && groupNames.length < MAXIMUM_GROUP_COUNT
-}
-
-export function parseStoredGroupNames(storedValue: unknown): string[] | null {
-  if (!Array.isArray(storedValue)) return null
-  return storedValue.every((item) => typeof item === 'string') ? storedValue : null
-}
-
-export function createEmptyGroupList(): string[] {
+export function createEmptyGroupList(): Group[] {
   return []
 }
 
-function addGroup(groupNames: string[], groupName: string): string[] {
-  if (!canAddGroup(groupNames, groupName)) return groupNames
-  return [...groupNames, groupName.trim()]
+function renameGroup(groups: Group[], groupName: string, newGroupName: string): Group[] {
+  if (!canRenameGroup(groups, groupName, newGroupName)) return groups
+  return updateGroup(groups, groupName, (group) => ({ ...group, name: newGroupName.trim() }))
 }
 
-function moveGroupUp(groupNames: string[], groupName: string): string[] {
-  const index = groupNames.indexOf(groupName)
-  if (index <= 0) return groupNames
-  const reordered = [...groupNames]
-  reordered[index - 1] = groupName
-  reordered[index] = groupNames[index - 1]
+function updateGroup(groups: Group[], groupName: string, update: (group: Group) => Group): Group[] {
+  return groups.map((group) => (group.name === groupName ? update(group) : group))
+}
+
+function moveGroupUp(groups: Group[], groupName: string): Group[] {
+  const index = groups.findIndex((group) => group.name === groupName)
+  if (index <= 0) return groups
+  const reordered = [...groups]
+  reordered[index - 1] = groups[index]
+  reordered[index] = groups[index - 1]
   return reordered
 }

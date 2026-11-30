@@ -5,9 +5,11 @@ interface TwoStepButtonProps {
   confirmationLabel: string
   onConfirm: () => void
   isDanger?: boolean
+  className?: string
 }
 
-export function TwoStepButton({ label, confirmationLabel, onConfirm, isDanger = false }: TwoStepButtonProps) {
+export function TwoStepButton(props: TwoStepButtonProps) {
+  const { label, confirmationLabel, onConfirm, isDanger = false, className: baseClassName = 'control-button' } = props
   const { armedValue, arm, disarm } = useTemporaryArming<true>()
   const isArmed = armedValue === true
 
@@ -20,7 +22,7 @@ export function TwoStepButton({ label, confirmationLabel, onConfirm, isDanger = 
     onConfirm()
   }
 
-  const className = ['control-button', isDanger ? 'danger' : '', isArmed ? 'armed' : ''].join(' ').trim()
+  const className = [baseClassName, isDanger ? 'danger' : '', isArmed ? 'armed' : ''].join(' ').trim()
   return (
     <button type="button" className={className} onClick={handleClick}>
       {isArmed ? confirmationLabel : label}

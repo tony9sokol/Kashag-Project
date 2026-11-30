@@ -332,13 +332,13 @@ h1 {
   font-size: 15px;
 }
 
-.new-group-form {
+.inline-form {
   display: flex;
   gap: 8px;
-  margin-bottom: 12px;
 }
 
-.new-group-form input {
+.inline-form input,
+.runner-names textarea {
   flex: 1;
   min-width: 0;
   border: 1px solid var(--line);
@@ -350,8 +350,7 @@ h1 {
   user-select: text;
 }
 
-.new-group-form button,
-.group-editor-actions button {
+.inline-form button {
   border: 0;
   border-radius: 12px;
   background: var(--blue);
@@ -359,37 +358,75 @@ h1 {
   padding: 10px 14px;
 }
 
-.new-group-form button:disabled,
-.group-editor-actions button:disabled {
+.inline-form button.secondary {
+  background: var(--fill);
+  color: var(--blue);
+}
+
+.inline-form button:disabled {
   background: var(--fill);
   color: var(--secondary-text);
 }
 
-.group-editor-list {
+.group-card-list {
   list-style: none;
   margin: 0 0 12px;
   padding: 0;
 }
 
-.group-editor-row {
+.group-card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
-  border-bottom: 0.5px solid var(--line);
+  gap: 8px;
 }
 
-.group-editor-actions {
+.group-card-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.group-card-actions {
   display: flex;
+  flex: none;
   gap: 6px;
 }
 
-.group-editor-actions button {
+.group-card-actions button {
+  border: 0;
+  border-radius: 12px;
   background: var(--fill);
   color: var(--blue);
-  padding: 8px 12px;
+  font-size: 14px;
+  padding: 8px 10px;
 }
 
-.group-editor-actions button.danger {
+.group-card-actions button:disabled {
+  color: var(--secondary-text);
+}
+
+.group-card-actions button.danger {
   color: var(--red);
+}
+
+.group-card-actions button.armed {
+  background: var(--red);
+  color: #fff;
+}
+
+.runner-names {
+  margin-top: 10px;
+}
+
+.runner-names summary {
+  color: var(--blue);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.runner-names textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  resize: vertical;
 }

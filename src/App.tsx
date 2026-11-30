@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ExportButton } from './features/export/components/ExportButton'
 import { GroupEditor } from './features/groups/components/GroupEditor'
+import { getGroupNames } from './features/groups/group'
 import { useGroupList } from './features/groups/useGroupList'
 import { FinishButton } from './features/measurement/components/FinishButton'
 import { FinishList } from './features/measurement/components/FinishList'
@@ -12,7 +13,7 @@ import { useMeasurement } from './features/measurement/useMeasurement'
 import { useScreenWakeLock } from './shared/useScreenWakeLock'
 
 export function App() {
-  const { groupNames, ...groupActions } = useGroupList()
+  const { groups, ...groupActions } = useGroupList()
   const { measurement, ...measurementActions } = useMeasurement()
   const [isEditingGroups, setIsEditingGroups] = useState(false)
   useScreenWakeLock(isRunning(measurement))
@@ -21,7 +22,7 @@ export function App() {
     return (
       <main className="app">
         <h1>עריכת קבוצות</h1>
-        <GroupEditor groupNames={groupNames} {...groupActions} onClose={() => setIsEditingGroups(false)} />
+        <GroupEditor groups={groups} actions={groupActions} onClose={() => setIsEditingGroups(false)} />
       </main>
     )
   }
@@ -33,7 +34,7 @@ export function App() {
       ) : (
         <>
           <StartSection
-            groupNames={groupNames}
+            groupNames={getGroupNames(groups)}
             measurement={measurement}
             actions={measurementActions}
             onEditGroups={() => setIsEditingGroups(true)}

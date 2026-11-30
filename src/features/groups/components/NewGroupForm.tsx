@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { canAddGroup, MAXIMUM_GROUP_COUNT } from '../groupListReducer'
+import { canAddGroup, MAXIMUM_GROUP_COUNT, type Group } from '../group'
 
 interface NewGroupFormProps {
-  groupNames: string[]
+  groups: Group[]
   addGroup: (groupName: string) => void
 }
 
-export function NewGroupForm({ groupNames, addGroup }: NewGroupFormProps) {
+export function NewGroupForm({ groups, addGroup }: NewGroupFormProps) {
   const [newGroupName, setNewGroupName] = useState('')
-  const isAddAllowed = canAddGroup(groupNames, newGroupName)
+  const isAddAllowed = canAddGroup(groups, newGroupName)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -18,7 +18,7 @@ export function NewGroupForm({ groupNames, addGroup }: NewGroupFormProps) {
   }
 
   return (
-    <form className="new-group-form" onSubmit={handleSubmit}>
+    <form className="inline-form" onSubmit={handleSubmit}>
       <input
         aria-label="שם קבוצה חדשה"
         placeholder={`שם קבוצה (עד ${MAXIMUM_GROUP_COUNT} קבוצות)`}
