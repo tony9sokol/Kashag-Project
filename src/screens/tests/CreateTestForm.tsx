@@ -19,7 +19,7 @@ export function CreateTestForm() {
 
   async function handleCreate(values: CreateTestValues) {
     const testId = await createTest({ name: values.name, kind: 'alon' })
-    await navigate(`/tests/${testId}/roster`)
+    await navigate(`/tests/${testId}/settings`)
   }
 
   return (

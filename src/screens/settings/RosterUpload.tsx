@@ -1,51 +1,61 @@
 import { useState, type ChangeEvent } from 'react'
 import { useToast } from '../../components/toast/toastContext'
 import type { TestData } from '../../db/schema'
-import { importRosterRows } from '../../import/importRoster'
+import { replaceRoster } from '../../import/importRoster'
 import { parseRosterFile } from '../../import/parseRosterFile'
 import { buildRosterTemplate, TEMPLATE_FILE_NAME } from '../../import/rosterTemplate'
-import { buildRosterPreview, type RosterPreview } from '../../import/validateRosterRows'
+import { buildRosterPreview, type RosterPreview as RosterPreviewData } from '../../import/validateRosterRows'
 import { downloadFile } from '../../lib/downloadFile'
-import { RosterPreviewTable } from './RosterPreviewTable'
+import { RosterPreview } from './RosterPreview'
 
-export function RosterImportPanel({ testData }: { testData: TestData }) {
+export function RosterUpload({ testData }: { testData: TestData }) {
   const showToast = useToast()
-  const [preview, setPreview] = useState<RosterPreview | null>(null)
+  const [preview, setPreview] = useState<RosterPreviewData | null>(null)
 
   async function handleFileChosen(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
     try {
-      setPreview(buildRosterPreview(await parseRosterFile(file), testData))
+      setPreview(buildRosterPreview(await parseRosterFile(file), testData.teams))
     } catch {
       showToast('לא הצלחנו לקרוא את הקובץ. שומרים כ-xlsx או csv ומנסים שוב.', 'error')
     }
   }
 
-  async function handleImport() {
+  async function handleReplace() {
     if (!preview?.isReadable) return
-    const importedCount = await importRosterRows(testData.test.id, preview.rows)
-    showToast(`נוספו ${importedCount} חיילים`)
+    await replaceRoster(testData.test.id, preview.rows)
+    showToast(`הרשימה הוחלפה: ${preview.rows.length} חיילים`)
     setPreview(null)
   }
 
   return (
-    <details className="card import-panel">
-      <summary>ייבוא רשימה מאקסל או CSV</summary>
+    <div className="roster-upload">
       <div className="control-row">
         <button type="button" className="control-button" onClick={() => void downloadTemplate()}>
           הורדת תבנית
         </button>
         <label className="control-button file-button">
-          בחירת קובץ
-          <input type="file" accept=".xlsx,.csv,.txt" onChange={(event) => void handleFileChosen(event)} hidden />
+          העלאת קובץ
+          <input
+            type="file"
+            aria-label="קובץ רשימה"
+            accept=".xlsx,.csv,.txt"
+            onChange={(event) => void handleFileChosen(event)}
+            hidden
+          />
         </label>
       </div>
       {preview && (
-        <RosterPreviewTable preview={preview} onImport={() => void handleImport()} onCancel={() => setPreview(null)} />
+        <RosterPreview
+          preview={preview}
+          testData={testData}
+          onReplace={() => void handleReplace()}
+          onCancel={() => setPreview(null)}
+        />
       )}
-    </details>
+    </div>
   )
 }
 

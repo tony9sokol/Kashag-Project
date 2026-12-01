@@ -1,19 +1,22 @@
 import { createId, database } from '../db/database'
-import type { Team } from '../db/schema'
+import type { Soldier, Team } from '../db/schema'
 import { parseGender } from '../db/soldierValidation'
-import { addSoldiers, type SoldierInput } from '../db/soldiersRepository'
+import { normalizeSoldierName } from '../db/soldiersRepository'
+import { planRosterReplacement } from './rosterReplacement'
 import { findTeam, type PreviewRow } from './validateRosterRows'
 
-export async function importRosterRows(testId: string, previewRows: PreviewRow[]): Promise<number> {
-  const validRows = previewRows.filter((row) => row.errors.length === 0)
+export async function replaceRoster(testId: string, rows: PreviewRow[]): Promise<void> {
+  if (rows.some((row) => row.errors.length > 0)) throw new Error('Roster rows have errors')
   await database.transaction('rw', database.teams, database.soldiers, async () => {
-    const teams = await ensureTeams(testId, validRows)
-    await addSoldiers(
-      testId,
-      validRows.map((row) => toSoldierInput(row, teams)),
-    )
+    const teams = await ensureTeams(testId, rows)
+    const soldiers = await database.soldiers.where('testId').equals(testId).toArray()
+    const plan = planRosterReplacement(rows, teams, soldiers)
+    await database.soldiers.bulkDelete(plan.removed.map((soldier) => soldier.id))
+    await database.soldiers.bulkPut([
+      ...plan.kept.map(({ row, soldier }) => buildSoldier(testId, row, teams, soldier)),
+      ...plan.added.map((row) => buildSoldier(testId, row, teams, null)),
+    ])
   })
-  return validRows.length
 }
 
 async function ensureTeams(testId: string, rows: PreviewRow[]): Promise<Team[]> {
@@ -27,13 +30,16 @@ async function ensureTeams(testId: string, rows: PreviewRow[]): Promise<Team[]> 
   return teams
 }
 
-function toSoldierInput(row: PreviewRow, teams: Team[]): SoldierInput {
+function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: Soldier | null): Soldier {
   const { values } = row
   return {
-    bib: null,
-    name: values.name,
+    id: existing?.id ?? createId(),
+    testId,
+    bib: existing?.bib ?? null,
+    name: normalizeSoldierName(values.name),
     teamId: findTeam(teams, values.teamName)?.id ?? '',
     gender: parseGender(values.genderText) ?? 'M',
     mark: values.mark || null,
+    updatedAt: Date.now(),
   }
 }

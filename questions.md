@@ -14,11 +14,11 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 
 3. Supabase client, SQL migrations, RLS policies, RPCs (`join_test`, `save_soldier`), Realtime, the outbox and sync worker, the synced / pending / offline badge, and the keep-alive for the free tier.
 4. Sign-in: trainer magic link, commander join link with an anonymous session, the Join screen, "copy join link", and trainer / commander permissions. Every screen is available to whoever holds the phone.
-5. The conflict rules (`num_taken`, `cadet_taken`, `moved`) run in the local database transaction instead of a Postgres function.
+5. The plan's conflict rules (`num_taken`, `cadet_taken`, `moved`) are not used: soldiers are only loaded from a file, which replaces the whole list in one transaction, and a soldier appearing twice in a file is a row error.
 
 ## Decisions made while building
 
-6. **Numbers are given after the finish.** Registration and import have no number. Pressing סיום records the next number and the time; in the "שמות" tab, tapping a number gives it a soldier. Giving a number that another soldier holds moves it. Undo last and a new measurement take the numbers back. The run time is the finish time minus the start of the soldier's team wave.
+6. **Numbers are given after the finish.** The soldier list file has no number. Pressing סיום records the next number and the time; in the "שמות" tab, tapping a number gives it a soldier. Giving a number that another soldier holds moves it. Undo last and a new measurement take the numbers back. The run time is the finish time minus the start of the soldier's team wave.
 7. **End of measurement** is stored on the test (`timerEndedAt`), a field the plan's data model does not list. "New measurement" soft-deletes the waves and finishes.
 8. **One timer device** is enforced with `timerDeviceId` on the test. It only matters once tests sync between phones.
 9. **Run only.** Stations, push-ups and the per-track thresholds are not part of the app. Scoring, results and the export cover the 3 km run.
@@ -31,3 +31,4 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 15. **Not added:** the Playwright offline run, the military-term build check (the repository is local and private), and deployment.
 16. The earlier "groups with runner names" screens are replaced by teams, waves and the roster.
 17. `npm audit` reports moderate issues in `workbox-build` (build-time only, used by `vite-plugin-pwa`). Nothing from it ships in the app.
+19. **Soldier list from a file only.** The list lives in "הגדרות" and is replaced as a whole by uploading Excel or CSV. Soldiers are matched to the existing list by name and team, so they keep their finish number; soldiers missing from the new file are removed together with their number. Uploading is the only way to add, change or remove soldiers.

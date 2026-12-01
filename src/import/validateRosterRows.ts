@@ -1,4 +1,4 @@
-import type { Soldier, Team } from '../db/schema'
+import type { Team } from '../db/schema'
 import { isKnownMark, parseGender } from '../db/soldierValidation'
 import { normalizeSoldierName } from '../db/soldiersRepository'
 import { ROSTER_COLUMNS, type RosterField } from './rosterColumns'
@@ -13,12 +13,7 @@ export interface PreviewRow {
 
 export type RosterPreview = { isReadable: true; rows: PreviewRow[] } | { isReadable: false; missingHeaders: string[] }
 
-interface ExistingRoster {
-  teams: Team[]
-  soldiers: Soldier[]
-}
-
-export function buildRosterPreview(cells: string[][], existing: ExistingRoster): RosterPreview {
+export function buildRosterPreview(cells: string[][], teams: Team[]): RosterPreview {
   const [headerRow = [], ...dataRows] = cells
   const columnIndexes = mapColumnIndexes(headerRow)
   const missingHeaders = ROSTER_COLUMNS.filter((column) => column.isRequired && columnIndexes[column.field] === -1)
@@ -29,7 +24,7 @@ export function buildRosterPreview(cells: string[][], existing: ExistingRoster):
     values: readRowValues(row, columnIndexes),
     errors: [],
   }))
-  return { isReadable: true, rows: rows.map((row) => ({ ...row, errors: validateRow(row, rows, existing) })) }
+  return { isReadable: true, rows: rows.map((row) => ({ ...row, errors: validateRow(row, rows, teams) })) }
 }
 
 function mapColumnIndexes(headerRow: string[]): Record<RosterField, number> {
@@ -46,11 +41,9 @@ function readRowValues(row: string[], columnIndexes: Record<RosterField, number>
   ) as RosterRowValues
 }
 
-function validateRow(row: PreviewRow, allRows: PreviewRow[], existing: ExistingRoster): string[] {
-  const { values } = row
-  const errors = validateFields(values, existing.teams)
+function validateRow(row: PreviewRow, allRows: PreviewRow[], teams: Team[]): string[] {
+  const errors = validateFields(row.values, teams)
   if (isCadetRepeatedInFile(row, allRows)) errors.push('החייל מופיע פעמיים בקובץ')
-  if (isCadetAlreadyRegistered(values, existing)) errors.push('החייל כבר רשום בצוות')
   return errors
 }
 
@@ -73,12 +66,6 @@ function isCadetRepeatedInFile(row: PreviewRow, allRows: PreviewRow[]): boolean 
       normalizeSoldierName(other.values.name) === name &&
       other.values.teamName.trim() === teamName,
   )
-}
-
-function isCadetAlreadyRegistered(values: RosterRowValues, existing: ExistingRoster): boolean {
-  const team = findTeam(existing.teams, values.teamName)
-  const name = normalizeSoldierName(values.name)
-  return team !== undefined && existing.soldiers.some((soldier) => soldier.teamId === team.id && soldier.name === name)
 }
 
 export function findTeam(teams: Team[], teamName: string): Team | undefined {

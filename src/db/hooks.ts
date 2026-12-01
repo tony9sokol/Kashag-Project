@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { database } from './database'
-import type { Gender, StartWave, Test, TestData } from './schema'
+import type { StartWave, Test, TestData } from './schema'
 
 export function useTests(): Test[] | undefined {
   return useLiveQuery(() => database.tests.orderBy('createdAt').reverse().toArray())
@@ -8,28 +8,6 @@ export function useTests(): Test[] | undefined {
 
 export function useTestData(testId: string): TestData | null | undefined {
   return useLiveQuery(() => loadTestData(testId), [testId])
-}
-
-export interface KnownSoldier {
-  name: string
-  gender: Gender
-  teamName: string
-}
-
-export function useKnownSoldiers(): KnownSoldier[] {
-  return useLiveQuery(loadKnownSoldiers) ?? []
-}
-
-async function loadKnownSoldiers(): Promise<KnownSoldier[]> {
-  const [soldiers, teams] = await Promise.all([database.soldiers.toArray(), database.teams.toArray()])
-  const teamNamesById = new Map(teams.map((team) => [team.id, team.name]))
-  return soldiers
-    .sort((first, second) => second.updatedAt - first.updatedAt)
-    .map((soldier) => ({
-      name: soldier.name,
-      gender: soldier.gender,
-      teamName: teamNamesById.get(soldier.teamId) ?? '',
-    }))
 }
 
 export async function loadTestData(testId: string): Promise<TestData | null> {

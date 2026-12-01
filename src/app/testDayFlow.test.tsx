@@ -18,30 +18,19 @@ function renderApp() {
   )
 }
 
-async function createTestWithTeams() {
+const ROSTER_CSV = ['שם מלא,צוות,פלוגה,מין,סימון', 'דנה כהן,11,א,בת,', 'אורי לוי,21,ב,בן,'].join('\n')
+
+async function createTestWithRoster() {
   fireEvent.change(await screen.findByLabelText('מבחן חדש'), { target: { value: 'מחזור מרץ' } })
   fireEvent.click(screen.getByRole('button', { name: 'יצירה' }))
-  fireEvent.click(await screen.findByRole('link', { name: 'הגדרות' }))
-  await addTeam('11', 'א')
-  await addTeam('21', 'ב')
-}
-
-async function addTeam(teamName: string, company: string) {
-  fireEvent.change(await screen.findByLabelText('שם צוות'), { target: { value: teamName } })
-  fireEvent.change(screen.getByLabelText('פלוגה'), { target: { value: company } })
-  fireEvent.click(screen.getByRole('button', { name: 'הוספה' }))
-  await screen.findByRole('button', { name: `עריכת צוות ${teamName}` })
-}
-
-async function registerSoldier(name: string, teamOption: string) {
-  fireEvent.click(screen.getByRole('link', { name: 'רישום' }))
-  fireEvent.change(await screen.findByLabelText('שם מלא'), { target: { value: name } })
-  fireEvent.change(screen.getByLabelText('צוות'), {
-    target: { value: screen.getByRole('option', { name: teamOption }).getAttribute('value') },
-  })
-  fireEvent.click(screen.getByRole('radio', { name: 'בן' }))
-  fireEvent.click(screen.getByRole('button', { name: 'שמירה' }))
-  await within(await screen.findByRole('list', { name: 'רשומים' })).findByText(name)
+  const fileInput = await screen.findByLabelText('קובץ רשימה')
+  fireEvent.change(fileInput, { target: { files: [new File([ROSTER_CSV], 'roster.csv', { type: 'text/csv' })] } })
+  expect(await screen.findByText(/2 חיילים בקובץ: 2 חדשים, 0 נשארים, 0 יוסרו/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'החלפת הרשימה' }))
+  fireEvent.click(screen.getByRole('button', { name: 'להחליף?' }))
+  const roster = await screen.findByRole('list', { name: 'רשומים' })
+  await within(roster).findByText('דנה כהן')
+  expect(within(roster).getByText('אורי לוי')).toBeInTheDocument()
 }
 
 async function startWave(company: string, pressTime: number) {
@@ -88,9 +77,7 @@ describe('test day flow', () => {
 
   it('times from the wave of the soldier given to a finish number', async () => {
     renderApp()
-    await createTestWithTeams()
-    await registerSoldier('דנה כהן', 'צוות 11 · פלוגה א')
-    await registerSoldier('אורי לוי', 'צוות 21 · פלוגה ב')
+    await createTestWithRoster()
     await runTwoWaves()
     await pressFinish(SECOND_WAVE_START + 650_000, 1)
 
@@ -111,9 +98,7 @@ describe('test day flow', () => {
 
   it('moves a number to another soldier and frees it on undo', async () => {
     renderApp()
-    await createTestWithTeams()
-    await registerSoldier('דנה כהן', 'צוות 11 · פלוגה א')
-    await registerSoldier('אורי לוי', 'צוות 21 · פלוגה ב')
+    await createTestWithRoster()
     await runTwoWaves()
     await pressFinish(FIRST_WAVE_START + 700_000, 1)
     await pressFinish(FIRST_WAVE_START + 710_000, 2)

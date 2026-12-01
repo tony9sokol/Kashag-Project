@@ -939,3 +939,11 @@ details[open] > summary::after {
 .card.plain-list {
   padding: 4px 12px;
 }
+
+.roster-section .control-button {
+  background: var(--fill);
+}
+
+.roster-section .hint-text {
+  margin: 0 0 12px;
+}

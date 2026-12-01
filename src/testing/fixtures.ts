@@ -1,6 +1,5 @@
-import { database } from '../db/database'
+import { createId, database } from '../db/database'
 import type { Gender, Team } from '../db/schema'
-import { saveSoldier } from '../db/soldiersRepository'
 import { addTeam } from '../db/teamsRepository'
 import { createTest } from '../db/testsRepository'
 
@@ -21,7 +20,16 @@ export async function registerSoldier(
   bib: number | null,
   gender: Gender = 'M',
 ): Promise<string> {
-  const result = await saveSoldier(testId, { bib, name, teamId: team.id, gender, mark: null }, null)
-  if (!result.isSaved) throw new Error(`Could not register ${name}: ${result.reason}`)
-  return result.soldierId
+  const soldierId = createId()
+  await database.soldiers.add({
+    id: soldierId,
+    testId,
+    bib,
+    name,
+    teamId: team.id,
+    gender,
+    mark: null,
+    updatedAt: Date.now(),
+  })
+  return soldierId
 }
