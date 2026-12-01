@@ -1,4 +1,5 @@
 :root {
+  --phone-width: 430px;
   --background: #f2f2f7;
   --card: #fff;
   --line: #e5e5ea;
@@ -87,7 +88,7 @@ h1 {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 560px;
+  max-width: var(--phone-width);
   min-height: 100vh;
   margin: 0 auto;
   padding: 10px 16px 14px;
@@ -495,7 +496,11 @@ h2.section-title {
 
 .bottom-navigation {
   position: fixed;
-  inset: auto 0 0 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--phone-width);
   display: flex;
   justify-content: center;
   background: var(--card);
@@ -814,7 +819,10 @@ a.wide-button {
 
 .toast-area {
   position: fixed;
-  inset: auto 16px 92px 16px;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(min(100%, var(--phone-width)) - 32px);
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -833,4 +841,19 @@ a.wide-button {
 .toast.error {
   background: var(--red);
   color: #fff;
+}
+
+@media (min-width: 431px) {
+  html {
+    background: var(--fill);
+  }
+
+  body {
+    background: var(--fill);
+  }
+
+  .app {
+    background: var(--background);
+    box-shadow: 0 0 0 0.5px var(--line);
+  }
 }
