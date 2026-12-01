@@ -10,7 +10,7 @@ export function TestsScreen() {
 
   return (
     <main className="app">
-      <h1>טיימר ריצה</h1>
+      <h1>ניהול כש"ג</h1>
       <CreateTestForm />
       <h2 className="section-title">מבחנים פתוחים</h2>
       {tests && openTests.length === 0 && <EmptyState message="אין מבחן פתוח. יוצרים מבחן חדש למעלה." />}
