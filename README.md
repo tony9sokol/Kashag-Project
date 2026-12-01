@@ -6,11 +6,11 @@ A phone-first, offline React + TypeScript PWA for running a fitness test: regist
 
 | Screen | Path | What it does |
 |---|---|---|
-| Tests | `/` | Create a test (teams are copied from the latest test), see open and closed tests, close a test. Closed tests are read-only. |
+| Tests | `/` | Create a test, see open and closed tests, close a test. Closed tests are read-only. |
 | Timer | `/tests/:testId/timer` | Pick teams, whole companies or a start group (כ"מ 1, מתפלל/ת) for a wave and start it: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button records the next number and the time, and the finish list shows each number with its name and time. Undo last, cancel a wave, end measurement and new measurement use a two-tap confirm. Keeps the screen awake. |
 | Names | `/tests/:testId/names` | Every finish number in order. Tapping a number gives it a soldier (name search, only soldiers whose group has started), and the row then shows that soldier's run time from their own wave start. Shows how many numbers have a name. |
 | Results | `/tests/:testId/results` | Row per soldier with number, run time, score and status, coloured by grade. Excel export. |
-| Settings | `/tests/:testId/settings` | Minimum run time, teams and companies, and the soldier list. The list comes only from an Excel or CSV file (downloadable template): uploading a file shows a preview with row errors and how many soldiers are new, stay or will be removed, and replacing takes two taps. A file with errors cannot be applied. Soldiers who stay keep their finish number. There is no adding or removing soldiers by hand. |
+| Settings | `/tests/:testId/settings` | Minimum run time and the soldier list. The list, and with it the teams and companies, comes only from an Excel or CSV file (downloadable template): uploading a file shows a preview with row errors and how many soldiers are new, stay or will be removed, and replacing takes two taps. A file with errors cannot be applied. Soldiers who stay keep their finish number. Teams are created from the file, take the company written there, and are removed when no longer in the file unless they already started a wave. There is no adding or removing soldiers, teams or companies by hand. |
 
 ## Excel export
 

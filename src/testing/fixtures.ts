@@ -1,16 +1,16 @@
 import { createId, database } from '../db/database'
 import type { Gender, Team } from '../db/schema'
-import { addTeam } from '../db/teamsRepository'
 import { createTest } from '../db/testsRepository'
 
 export async function createTestWithTeams(
   teamsByCompany: Record<string, string[]>,
 ): Promise<{ testId: string; teams: Team[] }> {
   const testId = await createTest({ name: 'מחזור בדיקה', kind: 'alon' })
-  for (const [company, teamNames] of Object.entries(teamsByCompany)) {
-    for (const teamName of teamNames) await addTeam(testId, teamName, company)
-  }
-  return { testId, teams: await database.teams.where('testId').equals(testId).toArray() }
+  const teams = Object.entries(teamsByCompany).flatMap(([company, teamNames]) =>
+    teamNames.map((name) => ({ id: createId(), testId, name, company })),
+  )
+  await database.teams.bulkAdd(teams)
+  return { testId, teams }
 }
 
 export async function registerSoldier(

@@ -17,7 +17,7 @@ export function RosterUpload({ testData }: { testData: TestData }) {
     event.target.value = ''
     if (!file) return
     try {
-      setPreview(buildRosterPreview(await parseRosterFile(file), testData.teams))
+      setPreview(buildRosterPreview(await parseRosterFile(file)))
     } catch {
       showToast('לא הצלחנו לקרוא את הקובץ. שומרים כ-xlsx או csv ומנסים שוב.', 'error')
     }

@@ -1,5 +1,5 @@
 import { createId, database } from './database'
-import { DEFAULT_MINIMUM_RUN_SECONDS, type Team, type Test, type TestKind } from './schema'
+import { DEFAULT_MINIMUM_RUN_SECONDS, type Test, type TestKind } from './schema'
 
 export interface NewTestInput {
   name: string
@@ -8,11 +8,7 @@ export interface NewTestInput {
 
 export async function createTest(input: NewTestInput): Promise<string> {
   const test = buildNewTest(input)
-  await database.transaction('rw', database.tests, database.teams, async () => {
-    const teamsToCopy = await findTeamsOfLatestTest()
-    await database.tests.add(test)
-    await database.teams.bulkAdd(teamsToCopy.map((team) => ({ ...team, id: createId(), testId: test.id })))
-  })
+  await database.tests.add(test)
   return test.id
 }
 
@@ -35,10 +31,4 @@ function buildNewTest(input: NewTestInput): Test {
     timerDeviceId: null,
     timerEndedAt: null,
   }
-}
-
-async function findTeamsOfLatestTest(): Promise<Team[]> {
-  const latestTest = await database.tests.orderBy('createdAt').last()
-  if (!latestTest) return []
-  return database.teams.where('testId').equals(latestTest.id).toArray()
 }

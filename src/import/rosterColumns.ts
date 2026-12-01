@@ -10,13 +10,19 @@ interface RosterColumn {
 
 export const ROSTER_COLUMNS: RosterColumn[] = [
   { field: 'name', header: 'שם מלא', isRequired: true, width: 24, explanation: 'שם פרטי ושם משפחה' },
-  { field: 'teamName', header: 'צוות', isRequired: true, width: 10, explanation: 'שם הצוות, כמו במסך הגדרות' },
+  {
+    field: 'teamName',
+    header: 'צוות',
+    isRequired: true,
+    width: 10,
+    explanation: 'שם הצוות. הצוותים והפלוגות נבנים מהקובץ',
+  },
   {
     field: 'company',
     header: 'פלוגה',
-    isRequired: false,
+    isRequired: true,
     width: 12,
-    explanation: 'צריך רק לצוות שעוד לא קיים. הצוות נוצר עם הפלוגה הזו',
+    explanation: 'הפלוגה של הצוות. כל צוות שייך לפלוגה אחת',
   },
   { field: 'genderText', header: 'מין', isRequired: true, width: 8, explanation: 'בן או בת' },
   {

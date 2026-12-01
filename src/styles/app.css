@@ -385,8 +385,7 @@ h1 {
   gap: 8px;
 }
 
-.inline-form input,
-.runner-names textarea {
+.inline-form input {
   flex: 1;
   min-width: 0;
   border: 1px solid var(--line);
@@ -414,69 +413,6 @@ h1 {
 .inline-form button:disabled {
   background: var(--fill);
   color: var(--secondary-text);
-}
-
-.group-card-list {
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 0;
-}
-
-.group-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.group-card-name {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.group-card-actions {
-  display: flex;
-  flex: none;
-  gap: 6px;
-}
-
-.group-card-actions button {
-  border: 0;
-  border-radius: 12px;
-  background: var(--fill);
-  color: var(--blue);
-  font-size: 14px;
-  padding: 8px 10px;
-}
-
-.group-card-actions button:disabled {
-  color: var(--secondary-text);
-}
-
-.group-card-actions button.danger {
-  color: var(--red);
-}
-
-.group-card-actions button.armed {
-  background: var(--red);
-  color: #fff;
-}
-
-.runner-names {
-  margin-top: 10px;
-}
-
-.runner-names summary {
-  color: var(--blue);
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.runner-names textarea {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  resize: vertical;
 }
 
 input,
@@ -635,13 +571,6 @@ h2.section-title {
   gap: 8px;
 }
 
-.team-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto auto;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
 .field-error {
   color: var(--red);
   font-size: 14px;
@@ -715,8 +644,7 @@ a.wide-button {
   font-weight: 700;
 }
 
-.import-panel summary,
-.runner-names summary {
+.import-panel summary {
   color: var(--blue);
   cursor: pointer;
 }
@@ -860,8 +788,7 @@ a.wide-button {
 input,
 select,
 textarea,
-.inline-form button,
-.team-form button {
+.inline-form button {
   min-height: 44px;
 }
 
@@ -874,18 +801,6 @@ select {
   background-repeat: no-repeat;
   background-position: left 14px center;
   background-size: 12px 8px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.field-label {
-  font-size: 13px;
-  color: var(--secondary-text);
-  padding-inline-start: 4px;
 }
 
 .segment {
@@ -930,14 +845,6 @@ details > summary::after {
 
 details[open] > summary::after {
   transform: rotate(180deg);
-}
-
-.team-form {
-  align-items: start;
-}
-
-.team-form .field-error {
-  grid-column: 1 / -1;
 }
 
 .card.plain-list {

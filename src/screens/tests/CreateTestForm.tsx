@@ -32,7 +32,6 @@ export function CreateTestForm() {
         </button>
       </div>
       {formState.errors.name && <p className="field-error">{formState.errors.name.message}</p>}
-      <p className="hint-text">הצוותים מועתקים מהמבחן האחרון.</p>
     </form>
   )
 }

@@ -27,7 +27,7 @@ export function WavePicker({ testData }: { testData: TestData }) {
     setSelectedMarks([])
   }
 
-  if (testData.teams.length === 0) return <EmptyState message='אין צוותים. מוסיפים אותם במסך "הגדרות".' />
+  if (testData.teams.length === 0) return <EmptyState message='אין עדיין רשימת חיילים. מעלים קובץ במסך "הגדרות".' />
   if (waitingTeams.length + waitingMarks.length === 0) return null
   return (
     <div className="card">

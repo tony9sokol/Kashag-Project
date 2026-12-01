@@ -8,7 +8,7 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
    - Needed: the real run thresholds from the Sheet (הגדרות A3:I6). Only the config file changes when they arrive.
 
 2. **Team → company list.** The fixed list from הגדרות A9:B28 is not in the code.
-   - Current choice: teams and companies are entered in "הגדרות" (or created by the roster import) and copied into every new test.
+   - Current choice: teams and companies come only from the soldier list file (columns צוות and פלוגה). A team listed under two different companies in the same file is a row error.
 
 ## Left out on purpose (database connection)
 
@@ -32,3 +32,4 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 16. The earlier "groups with runner names" screens are replaced by teams, waves and the roster.
 17. `npm audit` reports moderate issues in `workbox-build` (build-time only, used by `vite-plugin-pwa`). Nothing from it ships in the app.
 19. **Soldier list from a file only.** The list lives in "הגדרות" and is replaced as a whole by uploading Excel or CSV. Soldiers are matched to the existing list by name and team, so they keep their finish number; soldiers missing from the new file are removed together with their number. Uploading is the only way to add, change or remove soldiers.
+20. **Teams follow the file.** Uploading a list creates missing teams, updates a team whose company changed, and removes teams that are no longer in the file. A team that already started a wave is kept so the wave keeps its teams. A new test starts with no teams.

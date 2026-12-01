@@ -11,7 +11,6 @@ import {
   undoLastFinish,
 } from './timerRepository'
 import { getLiveFinishes } from './timerSelectors'
-import { createTest } from './testsRepository'
 import { database } from './database'
 
 const START_TIME = new Date(2026, 11, 1, 8, 0, 0).getTime()
@@ -91,13 +90,5 @@ describe('timerRepository', () => {
     expect((await database.soldiers.get(firstId))?.bib).toBe(1)
     await startNewMeasurement(testId)
     expect((await database.soldiers.get(firstId))?.bib).toBeNull()
-  })
-
-  it('copies the teams of the latest test into a new test', async () => {
-    await createTestWithTeams({ א: ['11', '12'], ב: ['21'] })
-    vi.setSystemTime(START_TIME + 1000)
-    const nextTestId = await createTest({ name: 'מחזור הבא', kind: 'alon' })
-    const copiedTeams = await database.teams.where('testId').equals(nextTestId).toArray()
-    expect(copiedTeams.map((team) => team.name).sort()).toEqual(['11', '12', '21'])
   })
 })
