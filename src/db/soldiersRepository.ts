@@ -40,6 +40,33 @@ export async function addSoldiers(testId: string, inputs: SoldierInput[]): Promi
   await database.soldiers.bulkAdd(inputs.map((input) => buildSoldier(testId, createId(), input)))
 }
 
+export async function assignBib(testId: string, soldierId: string, bib: number): Promise<string | null> {
+  return database.transaction('rw', database.soldiers, async () => {
+    const previousHolder = await findSoldierWithBib(testId, bib)
+    const isSameSoldier = previousHolder?.id === soldierId
+    if (previousHolder && !isSameSoldier)
+      await database.soldiers.update(previousHolder.id, { bib: null, updatedAt: Date.now() })
+    await database.soldiers.update(soldierId, { bib, updatedAt: Date.now() })
+    return previousHolder && !isSameSoldier ? previousHolder.name : null
+  })
+}
+
+export async function releaseBibs(testId: string, bibs: number[]): Promise<void> {
+  await database.soldiers
+    .where('testId')
+    .equals(testId)
+    .filter((soldier) => soldier.bib !== null && bibs.includes(soldier.bib))
+    .modify({ bib: null, updatedAt: Date.now() })
+}
+
+async function findSoldierWithBib(testId: string, bib: number): Promise<Soldier | undefined> {
+  return database.soldiers
+    .where('testId')
+    .equals(testId)
+    .filter((soldier) => soldier.bib === bib)
+    .first()
+}
+
 export async function removeSoldier(soldier: Soldier): Promise<void> {
   await database.transaction('rw', database.soldiers, database.stationResults, async () => {
     await database.stationResults.where('soldierId').equals(soldier.id).delete()

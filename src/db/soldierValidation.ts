@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { MAXIMUM_FINISHES, type Gender } from './schema'
+import type { Gender } from './schema'
 import type { SoldierInput } from './soldiersRepository'
 
 export const MARK_OPTIONS = [
@@ -17,7 +17,6 @@ const MALE_WORDS = ['ב', 'בן', 'ז', 'זכר', 'm', 'male']
 const FEMALE_WORDS = ['נ', 'בת', 'נקבה', 'f', 'female']
 
 export const soldierFormSchema = z.object({
-  bibText: z.string().trim().refine(isValidBibText, `מספר בין 1 ל-${MAXIMUM_FINISHES}, או ריק`),
   name: z.string().trim().min(2, 'צריך שם מלא'),
   teamId: z.string().min(1, 'בוחרים צוות'),
   gender: z.string().refine((value) => parseGender(value) !== null, 'בוחרים בן או בת'),
@@ -27,26 +26,15 @@ export const soldierFormSchema = z.object({
 
 export type SoldierFormValues = z.infer<typeof soldierFormSchema>
 
-export function toSoldierInput(values: SoldierFormValues): SoldierInput {
+export function toSoldierInput(values: SoldierFormValues, bib: number | null): SoldierInput {
   return {
-    bib: parseBibText(values.bibText),
+    bib,
     name: values.name,
     teamId: values.teamId,
     gender: parseGender(values.gender) ?? 'M',
     track: values.track || null,
     mark: values.mark || null,
   }
-}
-
-export function parseBibText(bibText: string): number | null {
-  return bibText.trim() === '' ? null : Number(bibText.trim())
-}
-
-export function isValidBibText(bibText: string): boolean {
-  const trimmed = bibText.trim()
-  if (trimmed === '') return true
-  const bib = Number(trimmed)
-  return Number.isInteger(bib) && bib >= 1 && bib <= MAXIMUM_FINISHES
 }
 
 export function parseGender(text: string): Gender | null {

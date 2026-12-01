@@ -313,17 +313,45 @@ h1 {
   list-style: none;
 }
 
+.finish-list > li {
+  border-bottom: 0.5px solid var(--line);
+}
+
+.finish-list > li:last-child {
+  border-bottom: 0;
+}
+
 .finish-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
   padding: 11px 0;
-  border-bottom: 0.5px solid var(--line);
+  text-align: start;
   font-variant-numeric: tabular-nums;
 }
 
-.finish-row:last-child {
-  border-bottom: 0;
+.finish-row:disabled {
+  cursor: default;
+}
+
+.finish-name {
+  flex: 1;
+}
+
+.finish-name.unassigned {
+  color: var(--blue);
+  font-size: 15px;
+}
+
+.finish-assignment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 0 12px;
 }
 
 .finish-row b {
@@ -685,11 +713,6 @@ a.wide-button {
 
 .chip.company {
   font-weight: 700;
-}
-
-.finish-row .hint-text {
-  flex: 1;
-  margin: 0 12px;
 }
 
 .import-panel summary,

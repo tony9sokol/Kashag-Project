@@ -18,7 +18,7 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 
 ## Decisions made while building
 
-6. **Bib is optional when registering.** Soldiers can be registered or imported before the run and get their bib after the finish. The bib stays unique per test.
+6. **Numbers are given after the finish.** Registration and import have no number. Pressing סיום records the next number and the time; tapping a number in the finish list gives it a soldier. Giving a number that another soldier holds moves it. Undo last and a new measurement take the numbers back. The run time is the finish time minus the start of the soldier's team wave.
 7. **End of measurement** is stored on the test (`timerEndedAt`), a field the plan's data model does not list. "New measurement" soft-deletes the waves and finishes.
 8. **One timer device** is enforced with `timerDeviceId` on the test. It only matters once tests sync between phones.
 9. **Tracks kind** is kept as tested config and scoring in `src/scoring/tracks.ts`, but new tests are always Alon and the UI shows only Alon stations.

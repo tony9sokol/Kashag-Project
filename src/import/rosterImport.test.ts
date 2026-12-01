@@ -18,7 +18,7 @@ describe('parseCsv', () => {
 })
 
 describe('roster import', () => {
-  const header = ['מספר', 'שם מלא', 'צוות', 'פלוגה', 'מין', 'סימון']
+  const header = ['שם מלא', 'צוות', 'פלוגה', 'מין', 'סימון']
 
   it('reports missing required columns', () => {
     const preview = buildRosterPreview([['שם מלא']], { teams: [], soldiers: [] })
@@ -27,23 +27,23 @@ describe('roster import', () => {
 
   it('marks row errors before saving', async () => {
     const { testId, teams } = await createTestWithTeams({ א: ['11'] })
-    await registerSoldier(testId, teams[0], 'קיים כבר', 5)
+    await registerSoldier(testId, teams[0], 'קיים כבר', null)
     const testData = await loadTestData(testId)
     if (!testData) throw new Error('Missing test')
     const preview = buildRosterPreview(
       [
         header,
-        ['', 'דנה כהן', '11', '', 'נ', ''],
-        ['5', 'אורי לוי', '11', '', 'ב', ''],
-        ['', 'א', '99', '', 'x', 'אחר'],
-        ['', 'קיים כבר', '11', '', 'ב', ''],
+        ['דנה כהן', '11', '', 'נ', ''],
+        ['דנה  כהן', '11', '', 'נ', ''],
+        ['א', '99', '', 'x', 'אחר'],
+        ['קיים כבר', '11', '', 'ב', ''],
       ],
       testData,
     )
     if (!preview.isReadable) throw new Error('Preview not readable')
     expect(preview.rows.map((row) => row.errors)).toEqual([
       [],
-      ['המספר כבר רשום'],
+      ['החייל מופיע פעמיים בקובץ'],
       ['חסר שם מלא', 'מין לא מוכר (ב/נ)', 'סימון לא מוכר', 'צוות חדש צריך פלוגה'],
       ['החייל כבר רשום בצוות'],
     ])
@@ -54,12 +54,7 @@ describe('roster import', () => {
     const testData = await loadTestData(testId)
     if (!testData) throw new Error('Missing test')
     const preview = buildRosterPreview(
-      [
-        header,
-        ['3', 'דנה כהן', '11', '', 'נ', 'מתפלל'],
-        ['', 'אורי לוי', '21', 'ב', 'ב', ''],
-        ['', 'שגוי', '', '', '', ''],
-      ],
+      [header, ['דנה כהן', '11', '', 'נ', 'מתפלל'], ['אורי לוי', '21', 'ב', 'ב', ''], ['שגוי', '', '', '', '']],
       testData,
     )
     if (!preview.isReadable) throw new Error('Preview not readable')
@@ -68,7 +63,7 @@ describe('roster import', () => {
     const teams = await database.teams.where('testId').equals(testId).toArray()
     expect(soldiers.map((soldier) => [soldier.name, soldier.bib, soldier.gender, soldier.mark]).sort()).toEqual([
       ['אורי לוי', null, 'M', null],
-      ['דנה כהן', 3, 'F', 'מתפלל'],
+      ['דנה כהן', null, 'F', 'מתפלל'],
     ])
     expect(teams.find((team) => team.name === '21')?.company).toBe('ב')
   })

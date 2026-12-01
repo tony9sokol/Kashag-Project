@@ -1,6 +1,7 @@
 import { createId, database } from './database'
 import { getDeviceId } from './deviceId'
 import { MAXIMUM_FINISHES, MAXIMUM_WAVES, type Test } from './schema'
+import { releaseBibs } from './soldiersRepository'
 import { getActiveWaves, getLiveFinishes, getNextBib, getStartedWaves } from './timerSelectors'
 
 const MILLISECONDS_PER_SECOND = 1000
@@ -42,10 +43,12 @@ export async function recordFinish(testId: string): Promise<number | null> {
 }
 
 export async function undoLastFinish(testId: string): Promise<void> {
-  await database.transaction('rw', database.finishes, async () => {
+  await database.transaction('rw', database.finishes, database.soldiers, async () => {
     const liveFinishes = getLiveFinishes(await database.finishes.where('testId').equals(testId).toArray())
     const lastFinish = liveFinishes[liveFinishes.length - 1]
-    if (lastFinish) await database.finishes.update(lastFinish.id, { deletedAt: Date.now() })
+    if (!lastFinish) return
+    await database.finishes.update(lastFinish.id, { deletedAt: Date.now() })
+    await releaseBibs(testId, [lastFinish.bib])
   })
 }
 
@@ -55,7 +58,12 @@ export async function endMeasurement(testId: string): Promise<void> {
 
 export async function startNewMeasurement(testId: string): Promise<void> {
   const removedAt = Date.now()
-  await database.transaction('rw', database.tests, database.startWaves, database.finishes, async () => {
+  const tables = [database.tests, database.startWaves, database.finishes, database.soldiers]
+  await database.transaction('rw', tables, async () => {
+    const liveBibs = getLiveFinishes(await database.finishes.where('testId').equals(testId).toArray()).map(
+      (finish) => finish.bib,
+    )
+    await releaseBibs(testId, liveBibs)
     await database.startWaves
       .where('testId')
       .equals(testId)

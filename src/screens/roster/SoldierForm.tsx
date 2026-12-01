@@ -20,23 +20,14 @@ export function SoldierForm({ testData, editedSoldier, onDone }: SoldierFormProp
   return (
     <form className="card soldier-form" onSubmit={handleSave} noValidate>
       <h2 className="section-title">{editedSoldier ? `עריכת ${editedSoldier.name}` : 'רישום חייל'}</h2>
-      <div className="form-grid">
-        <input
-          aria-label="מספר"
-          placeholder="מספר"
-          inputMode="numeric"
-          className="bib-input"
-          {...register('bibText')}
-        />
-        <NameAutocompleteInput
-          teams={testData.teams}
-          registration={register('name')}
-          onKnownSoldierPicked={(details) => {
-            if (!getValues('gender')) setValue('gender', details.gender)
-            if (!getValues('teamId') && details.teamId) setValue('teamId', details.teamId)
-          }}
-        />
-      </div>
+      <NameAutocompleteInput
+        teams={testData.teams}
+        registration={register('name')}
+        onKnownSoldierPicked={(details) => {
+          if (!getValues('gender')) setValue('gender', details.gender)
+          if (!getValues('teamId') && details.teamId) setValue('teamId', details.teamId)
+        }}
+      />
       <select aria-label="צוות" {...register('teamId')}>
         <option value="">צוות</option>
         {testData.teams.map((team) => (

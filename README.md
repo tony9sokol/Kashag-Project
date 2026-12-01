@@ -7,8 +7,8 @@ A phone-first, offline React + TypeScript PWA for running a fitness test: regist
 | Screen | Path | What it does |
 |---|---|---|
 | Tests | `/` | Create a test (teams are copied from the latest test), see open and closed tests, close a test. Closed tests are read-only. |
-| Timer | `/tests/:testId/timer` | Pick teams or whole companies for a wave and start it: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button gives the next bib. Undo last, cancel a wave, end measurement and new measurement use a two-tap confirm. Keeps the screen awake. |
-| Roster | `/tests/:testId/roster` | Add or edit a soldier (bib, name, team, gender, mark) with name autocomplete from earlier tests. Refuses a taken bib, a duplicate soldier, or an edit of a row that changed. Import from Excel or CSV with a template and a preview of row errors. Filter by company. |
+| Timer | `/tests/:testId/timer` | Pick teams or whole companies for a wave and start it: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button records the next number and the time. Tapping a number in the finish list gives it a soldier (name search), and the row then shows that soldier's run time from their own wave start. Undo last, cancel a wave, end measurement and new measurement use a two-tap confirm. Keeps the screen awake. |
+| Roster | `/tests/:testId/roster` | Add or edit a soldier (name, team, gender, mark) with name autocomplete from earlier tests. Refuses a taken bib, a duplicate soldier, or an edit of a row that changed. Import from Excel or CSV with a template and a preview of row errors. Filter by company. |
 | Station | `/tests/:testId/station` | Type a name (suggestions after 2 letters with bib and team), enter the value, see the grade, "save and next". Lists who is still missing. |
 | Results | `/tests/:testId/results` | Row per soldier with run time, station values, score and status. Station cells are editable in place. Excel export. |
 | Settings | `/tests/:testId/settings` | Teams and companies, minimum run time. |

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadTestData } from './hooks'
-import { createTestWithTeams } from '../testing/fixtures'
+import { createTestWithTeams, registerSoldier } from '../testing/fixtures'
+import { assignBib } from './soldiersRepository'
 import {
   COUNTDOWN_SECONDS,
   cancelWave,
@@ -74,6 +75,22 @@ describe('timerRepository', () => {
     expect(getLiveFinishes(data?.finishes ?? [])).toEqual([])
     expect(data?.waves.every((wave) => wave.cancelledAt !== null)).toBe(true)
     expect(data?.test.timerDeviceId).toBeNull()
+  })
+
+  it('frees the numbers given to soldiers on undo and on a new measurement', async () => {
+    const testId = await startedTest()
+    const [team] = await database.teams.where('testId').equals(testId).toArray()
+    const firstId = await registerSoldier(testId, team, 'דנה כהן', null)
+    const secondId = await registerSoldier(testId, team, 'אורי לוי', null)
+    await recordFinish(testId)
+    await recordFinish(testId)
+    await assignBib(testId, firstId, 1)
+    await assignBib(testId, secondId, 2)
+    await undoLastFinish(testId)
+    expect((await database.soldiers.get(secondId))?.bib).toBeNull()
+    expect((await database.soldiers.get(firstId))?.bib).toBe(1)
+    await startNewMeasurement(testId)
+    expect((await database.soldiers.get(firstId))?.bib).toBeNull()
   })
 
   it('copies the teams of the latest test into a new test', async () => {

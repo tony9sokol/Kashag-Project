@@ -36,7 +36,7 @@ export function RunningTimer({ testData, currentTime, countdownWave, isRunning, 
         onFinish={() => void recordFinish(testId)}
       />
       {!isReadOnly && <TimerControls testData={testData} isRunning={isRunning} />}
-      <FinishList testData={testData} />
+      <FinishList testData={testData} isReadOnly={isReadOnly} />
     </>
   )
 }

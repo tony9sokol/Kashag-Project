@@ -1,5 +1,5 @@
 import type { Soldier, Team } from '../db/schema'
-import { isKnownMark, isValidBibText, parseBibText, parseGender } from '../db/soldierValidation'
+import { isKnownMark, parseGender } from '../db/soldierValidation'
 import { normalizeSoldierName } from '../db/soldiersRepository'
 import { ROSTER_COLUMNS, type RosterField } from './rosterColumns'
 
@@ -49,8 +49,7 @@ function readRowValues(row: string[], columnIndexes: Record<RosterField, number>
 function validateRow(row: PreviewRow, allRows: PreviewRow[], existing: ExistingRoster): string[] {
   const { values } = row
   const errors = validateFields(values, existing.teams)
-  if (isBibRepeatedInFile(row, allRows)) errors.push('המספר מופיע פעמיים בקובץ')
-  if (isBibAlreadyRegistered(values, existing.soldiers)) errors.push('המספר כבר רשום')
+  if (isCadetRepeatedInFile(row, allRows)) errors.push('החייל מופיע פעמיים בקובץ')
   if (isCadetAlreadyRegistered(values, existing)) errors.push('החייל כבר רשום בצוות')
   return errors
 }
@@ -58,7 +57,6 @@ function validateRow(row: PreviewRow, allRows: PreviewRow[], existing: ExistingR
 function validateFields(values: RosterRowValues, teams: Team[]): string[] {
   const errors: string[] = []
   if (normalizeSoldierName(values.name).length < 2) errors.push('חסר שם מלא')
-  if (!isValidBibText(values.bibText)) errors.push('מספר לא תקין')
   if (parseGender(values.genderText) === null) errors.push('מין לא מוכר (ב/נ)')
   if (!isKnownMark(values.mark)) errors.push('סימון לא מוכר')
   if (!values.teamName) errors.push('חסר צוות')
@@ -66,15 +64,15 @@ function validateFields(values: RosterRowValues, teams: Team[]): string[] {
   return errors
 }
 
-function isBibRepeatedInFile(row: PreviewRow, allRows: PreviewRow[]): boolean {
-  const bib = row.values.bibText
-  return bib !== '' && allRows.some((other) => other.rowNumber !== row.rowNumber && other.values.bibText === bib)
-}
-
-function isBibAlreadyRegistered(values: RosterRowValues, soldiers: Soldier[]): boolean {
-  if (!isValidBibText(values.bibText)) return false
-  const bib = parseBibText(values.bibText)
-  return bib !== null && soldiers.some((soldier) => soldier.bib === bib)
+function isCadetRepeatedInFile(row: PreviewRow, allRows: PreviewRow[]): boolean {
+  const name = normalizeSoldierName(row.values.name)
+  const teamName = row.values.teamName.trim()
+  return allRows.some(
+    (other) =>
+      other.rowNumber < row.rowNumber &&
+      normalizeSoldierName(other.values.name) === name &&
+      other.values.teamName.trim() === teamName,
+  )
 }
 
 function isCadetAlreadyRegistered(values: RosterRowValues, existing: ExistingRoster): boolean {

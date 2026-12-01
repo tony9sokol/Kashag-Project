@@ -14,7 +14,8 @@ export function useSoldierForm(testData: TestData, editedSoldier: Soldier | null
 
   async function handleSave(values: SoldierFormValues) {
     const existing = editedSoldier ? { soldierId: editedSoldier.id, expectedUpdatedAt: editedSoldier.updatedAt } : null
-    const result = await saveSoldier(testData.test.id, toSoldierInput(values), existing)
+    const input = toSoldierInput(values, editedSoldier?.bib ?? null)
+    const result = await saveSoldier(testData.test.id, input, existing)
     if (!result.isSaved) {
       showToast(describeSaveConflict(result), 'error')
       return
@@ -42,7 +43,6 @@ export function describeSaveConflict(result: Exclude<SoldierSaveResult, { isSave
 
 function buildDefaultValues(soldier: Soldier | null): SoldierFormValues {
   return {
-    bibText: soldier?.bib?.toString() ?? '',
     name: soldier?.name ?? '',
     teamId: soldier?.teamId ?? '',
     gender: soldier?.gender ?? '',

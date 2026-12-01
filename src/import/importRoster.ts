@@ -1,6 +1,6 @@
 import { createId, database } from '../db/database'
 import type { Team } from '../db/schema'
-import { parseBibText, parseGender } from '../db/soldierValidation'
+import { parseGender } from '../db/soldierValidation'
 import { addSoldiers, type SoldierInput } from '../db/soldiersRepository'
 import { findTeam, type PreviewRow } from './validateRosterRows'
 
@@ -30,7 +30,7 @@ async function ensureTeams(testId: string, rows: PreviewRow[]): Promise<Team[]> 
 function toSoldierInput(row: PreviewRow, teams: Team[]): SoldierInput {
   const { values } = row
   return {
-    bib: parseBibText(values.bibText),
+    bib: null,
     name: values.name,
     teamId: findTeam(teams, values.teamName)?.id ?? '',
     gender: parseGender(values.genderText) ?? 'M',

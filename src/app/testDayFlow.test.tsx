@@ -5,7 +5,9 @@ import { ToastProvider } from '../components/toast/ToastProvider'
 import { appRoutes } from './routes'
 
 const START_TIME = new Date(2026, 11, 1, 8, 0, 0).getTime()
-const COUNTDOWN_MILLISECONDS = 10_000
+const FIRST_WAVE_START = START_TIME + 10_000
+const SECOND_WAVE_PRESS = START_TIME + 50_000
+const SECOND_WAVE_START = SECOND_WAVE_PRESS + 10_000
 
 function renderApp() {
   const router = createMemoryRouter(appRoutes, { initialEntries: ['/'] })
@@ -16,37 +18,57 @@ function renderApp() {
   )
 }
 
-async function createTestWithTeam() {
+async function createTestWithTeams() {
   fireEvent.change(await screen.findByLabelText('מבחן חדש'), { target: { value: 'מחזור מרץ' } })
   fireEvent.click(screen.getByRole('button', { name: 'יצירה' }))
   fireEvent.click(await screen.findByRole('link', { name: 'הגדרות' }))
-  fireEvent.change(await screen.findByLabelText('שם צוות'), { target: { value: '11' } })
-  fireEvent.change(screen.getByLabelText('פלוגה'), { target: { value: 'א' } })
-  fireEvent.click(screen.getByRole('button', { name: 'הוספה' }))
-  await screen.findByRole('button', { name: 'עריכת צוות 11' })
+  await addTeam('11', 'א')
+  await addTeam('21', 'ב')
 }
 
-async function registerSoldier(name: string, bib: string) {
+async function addTeam(teamName: string, company: string) {
+  fireEvent.change(await screen.findByLabelText('שם צוות'), { target: { value: teamName } })
+  fireEvent.change(screen.getByLabelText('פלוגה'), { target: { value: company } })
+  fireEvent.click(screen.getByRole('button', { name: 'הוספה' }))
+  await screen.findByRole('button', { name: `עריכת צוות ${teamName}` })
+}
+
+async function registerSoldier(name: string, teamOption: string) {
   fireEvent.click(screen.getByRole('link', { name: 'רישום' }))
-  fireEvent.change(await screen.findByLabelText('מספר'), { target: { value: bib } })
-  fireEvent.change(screen.getByLabelText('שם מלא'), { target: { value: name } })
+  fireEvent.change(await screen.findByLabelText('שם מלא'), { target: { value: name } })
   fireEvent.change(screen.getByLabelText('צוות'), {
-    target: { value: screen.getByRole('option', { name: '11 · א' }).getAttribute('value') },
+    target: { value: screen.getByRole('option', { name: teamOption }).getAttribute('value') },
   })
   fireEvent.click(screen.getByRole('radio', { name: 'בן' }))
   fireEvent.click(screen.getByRole('button', { name: 'שמירה' }))
   await within(await screen.findByRole('list', { name: 'רשומים' })).findByText(name)
 }
 
-async function runOneFinish() {
-  fireEvent.click(screen.getByRole('link', { name: 'טיימר' }))
-  fireEvent.click(await screen.findByRole('button', { name: 'א' }))
-  fireEvent.click(screen.getByRole('button', { name: 'הזנקה: א' }))
+async function startWave(company: string, pressTime: number) {
+  vi.setSystemTime(pressTime)
+  fireEvent.click(await screen.findByRole('button', { name: company }))
+  fireEvent.click(screen.getByRole('button', { name: `הזנקה: ${company}` }))
   expect(await screen.findByRole('timer')).toHaveTextContent('10')
-  vi.setSystemTime(START_TIME + COUNTDOWN_MILLISECONDS + 700_000)
-  const finishButton = await screen.findByRole('button', { name: /מספר 1/ }, { timeout: 3000 })
-  fireEvent.pointerDown(finishButton)
-  await within(await screen.findByRole('list', { name: 'סיומים' })).findByText('11:40')
+}
+
+async function runTwoWaves() {
+  fireEvent.click(screen.getByRole('link', { name: 'טיימר' }))
+  await startWave('א', START_TIME)
+  await startWave('ב', SECOND_WAVE_PRESS)
+}
+
+async function pressFinish(finishTime: number, expectedBib: number) {
+  vi.setSystemTime(finishTime)
+  fireEvent.pointerDown(await screen.findByRole('button', { name: `סיוםמספר ${expectedBib}` }, { timeout: 3000 }))
+  await screen.findByRole('button', { name: `מספר ${expectedBib}` })
+}
+
+async function assignName(bib: number, name: string) {
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^מספר ${bib}( |$)`) }))
+  fireEvent.change(within(screen.getByRole('list', { name: 'סיומים' })).getByLabelText('שם מלא'), {
+    target: { value: name },
+  })
+  await screen.findByRole('button', { name: `מספר ${bib} ${name}` })
 }
 
 describe('test day flow', () => {
@@ -59,11 +81,46 @@ describe('test day flow', () => {
     vi.useRealTimers()
   })
 
-  it('creates a test, registers, times a run, enters a station and shows results', async () => {
+  it('times from the wave of the soldier given to a finish number', async () => {
     renderApp()
-    await createTestWithTeam()
-    await registerSoldier('דנה כהן', '1')
-    await runOneFinish()
+    await createTestWithTeams()
+    await registerSoldier('דנה כהן', '11 · א')
+    await registerSoldier('אורי לוי', '21 · ב')
+    await runTwoWaves()
+    await pressFinish(SECOND_WAVE_START + 650_000, 1)
+
+    expect(screen.getByRole('button', { name: 'מספר 1' })).toHaveTextContent('11:40')
+    await assignName(1, 'אורי לוי')
+    expect(screen.getByRole('button', { name: 'מספר 1 אורי לוי' })).toHaveTextContent('10:50')
+
+    fireEvent.click(screen.getByRole('link', { name: 'תוצאות' }))
+    const table = await screen.findByRole('table', { name: 'טבלת תוצאות' })
+    expect(within(table).getByText('10:50')).toBeInTheDocument()
+  })
+
+  it('moves a number to another soldier and frees it on undo', async () => {
+    renderApp()
+    await createTestWithTeams()
+    await registerSoldier('דנה כהן', '11 · א')
+    await registerSoldier('אורי לוי', '21 · ב')
+    await runTwoWaves()
+    await pressFinish(FIRST_WAVE_START + 700_000, 1)
+    await pressFinish(FIRST_WAVE_START + 710_000, 2)
+
+    await assignName(2, 'דנה כהן')
+    await assignName(2, 'אורי לוי')
+    expect(screen.getByRole('button', { name: 'מספר 2 אורי לוי' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'בטל אחרון' }))
+    fireEvent.click(screen.getByRole('button', { name: 'לבטל את מספר 2?' }))
+    await pressFinish(FIRST_WAVE_START + 720_000, 2)
+    expect(screen.getByRole('button', { name: 'מספר 2' })).toHaveTextContent('שיוך שם')
+  })
+
+  it('enters a station result and shows it in the results table', async () => {
+    renderApp()
+    await createTestWithTeams()
+    await registerSoldier('דנה כהן', '11 · א')
 
     fireEvent.click(screen.getByRole('link', { name: 'תחנה' }))
     fireEvent.change(await screen.findByLabelText('שם מלא'), { target: { value: 'דנה כהן' } })
@@ -74,18 +131,6 @@ describe('test day flow', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'תוצאות' }))
     const table = await screen.findByRole('table', { name: 'טבלת תוצאות' })
-    expect(within(table).getByText('11:40')).toBeInTheDocument()
     expect(within(table).getByLabelText('שכיבות סמיכה של דנה כהן')).toHaveValue('50')
-  })
-
-  it('refuses to register a bib that is already taken', async () => {
-    renderApp()
-    await createTestWithTeam()
-    await registerSoldier('דנה כהן', '1')
-    fireEvent.change(screen.getByLabelText('מספר'), { target: { value: '1' } })
-    fireEvent.change(screen.getByLabelText('שם מלא'), { target: { value: 'אורי לוי' } })
-    fireEvent.click(screen.getByRole('radio', { name: 'בן' }))
-    fireEvent.click(screen.getByRole('button', { name: 'שמירה' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('המספר כבר שייך לדנה כהן')
   })
 })
