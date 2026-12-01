@@ -22,7 +22,7 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 7. **End of measurement** is stored on the test (`timerEndedAt`), a field the plan's data model does not list. "New measurement" soft-deletes the waves and finishes.
 8. **One timer device** is enforced with `timerDeviceId` on the test. It only matters once tests sync between phones.
 9. **Run only.** Stations, push-ups and the per-track thresholds are not part of the app. Scoring, results and the export cover the 3 km run.
-10. **"To review"** is set when the run time is below the test's minimum run time (default 8:00, editable in "הגדרות").
+10. **"To review"** is set when the run time is below the test's minimum run time (10:00 from the rules for new tests, editable in "הגדרות").
 18. **סימון is a start group.** A soldier marked כ"מ 1 or מתפלל starts with that group, not with their company. The wave picker offers both groups next to the companies, and the run time of a marked soldier is measured from that group's wave. This follows the old app's code (start groups that are not companies, and "עם הפלוגה" as the empty mark); the old Sheet formulas were not available to confirm it, and the meaning of "כ"מ 1" is not known here.
 11. **Waves start whole companies.** The timer shows only companies and the start groups; a wave stores the teams of the chosen companies, and its label is the company names.
 12. **Excel times** use `[mm]:ss`, so runs over an hour still show correctly. Start and finish clock times are local time of day.
