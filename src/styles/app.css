@@ -302,10 +302,6 @@ h1 {
 }
 
 .finish-list {
-  flex: 1;
-  min-height: 70px;
-  max-height: 50vh;
-  overflow-y: auto;
   background: var(--card);
   border-radius: 16px;
   padding: 0 16px;
@@ -842,7 +838,7 @@ a.wide-button {
 
 .toast-area {
   position: fixed;
-  bottom: 92px;
+  top: calc(12px + env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
   width: calc(min(100%, var(--phone-width)) - 32px);

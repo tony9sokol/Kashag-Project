@@ -41,8 +41,10 @@ export function StationEntryForm({ testData, station, onSaved }: StationEntryFor
     <form className="card stacked-form" onSubmit={(event) => void handleSubmit(event)}>
       <SoldierSearchField
         key={soldier?.id ?? 'empty'}
-        testData={testData}
+        soldiers={testData.soldiers}
+        teams={testData.teams}
         chosenSoldier={soldier}
+        noMatchMessage="אין רשום בשם הזה"
         onChoose={handleSoldierChosen}
       />
       <div className="inline-form">

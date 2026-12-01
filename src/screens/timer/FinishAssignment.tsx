@@ -1,6 +1,7 @@
 import { useToast } from '../../components/toast/toastContext'
 import type { Soldier, TestData } from '../../db/schema'
 import { assignBib, releaseBibs } from '../../db/soldiersRepository'
+import { getStartedTeamIds } from '../../db/timerSelectors'
 import { SoldierSearchField } from '../station/SoldierSearchField'
 
 interface FinishAssignmentProps {
@@ -28,7 +29,13 @@ export function FinishAssignment({ testData, bib, onDone }: FinishAssignmentProp
 
   return (
     <div className="finish-assignment">
-      <SoldierSearchField testData={testData} chosenSoldier={null} onChoose={(soldier) => void handleChoose(soldier)} />
+      <SoldierSearchField
+        soldiers={findStartedSoldiers(testData)}
+        teams={testData.teams}
+        chosenSoldier={null}
+        noMatchMessage="אין שם כזה בצוותים שזינקו"
+        onChoose={(soldier) => void handleChoose(soldier)}
+      />
       {currentHolder && (
         <button type="button" className="small-button danger" onClick={() => void handleRelease()}>
           הסרת השם ממספר {bib}
@@ -36,6 +43,11 @@ export function FinishAssignment({ testData, bib, onDone }: FinishAssignmentProp
       )}
     </div>
   )
+}
+
+function findStartedSoldiers(testData: TestData): Soldier[] {
+  const startedTeamIds = getStartedTeamIds(testData.waves)
+  return testData.soldiers.filter((soldier) => startedTeamIds.has(soldier.teamId))
 }
 
 function describeAssignment(name: string, bib: number, previousHolderName: string | null): string {

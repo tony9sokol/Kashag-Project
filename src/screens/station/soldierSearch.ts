@@ -4,9 +4,13 @@ import { normalizeSoldierName } from '../../db/soldiersRepository'
 export const MINIMUM_SEARCH_LENGTH = 2
 const MAXIMUM_SUGGESTIONS = 8
 
+export function isSearchable(query: string): boolean {
+  return normalizeSoldierName(query).length >= MINIMUM_SEARCH_LENGTH
+}
+
 export function findSuggestions(soldiers: Soldier[], query: string): Soldier[] {
   const normalizedQuery = normalizeSoldierName(query)
-  if (normalizedQuery.length < MINIMUM_SEARCH_LENGTH) return []
+  if (!isSearchable(query)) return []
   return soldiers
     .filter((soldier) => soldier.name.includes(normalizedQuery))
     .sort(
