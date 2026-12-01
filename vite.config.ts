@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'טיימר ריצה',
-        short_name: 'טיימר ריצה',
+        name: 'ניהול כש"ג',
+        short_name: 'ניהול כש"ג',
         lang: 'he',
         dir: 'rtl',
         display: 'standalone',

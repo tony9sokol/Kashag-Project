@@ -123,11 +123,12 @@ h1 {
 }
 
 .link-button {
+  display: inline-block;
   border: 0;
   background: none;
   color: var(--blue);
   font-size: 14px;
-  padding: 0;
+  padding: 8px 0;
 }
 
 .empty-message {
@@ -359,6 +360,8 @@ h1 {
 }
 
 .finish-row b {
+  flex: none;
+  min-width: 2em;
   font-size: 19px;
   font-weight: 600;
 }
@@ -689,9 +692,8 @@ a.wide-button {
 }
 
 .results-table .name-cell {
-  position: sticky;
-  inset-inline-start: 0;
-  background: var(--card);
+  min-width: 7em;
+  white-space: normal;
 }
 
 .grade-pass,
@@ -870,4 +872,14 @@ details[open] > summary::after {
 
 .roster-section .hint-text {
   margin: 0 0 12px;
+}
+
+.roster-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.roster-team {
+  flex: none;
+  white-space: nowrap;
 }

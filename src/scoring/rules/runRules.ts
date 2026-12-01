@@ -11,9 +11,15 @@ export interface RunScoreStep {
   score: number
 }
 
+export interface StartGroupMark {
+  value: string
+  label: string
+}
+
 export interface RunRules {
   thresholdsByGender: Record<Gender, GenderThresholds>
   runScoreStepsByGender: Record<Gender, RunScoreStep[]>
+  startGroupMarks: StartGroupMark[]
   walkingMark: string
   walkingAboveSeconds: number
   walkingPassUpToSeconds: number

@@ -2,6 +2,7 @@ import type { Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { formatDayMonthYear } from '../lib/timeFormatting'
 import type { SoldierReport } from '../scoring/soldierReports'
+import { STATUS_LABELS } from '../scoring/types'
 import { applyPrintSetup, fitColumnWidths, PERCENT_FORMAT } from './sheetFormatting'
 import { calculatePassRates, countStatuses, type GroupPassRate } from './summary'
 
@@ -36,8 +37,8 @@ function addCountRows(sheet: Worksheet, reports: SoldierReport[]): void {
   sheet.addRow(['סיימו ריצה', counts.finished])
   sheet.addRow(['עברו', counts.passed])
   sheet.addRow(['נכשלו', counts.failed])
-  sheet.addRow(['אין זמן', counts.missingResults])
-  sheet.addRow(['לבדיקה', counts.toReview])
+  sheet.addRow([STATUS_LABELS.missingResults, counts.missingResults])
+  sheet.addRow([STATUS_LABELS.toReview, counts.toReview])
   sheet.addRow([])
 }
 

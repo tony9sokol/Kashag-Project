@@ -5,6 +5,7 @@ import { assignBib } from './soldiersRepository'
 import {
   COUNTDOWN_SECONDS,
   cancelWave,
+  endMeasurement,
   recordFinish,
   startNewMeasurement,
   startWave,
@@ -64,6 +65,17 @@ describe('timerRepository', () => {
     const [wave] = await database.startWaves.where('testId').equals(testId).toArray()
     await cancelWave(wave.id)
     expect((await database.startWaves.get(wave.id))?.cancelledAt).not.toBeNull()
+  })
+
+  it('cancels a wave still counting down when the measurement ends', async () => {
+    const testId = await startedTest()
+    const test = await database.tests.get(testId)
+    const [, secondTeam] = await database.teams.where('testId').equals(testId).toArray()
+    if (!test) throw new Error('Missing test')
+    await startWave(test, { teamIds: [secondTeam.id], markGroups: [], label: 'ב' })
+    await endMeasurement(testId)
+    const waves = await database.startWaves.where('testId').equals(testId).toArray()
+    expect(waves.map((wave) => wave.cancelledAt === null).sort()).toEqual([false, true])
   })
 
   it('clears waves and finishes for a new measurement', async () => {

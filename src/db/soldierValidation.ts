@@ -1,12 +1,9 @@
+import { ALON_RULES } from '../scoring/rules/alonRules'
 import type { Gender } from './schema'
 
-export const MARK_OPTIONS = [
-  { value: '', label: 'עם הפלוגה' },
-  { value: 'כ"מ 1', label: 'כ"מ 1' },
-  { value: 'מתפלל', label: 'מתפלל/ת' },
-]
+export const MARK_OPTIONS = [{ value: '', label: 'עם הפלוגה' }, ...ALON_RULES.startGroupMarks]
 
-export const START_GROUP_MARKS = MARK_OPTIONS.map((option) => option.value).filter((mark) => mark !== '')
+export const START_GROUP_MARKS = ALON_RULES.startGroupMarks.map((mark) => mark.value)
 
 const MALE_WORDS = ['ב', 'בן', 'ז', 'זכר', 'm', 'male']
 const FEMALE_WORDS = ['נ', 'בת', 'נקבה', 'f', 'female']

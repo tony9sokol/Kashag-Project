@@ -124,6 +124,10 @@ export const ALON_RULES: RunRules = {
     },
   },
   runScoreStepsByGender: { M: MALE_RUN_STEPS, F: FEMALE_RUN_STEPS },
+  startGroupMarks: [
+    { value: 'כ"מ 1', label: 'כ"מ 1' },
+    { value: 'מתפלל', label: 'מתפלל/ת' },
+  ],
   walkingMark: 'כ"מ 1',
   walkingAboveSeconds: clockToSeconds('50:00'),
   walkingPassUpToSeconds: clockToSeconds('1:06:00'),

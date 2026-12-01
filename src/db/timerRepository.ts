@@ -61,7 +61,15 @@ export async function undoLastFinish(testId: string): Promise<void> {
 }
 
 export async function endMeasurement(testId: string): Promise<void> {
-  await database.tests.update(testId, { timerEndedAt: Date.now() })
+  const endedAt = Date.now()
+  await database.transaction('rw', database.tests, database.startWaves, async () => {
+    await database.startWaves
+      .where('testId')
+      .equals(testId)
+      .filter((wave) => wave.cancelledAt === null && wave.startedAt > endedAt)
+      .modify({ cancelledAt: endedAt })
+    await database.tests.update(testId, { timerEndedAt: endedAt })
+  })
 }
 
 export async function startNewMeasurement(testId: string): Promise<void> {

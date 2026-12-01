@@ -20,8 +20,8 @@ export function RosterList({ soldiers, teams }: RosterListProps) {
         <li className="hint-text">{visibleSoldiers.length} רשומים</li>
         {visibleSoldiers.map((soldier) => (
           <li key={soldier.id} className="list-row">
-            <span>{soldier.name}</span>
-            <span className="hint-text">
+            <span className="roster-name">{soldier.name}</span>
+            <span className="hint-text roster-team">
               צוות {findTeamName(teams, soldier.teamId)}
               {soldier.mark ? ` · ${soldier.mark}` : ''}
             </span>
