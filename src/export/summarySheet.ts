@@ -20,13 +20,6 @@ export function addSummarySheet(
     'פלוגה',
     calculatePassRates(reports, (report) => report.company),
   )
-  if (testData.test.kind === 'tracks') {
-    addPassRateTable(
-      sheet,
-      'מסלול',
-      calculatePassRates(reports, (report) => report.soldier.track ?? 'ללא מסלול'),
-    )
-  }
   fitColumnWidths(sheet)
   applyPrintSetup(sheet)
 }
@@ -43,7 +36,7 @@ function addCountRows(sheet: Worksheet, reports: SoldierReport[]): void {
   sheet.addRow(['סיימו ריצה', counts.finished])
   sheet.addRow(['עברו', counts.passed])
   sheet.addRow(['נכשלו', counts.failed])
-  sheet.addRow(['חסרות תוצאות', counts.missingResults])
+  sheet.addRow(['אין זמן', counts.missingResults])
   sheet.addRow(['לבדיקה', counts.toReview])
   sheet.addRow([])
 }

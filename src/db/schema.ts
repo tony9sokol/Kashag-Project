@@ -1,7 +1,6 @@
-export type TestKind = 'alon' | 'tracks'
+export type TestKind = 'alon'
 export type TestStatus = 'open' | 'closed'
 export type Gender = 'M' | 'F'
-export type EnteredStation = 'pushups' | 'sprint' | 'pullups' | 'st4' | 'trapbar'
 
 export const MAXIMUM_FINISHES = 400
 export const MAXIMUM_WAVES = 10
@@ -32,18 +31,7 @@ export interface Soldier {
   name: string
   teamId: string
   gender: Gender
-  track: string | null
   mark: string | null
-  updatedAt: number
-}
-
-export interface StationResult {
-  id: string
-  testId: string
-  soldierId: string
-  station: EnteredStation
-  value: number
-  updatedBy: string
   updatedAt: number
 }
 
@@ -71,7 +59,6 @@ export interface TestData {
   test: Test
   teams: Team[]
   soldiers: Soldier[]
-  stationResults: StationResult[]
   waves: StartWave[]
   finishes: Finish[]
 }

@@ -25,17 +25,6 @@ function buildTestData(): TestData {
       soldier('second', 'team-2', 2, 'אורי'),
       soldier('third', 'team-2', null, 'בני'),
     ],
-    stationResults: [
-      {
-        id: 'first:pushups',
-        testId: 'test',
-        soldierId: 'first',
-        station: 'pushups',
-        value: 40,
-        updatedBy: 'device',
-        updatedAt: 0,
-      },
-    ],
     waves: [
       {
         id: 'wave-1',
@@ -66,7 +55,7 @@ function buildTestData(): TestData {
 }
 
 function soldier(id: string, teamId: string, bib: number | null, name: string): Soldier {
-  return { id, testId: 'test', bib, name, teamId, gender: 'M', track: null, mark: null, updatedAt: 0 }
+  return { id, testId: 'test', bib, name, teamId, gender: 'M', mark: null, updatedAt: 0 }
 }
 
 describe('calculateRunSeconds', () => {
@@ -115,10 +104,9 @@ describe('calculateRunSeconds with a start group mark', () => {
 })
 
 describe('buildSoldierReports', () => {
-  it('sorts by company, team and name and attaches results', () => {
+  it('sorts by company, team and name', () => {
     const reports = buildSoldierReports(buildTestData())
     expect(reports.map((report) => report.soldier.name)).toEqual(['דנה', 'אורי', 'בני'])
-    expect(reports[0].results).toEqual({ pushups: 40 })
     expect(reports[0].company).toBe('א')
   })
 })

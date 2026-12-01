@@ -1,7 +1,7 @@
-import type { Soldier, StationResult, Team, TestData } from '../db/schema'
+import type { Soldier, Team, TestData } from '../db/schema'
 import { findWaveOfSoldier, getLiveFinishes } from '../db/timerSelectors'
 import { scoreSoldier } from './scoreSoldier'
-import type { Results, SoldierScore } from './types'
+import type { SoldierScore } from './types'
 
 const MILLISECONDS_PER_SECOND = 1000
 const UNKNOWN_COMPANY = 'לא משויך'
@@ -11,7 +11,6 @@ export interface SoldierReport {
   teamName: string
   company: string
   runSeconds: number | null
-  results: Results
   score: SoldierScore
 }
 
@@ -30,21 +29,14 @@ export function calculateRunSeconds(testData: TestData, soldier: Soldier): numbe
   return Math.floor((finish.finishedAt - wave.startedAt) / MILLISECONDS_PER_SECOND)
 }
 
-export function collectResults(stationResults: StationResult[], soldierId: string): Results {
-  const soldierResults = stationResults.filter((result) => result.soldierId === soldierId)
-  return Object.fromEntries(soldierResults.map((result) => [result.station, result.value]))
-}
-
 function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | undefined): SoldierReport {
   const runSeconds = calculateRunSeconds(testData, soldier)
-  const results = collectResults(testData.stationResults, soldier.id)
   return {
     soldier,
     teamName: team?.name ?? '',
     company: team?.company || UNKNOWN_COMPANY,
     runSeconds,
-    results,
-    score: scoreSoldier(testData.test, soldier, results, runSeconds),
+    score: scoreSoldier(testData.test, soldier, runSeconds),
   }
 }
 

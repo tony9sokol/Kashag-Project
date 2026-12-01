@@ -28,7 +28,6 @@ const testData: TestData = {
       name: 'דנה כהן',
       teamId: 'team-1',
       gender: 'F',
-      track: null,
       mark: null,
       updatedAt: 0,
     },
@@ -39,19 +38,7 @@ const testData: TestData = {
       name: 'אורי לוי',
       teamId: 'team-2',
       gender: 'M',
-      track: null,
       mark: null,
-      updatedAt: 0,
-    },
-  ],
-  stationResults: [
-    {
-      id: 'first:pushups',
-      testId: 'test',
-      soldierId: 'first',
-      station: 'pushups',
-      value: 50,
-      updatedBy: 'device',
       updatedAt: 0,
     },
   ],
@@ -103,7 +90,8 @@ describe('buildResultsFile', () => {
     expect(firstRow.getCell(2).value).toBe('דנה כהן')
     expect(runCell.value).toEqual(new Date(Date.UTC(1899, 11, 30, 0, 12, 5)))
     expect(runCell.numFmt).toBe('[mm]:ss')
-    expect(firstRow.getCell(headers.indexOf('שכיבות סמיכה') + 1).value).toBe(50)
+    expect(headers).toEqual(['מספר', 'שם', 'צוות', 'פלוגה', 'מין', 'זמן ריצה', 'ציון', 'תוצאה', 'סטטוס'])
+    expect(runCell.fill).toMatchObject({ type: 'pattern', pattern: 'solid' })
     expect(statusCell.fill).toMatchObject({ type: 'pattern', pattern: 'solid' })
   })
 

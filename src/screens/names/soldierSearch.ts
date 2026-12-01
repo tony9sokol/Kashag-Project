@@ -1,7 +1,7 @@
 import type { Soldier } from '../../db/schema'
 import { normalizeSoldierName } from '../../db/soldiersRepository'
 
-export const MINIMUM_SEARCH_LENGTH = 2
+const MINIMUM_SEARCH_LENGTH = 2
 const MAXIMUM_SUGGESTIONS = 8
 
 export function isSearchable(query: string): boolean {
@@ -25,13 +25,6 @@ export function findUniqueExactMatch(soldiers: Soldier[], query: string): Soldie
   const normalizedQuery = normalizeSoldierName(query)
   const matches = soldiers.filter((soldier) => soldier.name === normalizedQuery)
   return matches.length === 1 ? matches[0] : null
-}
-
-export function parseStationValue(text: string): number | null {
-  const trimmed = text.trim()
-  if (trimmed === '') return null
-  const value = Number(trimmed)
-  return Number.isFinite(value) && value >= 0 ? value : null
 }
 
 function rankMatch(soldier: Soldier, query: string): number {

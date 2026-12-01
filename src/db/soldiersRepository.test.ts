@@ -9,7 +9,7 @@ describe('saveSoldier', () => {
     await registerSoldier(testId, teams[0], 'דנה כהן', 7)
     const result = await saveSoldier(
       testId,
-      { bib: 7, name: 'נועם לוי', teamId: teams[0].id, gender: 'M', track: null, mark: null },
+      { bib: 7, name: 'נועם לוי', teamId: teams[0].id, gender: 'M', mark: null },
       null,
     )
     expect(result).toEqual({ isSaved: false, reason: 'numTaken', takenByName: 'דנה כהן' })
@@ -20,7 +20,7 @@ describe('saveSoldier', () => {
     await registerSoldier(testId, teams[0], 'דנה כהן', 7)
     const result = await saveSoldier(
       testId,
-      { bib: 8, name: ' דנה  כהן ', teamId: teams[0].id, gender: 'F', track: null, mark: null },
+      { bib: 8, name: ' דנה  כהן ', teamId: teams[0].id, gender: 'F', mark: null },
       null,
     )
     expect(result).toEqual({ isSaved: false, reason: 'cadetTaken', existingBib: 7 })
@@ -30,7 +30,7 @@ describe('saveSoldier', () => {
     const { testId, teams } = await createTestWithTeams({ א: ['11'] })
     const soldierId = await registerSoldier(testId, teams[0], 'דנה כהן', 7)
     const stored = await database.soldiers.get(soldierId)
-    const input = { bib: 9, name: 'דנה כהן', teamId: teams[0].id, gender: 'F' as const, track: null, mark: null }
+    const input = { bib: 9, name: 'דנה כהן', teamId: teams[0].id, gender: 'F' as const, mark: null }
     const staleReference = { soldierId, expectedUpdatedAt: (stored?.updatedAt ?? 0) - 1 }
     expect(await saveSoldier(testId, input, staleReference)).toEqual({ isSaved: false, reason: 'moved' })
   })
@@ -39,7 +39,7 @@ describe('saveSoldier', () => {
     const { testId, teams } = await createTestWithTeams({ א: ['11'] })
     const soldierId = await registerSoldier(testId, teams[0], 'דנה כהן', 7)
     const stored = await database.soldiers.get(soldierId)
-    const input = { bib: 7, name: 'דנה כהן', teamId: teams[0].id, gender: 'F' as const, track: null, mark: 'מתפלל' }
+    const input = { bib: 7, name: 'דנה כהן', teamId: teams[0].id, gender: 'F' as const, mark: 'מתפלל' }
     const result = await saveSoldier(testId, input, { soldierId, expectedUpdatedAt: stored?.updatedAt ?? 0 })
     expect(result).toEqual({ isSaved: true, soldierId })
   })

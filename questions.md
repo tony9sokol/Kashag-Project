@@ -4,8 +4,8 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 
 ## Blocking
 
-1. **Alon scoring numbers.** The run-time table, push-up table, weights, passing score and excellent score in `src/scoring/alonConfig.ts` are placeholders. Results, grades and the export use them.
-   - Needed: the real values from the Sheet (הגדרות A3:I6) and the formulas in תוצאות and סיכום. Only the config file changes when they arrive.
+1. **Run scoring numbers.** The run-time-to-score table per gender and the passing and excellent scores in `src/scoring/alonConfig.ts` are placeholders. Results, grades and the export use them.
+   - Needed: the real run thresholds from the Sheet (הגדרות A3:I6). Only the config file changes when they arrive.
 
 2. **Team → company list.** The fixed list from הגדרות A9:B28 is not in the code.
    - Current choice: teams and companies are entered in "הגדרות" (or created by the roster import) and copied into every new test.
@@ -18,10 +18,10 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 
 ## Decisions made while building
 
-6. **Numbers are given after the finish.** Registration and import have no number. Pressing סיום records the next number and the time; tapping a number in the finish list gives it a soldier. Giving a number that another soldier holds moves it. Undo last and a new measurement take the numbers back. The run time is the finish time minus the start of the soldier's team wave.
+6. **Numbers are given after the finish.** Registration and import have no number. Pressing סיום records the next number and the time; in the "שמות" tab, tapping a number gives it a soldier. Giving a number that another soldier holds moves it. Undo last and a new measurement take the numbers back. The run time is the finish time minus the start of the soldier's team wave.
 7. **End of measurement** is stored on the test (`timerEndedAt`), a field the plan's data model does not list. "New measurement" soft-deletes the waves and finishes.
 8. **One timer device** is enforced with `timerDeviceId` on the test. It only matters once tests sync between phones.
-9. **Tracks kind** is kept as tested config and scoring in `src/scoring/tracks.ts`, but new tests are always Alon and the UI shows only Alon stations.
+9. **Run only.** Stations, push-ups and the per-track thresholds are not part of the app. Scoring, results and the export cover the 3 km run.
 10. **"To review"** is set when the run time is below the test's minimum run time (default 8:00, editable in "הגדרות").
 18. **סימון is a start group.** A soldier marked כ"מ 1 or מתפלל starts with that group, not with their company. The wave picker offers both groups next to the companies, and the run time of a marked soldier is measured from that group's wave. This follows the old app's code (start groups that are not companies, and "עם הפלוגה" as the empty mark); the old Sheet formulas were not available to confirm it, and the meaning of "כ"מ 1" is not known here.
 11. **Wave label** is the company name when a whole company starts together, otherwise the team names.

@@ -757,13 +757,6 @@ a.wide-button {
   background: var(--card);
 }
 
-.cell-input {
-  width: 4.5em;
-  padding: 4px 6px;
-  border-radius: 8px;
-  background: transparent;
-}
-
 .grade-pass,
 .status-passed {
   background: var(--pass-background);
@@ -784,17 +777,6 @@ a.wide-button {
 
 .status-toReview {
   background: var(--review-background);
-}
-
-.grade-badge {
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.grade-badge.grade-missing {
-  background: var(--missing-background);
 }
 
 .search-field {
@@ -824,12 +806,6 @@ a.wide-button {
   color: inherit;
   text-align: start;
   padding: 10px 12px;
-}
-
-.missing-names {
-  color: var(--secondary-text);
-  font-size: 15px;
-  line-height: 1.6;
 }
 
 .export-button {

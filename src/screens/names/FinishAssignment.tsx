@@ -2,7 +2,7 @@ import { useToast } from '../../components/toast/toastContext'
 import type { Soldier, TestData } from '../../db/schema'
 import { assignBib, releaseBibs } from '../../db/soldiersRepository'
 import { findWaveOfSoldier } from '../../db/timerSelectors'
-import { SoldierSearchField } from '../station/SoldierSearchField'
+import { SoldierSearchField } from './SoldierSearchField'
 
 interface FinishAssignmentProps {
   testData: TestData

@@ -28,7 +28,7 @@ export function MeasurementSummary({ testData, isReadOnly }: MeasurementSummaryP
           />
         </div>
       )}
-      <FinishList testData={testData} isReadOnly={isReadOnly} />
+      <FinishList testData={testData} />
     </section>
   )
 }

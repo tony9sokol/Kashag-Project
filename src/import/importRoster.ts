@@ -34,7 +34,6 @@ function toSoldierInput(row: PreviewRow, teams: Team[]): SoldierInput {
     name: values.name,
     teamId: findTeam(teams, values.teamName)?.id ?? '',
     gender: parseGender(values.genderText) ?? 'M',
-    track: null,
     mark: values.mark || null,
   }
 }

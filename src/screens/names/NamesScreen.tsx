@@ -1,0 +1,40 @@
+import { useState } from 'react'
+import { useTestContext } from '../../app/testContext'
+import { EmptyState } from '../../components/EmptyState'
+import { getLiveFinishes } from '../../db/timerSelectors'
+import { findSoldierOfFinish } from '../finishTime'
+import { FinishAssignment } from './FinishAssignment'
+import { FinishRow } from './FinishRow'
+
+export function NamesScreen() {
+  const { testData, isReadOnly } = useTestContext()
+  const [openBib, setOpenBib] = useState<number | null>(null)
+  const finishes = getLiveFinishes(testData.finishes)
+  const namedCount = finishes.filter((finish) => findSoldierOfFinish(testData, finish) !== null).length
+
+  if (finishes.length === 0)
+    return <EmptyState message="עוד אין סיומים. המספרים מופיעים כאן אחרי לחיצה על סיום בטיימר." />
+  return (
+    <section aria-label="שמות">
+      <p className="section-hint">
+        {namedCount} מתוך {finishes.length} מספרים עם שם. לוחצים על מספר ובוחרים את מי שסיים.
+      </p>
+      <ol className="finish-list" aria-label="סיומים">
+        {finishes.map((finish) => (
+          <li key={finish.id}>
+            <FinishRow
+              testData={testData}
+              finish={finish}
+              isOpen={openBib === finish.bib}
+              isReadOnly={isReadOnly}
+              onToggle={() => setOpenBib(openBib === finish.bib ? null : finish.bib)}
+            />
+            {openBib === finish.bib && (
+              <FinishAssignment testData={testData} bib={finish.bib} onDone={() => setOpenBib(null)} />
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

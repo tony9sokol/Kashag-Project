@@ -53,6 +53,5 @@ export function SoldierSearchField(props: SoldierSearchFieldProps) {
 function describeSoldier(soldier: Soldier, teams: Team[]): string {
   const parts = [`צוות ${findTeamName(teams, soldier.teamId)}`]
   if (soldier.bib !== null) parts.unshift(`מספר ${soldier.bib}`)
-  if (soldier.track) parts.push(soldier.track)
   return parts.join(' · ')
 }

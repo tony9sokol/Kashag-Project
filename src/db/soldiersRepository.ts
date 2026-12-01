@@ -6,7 +6,6 @@ export interface SoldierInput {
   name: string
   teamId: string
   gender: Gender
-  track: string | null
   mark: string | null
 }
 
@@ -68,10 +67,7 @@ async function findSoldierWithBib(testId: string, bib: number): Promise<Soldier 
 }
 
 export async function removeSoldier(soldier: Soldier): Promise<void> {
-  await database.transaction('rw', database.soldiers, database.stationResults, async () => {
-    await database.stationResults.where('soldierId').equals(soldier.id).delete()
-    await database.soldiers.delete(soldier.id)
-  })
+  await database.soldiers.delete(soldier.id)
 }
 
 export function normalizeSoldierName(name: string): string {

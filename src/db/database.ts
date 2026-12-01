@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Finish, Soldier, StartWave, StationResult, Team, Test } from './schema'
+import type { Finish, Soldier, StartWave, Team, Test } from './schema'
 
 const DATABASE_NAME = 'runTimer'
 
@@ -7,7 +7,6 @@ export class RunTimerDatabase extends Dexie {
   tests!: EntityTable<Test, 'id'>
   teams!: EntityTable<Team, 'id'>
   soldiers!: EntityTable<Soldier, 'id'>
-  stationResults!: EntityTable<StationResult, 'id'>
   startWaves!: EntityTable<StartWave, 'id'>
   finishes!: EntityTable<Finish, 'id'>
 
@@ -21,6 +20,7 @@ export class RunTimerDatabase extends Dexie {
       startWaves: 'id, testId',
       finishes: 'id, testId',
     })
+    this.version(2).stores({ stationResults: null })
   }
 }
 

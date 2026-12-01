@@ -1,7 +1,7 @@
 import type { Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { buildSoldierReports, type SoldierReport } from '../scoring/soldierReports'
-import { buildResultsColumns, type ResultsColumn } from './resultsColumns'
+import { RESULTS_COLUMNS, type ResultsColumn } from './resultsColumns'
 import { addRawTimesSheet } from './rawTimesSheet'
 import { applyTableLayout, toSheetName } from './sheetFormatting'
 import { addSummarySheet } from './summarySheet'
@@ -10,7 +10,7 @@ const RESULTS_FROZEN_COLUMNS = 2
 
 export function fillResultsWorkbook(workbook: Workbook, testData: TestData, exportDate: Date): void {
   const reports = buildSoldierReports(testData)
-  const columns = buildResultsColumns(testData.test.kind)
+  const columns = RESULTS_COLUMNS
   const usedSheetNames = new Set<string>()
   addSummarySheet(workbook, testData, reports, exportDate, toSheetName('סיכום', usedSheetNames))
   addResultsSheet(workbook, toSheetName('תוצאות', usedSheetNames), columns, reports)

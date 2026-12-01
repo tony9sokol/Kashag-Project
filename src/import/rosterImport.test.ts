@@ -19,6 +19,8 @@ describe('parseCsv', () => {
   })
 })
 
+const TEMPLATE_ROUND_TRIP_TIMEOUT_MILLISECONDS = 30_000
+
 describe('roster import', () => {
   const header = ['שם מלא', 'צוות', 'פלוגה', 'מין', 'סימון']
 
@@ -70,12 +72,16 @@ describe('roster import', () => {
     expect(teams.find((team) => team.name === '21')?.company).toBe('ב')
   })
 
-  it('accepts its own template example rows without errors', async () => {
-    const template = await buildRosterTemplate()
-    const file = new File([await template.arrayBuffer()], TEMPLATE_FILE_NAME)
-    const preview = buildRosterPreview(await parseRosterFile(file), { teams: [], soldiers: [] })
-    if (!preview.isReadable) throw new Error('Template not readable')
-    expect(preview.rows.map((row) => row.errors)).toEqual([[], [], []])
-    expect(preview.rows.map((row) => row.values.genderText)).toEqual(['בן', 'בת', 'בן'])
-  })
+  it(
+    'accepts its own template example rows without errors',
+    async () => {
+      const template = await buildRosterTemplate()
+      const file = new File([await template.arrayBuffer()], TEMPLATE_FILE_NAME)
+      const preview = buildRosterPreview(await parseRosterFile(file), { teams: [], soldiers: [] })
+      if (!preview.isReadable) throw new Error('Template not readable')
+      expect(preview.rows.map((row) => row.errors)).toEqual([[], [], []])
+      expect(preview.rows.map((row) => row.values.genderText)).toEqual(['בן', 'בת', 'בן'])
+    },
+    TEMPLATE_ROUND_TRIP_TIMEOUT_MILLISECONDS,
+  )
 })

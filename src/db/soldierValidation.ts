@@ -22,7 +22,6 @@ export const soldierFormSchema = z.object({
   name: z.string().trim().min(2, 'צריך שם מלא'),
   teamId: z.string().min(1, 'בוחרים צוות'),
   gender: z.string().refine((value) => parseGender(value) !== null, 'בוחרים בן או בת'),
-  track: z.string(),
   mark: z.string().refine(isKnownMark, 'סימון לא מוכר'),
 })
 
@@ -34,7 +33,6 @@ export function toSoldierInput(values: SoldierFormValues, bib: number | null): S
     name: values.name,
     teamId: values.teamId,
     gender: parseGender(values.gender) ?? 'M',
-    track: values.track || null,
     mark: values.mark || null,
   }
 }

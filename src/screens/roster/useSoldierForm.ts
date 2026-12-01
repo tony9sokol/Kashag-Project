@@ -46,7 +46,6 @@ function buildDefaultValues(soldier: Soldier | null): SoldierFormValues {
     name: soldier?.name ?? '',
     teamId: soldier?.teamId ?? '',
     gender: soldier?.gender ?? '',
-    track: soldier?.track ?? '',
     mark: soldier?.mark ?? '',
   }
 }

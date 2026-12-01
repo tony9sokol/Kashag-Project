@@ -13,21 +13,9 @@ export function interpolateScore(table: ScorePoint[], value: number): number {
 }
 
 export function scoreRun(config: AlonConfig, gender: Gender, runSeconds: number | null): number | null {
-  return runSeconds === null ? null : interpolateScore(config.tablesByGender[gender].runSecondsToScore, runSeconds)
-}
-
-export function scorePushups(config: AlonConfig, gender: Gender, pushups: number | null): number | null {
-  return pushups === null ? null : interpolateScore(config.tablesByGender[gender].pushupsToScore, pushups)
-}
-
-export function calculateFinalScore(
-  config: AlonConfig,
-  runScore: number | null,
-  pushupsScore: number | null,
-): number | null {
-  if (runScore === null || pushupsScore === null) return null
-  const weightedSum = runScore * config.runWeight + pushupsScore * config.pushupsWeight
-  return Math.round(weightedSum * SCORE_DECIMAL_FACTOR) / SCORE_DECIMAL_FACTOR
+  if (runSeconds === null) return null
+  const score = interpolateScore(config.runSecondsToScoreByGender[gender], runSeconds)
+  return Math.round(score * SCORE_DECIMAL_FACTOR) / SCORE_DECIMAL_FACTOR
 }
 
 export function gradeScore(config: AlonConfig, score: number | null): Grade {

@@ -1,16 +1,16 @@
 # Run Timer
 
-A phone-first, offline React + TypeScript PWA for running a fitness test: register soldiers, time the 3 km run in start waves, enter station results, see scores, and export a formatted Excel file. All data lives in a local IndexedDB database on the phone (Dexie). Hebrew, right to left.
+A phone-first, offline React + TypeScript PWA for running a fitness test: register soldiers, time the 3 km run in start waves, give each finish number a name, see run scores, and export a formatted Excel file. All data lives in a local IndexedDB database on the phone (Dexie). Hebrew, right to left.
 
 ## Screens
 
 | Screen | Path | What it does |
 |---|---|---|
 | Tests | `/` | Create a test (teams are copied from the latest test), see open and closed tests, close a test. Closed tests are read-only. |
-| Timer | `/tests/:testId/timer` | Pick teams, whole companies or a start group (כ"מ 1, מתפלל/ת) for a wave and start it: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button records the next number and the time. Tapping a number in the finish list gives it a soldier (name search), and the row then shows that soldier's run time from their own wave start. Undo last, cancel a wave, end measurement and new measurement use a two-tap confirm. Keeps the screen awake. |
+| Timer | `/tests/:testId/timer` | Pick teams, whole companies or a start group (כ"מ 1, מתפלל/ת) for a wave and start it: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button records the next number and the time, and the finish list shows each number with its name and time. Undo last, cancel a wave, end measurement and new measurement use a two-tap confirm. Keeps the screen awake. |
+| Names | `/tests/:testId/names` | Every finish number in order. Tapping a number gives it a soldier (name search, only soldiers whose group has started), and the row then shows that soldier's run time from their own wave start. Shows how many numbers have a name. |
 | Roster | `/tests/:testId/roster` | Add or edit a soldier (name, team, gender, mark) with name autocomplete from earlier tests. Refuses a duplicate soldier (same name and team) or an edit of a row that changed. Import from Excel or CSV with a template and a preview of row errors. Filter by company. |
-| Station | `/tests/:testId/station` | Type a name (suggestions after 2 letters with bib and team), enter the value, see the grade, "save and next". Lists who is still missing. |
-| Results | `/tests/:testId/results` | Row per soldier with run time, station values, score and status. Station cells are editable in place. Excel export. |
+| Results | `/tests/:testId/results` | Row per soldier with number, run time, score and status, coloured by grade. Excel export. |
 | Settings | `/tests/:testId/settings` | Teams and companies, minimum run time. |
 
 ## Excel export
@@ -19,7 +19,7 @@ Built on the phone with ExcelJS and shared through the share sheet (download on 
 
 ## Scoring
 
-`src/scoring/` holds pure, tested functions. Alon: run and push-up scores are interpolated from per-gender tables in `alonConfig.ts`, the final score is their weighted sum. Tracks: pass and excellent thresholds per track in `tracks.ts`. A run below the test's minimum run time is marked for review.
+`src/scoring/` holds pure, tested functions. The run score is interpolated from a per-gender table of run time to score in `alonConfig.ts`, and graded fail / pass / excellent against the passing and excellent scores there. A run below the test's minimum run time is marked for review; a soldier with no time is marked "אין זמן".
 
 ## Commands
 
@@ -37,7 +37,7 @@ npm run build    # type check, production build and service worker
 ```
 src/
   app/          routes, test layout and navigation
-  screens/      tests, timer, roster, station, results, settings
+  screens/      tests, timer, names, roster, results, settings
   components/   shared UI: confirm button, segmented control, toast, empty state
   db/           Dexie schema, repositories, selectors, validation, live-query hooks
   scoring/      thresholds config and pure scoring functions
@@ -51,4 +51,4 @@ questions.md                   open questions and current choices
 
 ## Screenshots
 
-Phone-size screenshots of every screen are in `docs/screenshots/`.
+Phone-size screenshots of the main screens are in `docs/screenshots/`.

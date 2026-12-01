@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateFinalScore, gradeScore, interpolateScore } from './alon'
+import { gradeScore, interpolateScore, scoreRun } from './alon'
 import type { AlonConfig } from './alonConfig'
 
 const runTable = [
@@ -9,12 +9,7 @@ const runTable = [
 ]
 
 const config: AlonConfig = {
-  tablesByGender: {
-    M: { runSecondsToScore: runTable, pushupsToScore: runTable },
-    F: { runSecondsToScore: runTable, pushupsToScore: runTable },
-  },
-  runWeight: 0.6,
-  pushupsWeight: 0.4,
+  runSecondsToScoreByGender: { M: runTable, F: runTable },
   passingScore: 60,
   excellentScore: 90,
 }
@@ -37,14 +32,13 @@ describe('interpolateScore', () => {
   })
 })
 
-describe('calculateFinalScore', () => {
-  it('returns the weighted sum rounded to one decimal', () => {
-    expect(calculateFinalScore(config, 81.33, 70)).toBe(76.8)
+describe('scoreRun', () => {
+  it('rounds to one decimal', () => {
+    expect(scoreRun(config, 'M', 701)).toBe(83.2)
   })
 
-  it('needs both scores', () => {
-    expect(calculateFinalScore(config, null, 70)).toBeNull()
-    expect(calculateFinalScore(config, 70, null)).toBeNull()
+  it('has no score without a run time', () => {
+    expect(scoreRun(config, 'F', null)).toBeNull()
   })
 })
 

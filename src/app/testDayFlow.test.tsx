@@ -60,7 +60,12 @@ async function runTwoWaves() {
 async function pressFinish(finishTime: number, expectedBib: number) {
   vi.setSystemTime(finishTime)
   fireEvent.pointerDown(await screen.findByRole('button', { name: `סיוםמספר ${expectedBib}` }, { timeout: 3000 }))
-  await screen.findByRole('button', { name: `מספר ${expectedBib}` })
+  await screen.findByRole('button', { name: `סיוםמספר ${expectedBib + 1}` })
+}
+
+async function openTab(label: string) {
+  fireEvent.click(screen.getByRole('link', { name: label }))
+  await screen.findByRole('link', { name: label, current: 'page' })
 }
 
 async function assignName(bib: number, name: string) {
@@ -89,11 +94,17 @@ describe('test day flow', () => {
     await runTwoWaves()
     await pressFinish(SECOND_WAVE_START + 650_000, 1)
 
+    await openTab('שמות')
     expect(screen.getByRole('button', { name: 'מספר 1' })).toHaveTextContent('11:40')
     await assignName(1, 'אורי לוי')
     expect(screen.getByRole('button', { name: 'מספר 1 אורי לוי' })).toHaveTextContent('10:50')
 
-    fireEvent.click(screen.getByRole('link', { name: 'תוצאות' }))
+    await openTab('טיימר')
+    const timerFinishes = screen.getByRole('list', { name: 'סיומים' })
+    expect(within(timerFinishes).getByText('אורי לוי')).toBeInTheDocument()
+    expect(within(timerFinishes).queryByRole('button')).not.toBeInTheDocument()
+
+    await openTab('תוצאות')
     const table = await screen.findByRole('table', { name: 'טבלת תוצאות' })
     expect(within(table).getByText('10:50')).toBeInTheDocument()
   })
@@ -107,30 +118,16 @@ describe('test day flow', () => {
     await pressFinish(FIRST_WAVE_START + 700_000, 1)
     await pressFinish(FIRST_WAVE_START + 710_000, 2)
 
+    await openTab('שמות')
     await assignName(2, 'דנה כהן')
     await assignName(2, 'אורי לוי')
     expect(screen.getByRole('button', { name: 'מספר 2 אורי לוי' })).toBeInTheDocument()
 
+    await openTab('טיימר')
     fireEvent.click(screen.getByRole('button', { name: 'בטל אחרון' }))
     fireEvent.click(screen.getByRole('button', { name: 'לבטל את מספר 2?' }))
     await pressFinish(FIRST_WAVE_START + 720_000, 2)
+    await openTab('שמות')
     expect(screen.getByRole('button', { name: 'מספר 2' })).toHaveTextContent('שיוך שם')
-  })
-
-  it('enters a station result and shows it in the results table', async () => {
-    renderApp()
-    await createTestWithTeams()
-    await registerSoldier('דנה כהן', 'צוות 11 · פלוגה א')
-
-    fireEvent.click(screen.getByRole('link', { name: 'תחנה' }))
-    fireEvent.change(await screen.findByLabelText('שם מלא'), { target: { value: 'דנה כהן' } })
-    fireEvent.change(screen.getByLabelText('תוצאה'), { target: { value: '50' } })
-    expect(screen.getByText('עובר', { selector: '.grade-badge' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'שמור והבא' }))
-    expect(await screen.findByText('חסרים בתחנה: 0')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('link', { name: 'תוצאות' }))
-    const table = await screen.findByRole('table', { name: 'טבלת תוצאות' })
-    expect(within(table).getByLabelText('שכיבות סמיכה של דנה כהן')).toHaveValue('50')
   })
 })

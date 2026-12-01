@@ -3,7 +3,6 @@ import { Field } from '../../components/Field'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import type { Soldier, TestData } from '../../db/schema'
 import { GENDER_OPTIONS, MARK_OPTIONS } from '../../db/soldierValidation'
-import { TRACK_PROFILES } from '../../scoring/tracks'
 import { NameAutocompleteInput } from './NameAutocompleteInput'
 import { useSoldierForm } from './useSoldierForm'
 
@@ -53,18 +52,6 @@ export function SoldierForm({ testData, editedSoldier, onDone }: SoldierFormProp
           )}
         />
       </Field>
-      {testData.test.kind === 'tracks' && (
-        <Field label="מסלול">
-          <select aria-label="מסלול" {...register('track')}>
-            <option value="" />
-            {TRACK_PROFILES.map((profile) => (
-              <option key={profile.name} value={profile.name}>
-                {profile.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-      )}
       <Field label="סימון">
         <select aria-label="סימון" {...register('mark')}>
           {MARK_OPTIONS.map((option) => (

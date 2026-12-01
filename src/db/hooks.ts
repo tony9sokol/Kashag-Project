@@ -35,14 +35,13 @@ async function loadKnownSoldiers(): Promise<KnownSoldier[]> {
 export async function loadTestData(testId: string): Promise<TestData | null> {
   const test = await database.tests.get(testId)
   if (!test) return null
-  const [teams, soldiers, stationResults, waves, finishes] = await Promise.all([
+  const [teams, soldiers, waves, finishes] = await Promise.all([
     database.teams.where('testId').equals(testId).toArray(),
     database.soldiers.where('testId').equals(testId).toArray(),
-    database.stationResults.where('testId').equals(testId).toArray(),
     database.startWaves.where('testId').equals(testId).toArray(),
     database.finishes.where('testId').equals(testId).toArray(),
   ])
-  return { test, teams, soldiers, stationResults, waves: waves.map(withMarkGroups), finishes }
+  return { test, teams, soldiers, waves: waves.map(withMarkGroups), finishes }
 }
 
 function withMarkGroups(wave: StartWave): StartWave {

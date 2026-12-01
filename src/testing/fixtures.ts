@@ -21,7 +21,7 @@ export async function registerSoldier(
   bib: number | null,
   gender: Gender = 'M',
 ): Promise<string> {
-  const result = await saveSoldier(testId, { bib, name, teamId: team.id, gender, track: null, mark: null }, null)
+  const result = await saveSoldier(testId, { bib, name, teamId: team.id, gender, mark: null }, null)
   if (!result.isSaved) throw new Error(`Could not register ${name}: ${result.reason}`)
   return result.soldierId
 }
