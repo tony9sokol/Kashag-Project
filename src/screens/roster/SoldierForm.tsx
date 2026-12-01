@@ -1,4 +1,5 @@
 import { Controller } from 'react-hook-form'
+import { Field } from '../../components/Field'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import type { Soldier, TestData } from '../../db/schema'
 import { GENDER_OPTIONS, MARK_OPTIONS } from '../../db/soldierValidation'
@@ -28,43 +29,51 @@ export function SoldierForm({ testData, editedSoldier, onDone }: SoldierFormProp
           if (!getValues('teamId') && details.teamId) setValue('teamId', details.teamId)
         }}
       />
-      <select aria-label="צוות" {...register('teamId')}>
-        <option value="">צוות</option>
-        {testData.teams.map((team) => (
-          <option key={team.id} value={team.id}>
-            {team.name} · {team.company}
-          </option>
-        ))}
-      </select>
-      <Controller
-        control={control}
-        name="gender"
-        render={({ field }) => (
-          <SegmentedControl
-            label="מין"
-            options={GENDER_OPTIONS}
-            value={field.value as 'M' | 'F'}
-            onChange={field.onChange}
-          />
-        )}
-      />
-      {testData.test.kind === 'tracks' && (
-        <select aria-label="מסלול" {...register('track')}>
-          <option value="">מסלול</option>
-          {TRACK_PROFILES.map((profile) => (
-            <option key={profile.name} value={profile.name}>
-              {profile.name}
+      <Field label="צוות">
+        <select aria-label="צוות" {...register('teamId')}>
+          <option value="" />
+          {testData.teams.map((team) => (
+            <option key={team.id} value={team.id}>
+              צוות {team.name} · פלוגה {team.company}
             </option>
           ))}
         </select>
+      </Field>
+      <Field label="מין">
+        <Controller
+          control={control}
+          name="gender"
+          render={({ field }) => (
+            <SegmentedControl
+              label="מין"
+              options={GENDER_OPTIONS}
+              value={field.value as 'M' | 'F'}
+              onChange={field.onChange}
+            />
+          )}
+        />
+      </Field>
+      {testData.test.kind === 'tracks' && (
+        <Field label="מסלול">
+          <select aria-label="מסלול" {...register('track')}>
+            <option value="" />
+            {TRACK_PROFILES.map((profile) => (
+              <option key={profile.name} value={profile.name}>
+                {profile.name}
+              </option>
+            ))}
+          </select>
+        </Field>
       )}
-      <select aria-label="סימון" {...register('mark')}>
-        {MARK_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <Field label="סימון">
+        <select aria-label="סימון" {...register('mark')}>
+          {MARK_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </Field>
       {firstError && <p className="field-error">{firstError}</p>}
       <div className="control-row">
         <button type="submit" className="wide-button" disabled={formState.isSubmitting}>

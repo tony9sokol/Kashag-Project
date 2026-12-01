@@ -57,7 +57,7 @@ function validateRow(row: PreviewRow, allRows: PreviewRow[], existing: ExistingR
 function validateFields(values: RosterRowValues, teams: Team[]): string[] {
   const errors: string[] = []
   if (normalizeSoldierName(values.name).length < 2) errors.push('חסר שם מלא')
-  if (parseGender(values.genderText) === null) errors.push('מין לא מוכר (ב/נ)')
+  if (parseGender(values.genderText) === null) errors.push('מין לא מוכר (בן או בת)')
   if (!isKnownMark(values.mark)) errors.push('סימון לא מוכר')
   if (!values.teamName) errors.push('חסר צוות')
   else if (!findTeam(teams, values.teamName) && !values.company) errors.push('צוות חדש צריך פלוגה')

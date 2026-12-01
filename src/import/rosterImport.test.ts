@@ -4,6 +4,8 @@ import { loadTestData } from '../db/hooks'
 import { createTestWithTeams, registerSoldier } from '../testing/fixtures'
 import { parseCsv } from './csv'
 import { importRosterRows } from './importRoster'
+import { parseRosterFile } from './parseRosterFile'
+import { buildRosterTemplate, TEMPLATE_FILE_NAME } from './rosterTemplate'
 import { buildRosterPreview } from './validateRosterRows'
 
 describe('parseCsv', () => {
@@ -44,7 +46,7 @@ describe('roster import', () => {
     expect(preview.rows.map((row) => row.errors)).toEqual([
       [],
       ['החייל מופיע פעמיים בקובץ'],
-      ['חסר שם מלא', 'מין לא מוכר (ב/נ)', 'סימון לא מוכר', 'צוות חדש צריך פלוגה'],
+      ['חסר שם מלא', 'מין לא מוכר (בן או בת)', 'סימון לא מוכר', 'צוות חדש צריך פלוגה'],
       ['החייל כבר רשום בצוות'],
     ])
   })
@@ -66,5 +68,14 @@ describe('roster import', () => {
       ['דנה כהן', null, 'F', 'מתפלל'],
     ])
     expect(teams.find((team) => team.name === '21')?.company).toBe('ב')
+  })
+
+  it('accepts its own template example rows without errors', async () => {
+    const template = await buildRosterTemplate()
+    const file = new File([await template.arrayBuffer()], TEMPLATE_FILE_NAME)
+    const preview = buildRosterPreview(await parseRosterFile(file), { teams: [], soldiers: [] })
+    if (!preview.isReadable) throw new Error('Template not readable')
+    expect(preview.rows.map((row) => row.errors)).toEqual([[], [], []])
+    expect(preview.rows.map((row) => row.values.genderText)).toEqual(['בן', 'בת', 'בן'])
   })
 })

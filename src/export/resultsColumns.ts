@@ -14,7 +14,7 @@ export interface ResultsColumn {
   style?: (cell: Cell, report: SoldierReport) => void
 }
 
-const GENDER_LABELS: Record<Gender, string> = { M: 'ב', F: 'נ' }
+const GENDER_LABELS: Record<Gender, string> = { M: 'בן', F: 'בת' }
 
 export function buildResultsColumns(kind: TestKind): ResultsColumn[] {
   const enteredStations = ENTERED_STATIONS_BY_KIND[kind]

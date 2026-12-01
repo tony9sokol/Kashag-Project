@@ -876,3 +876,86 @@ a.wide-button {
     box-shadow: 0 0 0 0.5px var(--line);
   }
 }
+
+input,
+select,
+textarea,
+.inline-form button,
+.team-form button {
+  min-height: 44px;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  padding-inline-end: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 14px center;
+  background-size: 12px 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-label {
+  font-size: 13px;
+  color: var(--secondary-text);
+  padding-inline-start: 4px;
+}
+
+.segment {
+  min-height: 38px;
+}
+
+.filter-row {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 8px 8px 8px 12px;
+  margin: 0 0 12px;
+}
+
+.filter-row > span {
+  flex: none;
+  padding-inline-start: 4px;
+  color: var(--secondary-text);
+}
+
+details > summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::after {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat center / 12px 8px;
+  transition: transform 0.15s ease;
+}
+
+details[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.team-form {
+  align-items: start;
+}
+
+.team-form .field-error {
+  grid-column: 1 / -1;
+}

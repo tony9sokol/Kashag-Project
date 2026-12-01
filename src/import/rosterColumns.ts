@@ -1,11 +1,35 @@
 export type RosterField = 'name' | 'teamName' | 'company' | 'genderText' | 'mark'
 
-export const ROSTER_COLUMNS: { field: RosterField; header: string; isRequired: boolean; width: number }[] = [
-  { field: 'name', header: 'שם מלא', isRequired: true, width: 24 },
-  { field: 'teamName', header: 'צוות', isRequired: true, width: 10 },
-  { field: 'company', header: 'פלוגה', isRequired: false, width: 12 },
-  { field: 'genderText', header: 'מין', isRequired: true, width: 8 },
-  { field: 'mark', header: 'סימון', isRequired: false, width: 12 },
+interface RosterColumn {
+  field: RosterField
+  header: string
+  isRequired: boolean
+  width: number
+  explanation: string
+}
+
+export const ROSTER_COLUMNS: RosterColumn[] = [
+  { field: 'name', header: 'שם מלא', isRequired: true, width: 24, explanation: 'שם פרטי ושם משפחה' },
+  { field: 'teamName', header: 'צוות', isRequired: true, width: 10, explanation: 'שם הצוות, כמו במסך הגדרות' },
+  {
+    field: 'company',
+    header: 'פלוגה',
+    isRequired: false,
+    width: 12,
+    explanation: 'צריך רק לצוות שעוד לא קיים. הצוות נוצר עם הפלוגה הזו',
+  },
+  { field: 'genderText', header: 'מין', isRequired: true, width: 8, explanation: 'בן או בת' },
+  {
+    field: 'mark',
+    header: 'סימון',
+    isRequired: false,
+    width: 12,
+    explanation: 'ריק אם מזנק עם הפלוגה. אחרת: כ"מ 1 או מתפלל',
+  },
 ]
 
-export const TEMPLATE_EXAMPLE_ROW = ['ישראל ישראלי', '11', 'א', 'ב', '']
+export const TEMPLATE_EXAMPLE_ROWS = [
+  ['ישראל ישראלי', '11', 'א', 'בן', ''],
+  ['נועה כהן', '12', 'א', 'בת', ''],
+  ['דוד לוי', '21', 'ב', 'בן', 'מתפלל'],
+]

@@ -84,8 +84,8 @@ describe('test day flow', () => {
   it('times from the wave of the soldier given to a finish number', async () => {
     renderApp()
     await createTestWithTeams()
-    await registerSoldier('דנה כהן', '11 · א')
-    await registerSoldier('אורי לוי', '21 · ב')
+    await registerSoldier('דנה כהן', 'צוות 11 · פלוגה א')
+    await registerSoldier('אורי לוי', 'צוות 21 · פלוגה ב')
     await runTwoWaves()
     await pressFinish(SECOND_WAVE_START + 650_000, 1)
 
@@ -101,8 +101,8 @@ describe('test day flow', () => {
   it('moves a number to another soldier and frees it on undo', async () => {
     renderApp()
     await createTestWithTeams()
-    await registerSoldier('דנה כהן', '11 · א')
-    await registerSoldier('אורי לוי', '21 · ב')
+    await registerSoldier('דנה כהן', 'צוות 11 · פלוגה א')
+    await registerSoldier('אורי לוי', 'צוות 21 · פלוגה ב')
     await runTwoWaves()
     await pressFinish(FIRST_WAVE_START + 700_000, 1)
     await pressFinish(FIRST_WAVE_START + 710_000, 2)
@@ -120,7 +120,7 @@ describe('test day flow', () => {
   it('enters a station result and shows it in the results table', async () => {
     renderApp()
     await createTestWithTeams()
-    await registerSoldier('דנה כהן', '11 · א')
+    await registerSoldier('דנה כהן', 'צוות 11 · פלוגה א')
 
     fireEvent.click(screen.getByRole('link', { name: 'תחנה' }))
     fireEvent.change(await screen.findByLabelText('שם מלא'), { target: { value: 'דנה כהן' } })

@@ -20,7 +20,7 @@ export function TeamRow({ team, isReadOnly, onEdit }: TeamRowProps) {
   return (
     <li className="list-row">
       <span>
-        <b>{team.name}</b> <span className="hint-text">{team.company}</span>
+        <b>צוות {team.name}</b> <span className="hint-text">· פלוגה {team.company}</span>
       </span>
       {!isReadOnly && (
         <span className="row-actions">
