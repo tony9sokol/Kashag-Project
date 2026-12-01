@@ -62,6 +62,7 @@ const testData: TestData = {
       waveNumber: 1,
       label: 'א, ב',
       teamIds: ['team-1', 'team-2'],
+      markGroups: [],
       startedAt: START_TIME,
       cancelledAt: null,
     },

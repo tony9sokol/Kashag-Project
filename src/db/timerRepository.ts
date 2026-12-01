@@ -7,16 +7,24 @@ import { getActiveWaves, getLiveFinishes, getNextBib, getStartedWaves } from './
 const MILLISECONDS_PER_SECOND = 1000
 export const COUNTDOWN_SECONDS = 10
 
-export async function startWave(test: Test, teamIds: string[], label: string): Promise<boolean> {
+export interface WaveSelection {
+  teamIds: string[]
+  markGroups: string[]
+  label: string
+}
+
+export async function startWave(test: Test, selection: WaveSelection): Promise<boolean> {
   return database.transaction('rw', database.tests, database.startWaves, async () => {
     const activeWaves = getActiveWaves(await database.startWaves.where('testId').equals(test.id).toArray())
-    if (activeWaves.length >= MAXIMUM_WAVES || teamIds.length === 0) return false
+    if (activeWaves.length >= MAXIMUM_WAVES || selection.teamIds.length + selection.markGroups.length === 0)
+      return false
     await database.startWaves.add({
       id: createId(),
       testId: test.id,
       waveNumber: activeWaves.length + 1,
-      label,
-      teamIds,
+      label: selection.label,
+      teamIds: selection.teamIds,
+      markGroups: selection.markGroups,
       startedAt: Date.now() + COUNTDOWN_SECONDS * MILLISECONDS_PER_SECOND,
       cancelledAt: null,
     })

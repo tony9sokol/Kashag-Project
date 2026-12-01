@@ -14,12 +14,12 @@ export function addRawTimesSheet(workbook: Workbook, testData: TestData, name: s
 }
 
 function addWaveRows(sheet: Worksheet, testData: TestData): void {
-  sheet.addRow(['הזנקה', 'תווית', 'צוותים', 'שעת הזנקה']).font = { bold: true }
+  sheet.addRow(['הזנקה', 'תווית', 'צוותים וסימונים', 'שעת הזנקה']).font = { bold: true }
   for (const wave of getActiveWaves(testData.waves)) {
     const row = sheet.addRow([
       wave.waveNumber,
       wave.label,
-      describeTeams(testData.teams, wave.teamIds),
+      describeWaveGroups(testData.teams, wave.teamIds, wave.markGroups),
       toTimeOfDayFraction(wave.startedAt),
     ])
     row.getCell(4).numFmt = CLOCK_FORMAT
@@ -40,9 +40,7 @@ function addFinishRows(sheet: Worksheet, testData: TestData): void {
   }
 }
 
-function describeTeams(teams: Team[], teamIds: string[]): string {
-  return teams
-    .filter((team) => teamIds.includes(team.id))
-    .map((team) => team.name)
-    .join(', ')
+function describeWaveGroups(teams: Team[], teamIds: string[], markGroups: string[]): string {
+  const teamNames = teams.filter((team) => teamIds.includes(team.id)).map((team) => team.name)
+  return [...teamNames, ...markGroups].join(', ')
 }

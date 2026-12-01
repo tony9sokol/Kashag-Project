@@ -1,5 +1,5 @@
 import type { Soldier, StationResult, Team, TestData } from '../db/schema'
-import { findWaveOfTeam, getLiveFinishes } from '../db/timerSelectors'
+import { findWaveOfSoldier, getLiveFinishes } from '../db/timerSelectors'
 import { scoreSoldier } from './scoreSoldier'
 import type { Results, SoldierScore } from './types'
 
@@ -25,7 +25,7 @@ export function buildSoldierReports(testData: TestData): SoldierReport[] {
 export function calculateRunSeconds(testData: TestData, soldier: Soldier): number | null {
   if (soldier.bib === null) return null
   const finish = getLiveFinishes(testData.finishes).find((liveFinish) => liveFinish.bib === soldier.bib)
-  const wave = findWaveOfTeam(testData.waves, soldier.teamId)
+  const wave = findWaveOfSoldier(testData.waves, soldier)
   if (!finish || !wave) return null
   return Math.floor((finish.finishedAt - wave.startedAt) / MILLISECONDS_PER_SECOND)
 }

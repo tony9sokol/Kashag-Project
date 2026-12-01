@@ -1,4 +1,4 @@
-import type { Finish, StartWave } from './schema'
+import type { Finish, Soldier, StartWave } from './schema'
 
 export function getActiveWaves(waves: StartWave[]): StartWave[] {
   return waves.filter((wave) => wave.cancelledAt === null).sort((first, second) => first.startedAt - second.startedAt)
@@ -32,4 +32,16 @@ export function getStartedTeamIds(waves: StartWave[]): Set<string> {
 
 export function findWaveOfTeam(waves: StartWave[], teamId: string): StartWave | null {
   return getActiveWaves(waves).find((wave) => wave.teamIds.includes(teamId)) ?? null
+}
+
+export function getStartedMarkGroups(waves: StartWave[]): Set<string> {
+  return new Set(getActiveWaves(waves).flatMap((wave) => wave.markGroups))
+}
+
+export function findWaveOfMark(waves: StartWave[], mark: string): StartWave | null {
+  return getActiveWaves(waves).find((wave) => wave.markGroups.includes(mark)) ?? null
+}
+
+export function findWaveOfSoldier(waves: StartWave[], soldier: Soldier): StartWave | null {
+  return soldier.mark ? findWaveOfMark(waves, soldier.mark) : findWaveOfTeam(waves, soldier.teamId)
 }

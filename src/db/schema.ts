@@ -53,6 +53,7 @@ export interface StartWave {
   waveNumber: number
   label: string
   teamIds: string[]
+  markGroups: string[]
   startedAt: number
   cancelledAt: number | null
 }

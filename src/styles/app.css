@@ -959,3 +959,7 @@ details[open] > summary::after {
 .team-form .field-error {
   grid-column: 1 / -1;
 }
+
+.card.plain-list {
+  padding: 4px 12px;
+}

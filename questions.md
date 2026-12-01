@@ -23,6 +23,7 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 8. **One timer device** is enforced with `timerDeviceId` on the test. It only matters once tests sync between phones.
 9. **Tracks kind** is kept as tested config and scoring in `src/scoring/tracks.ts`, but new tests are always Alon and the UI shows only Alon stations.
 10. **"To review"** is set when the run time is below the test's minimum run time (default 8:00, editable in "הגדרות").
+18. **סימון is a start group.** A soldier marked כ"מ 1 or מתפלל starts with that group, not with their company. The wave picker offers both groups next to the companies, and the run time of a marked soldier is measured from that group's wave. This follows the old app's code (start groups that are not companies, and "עם הפלוגה" as the empty mark); the old Sheet formulas were not available to confirm it, and the meaning of "כ"מ 1" is not known here.
 11. **Wave label** is the company name when a whole company starts together, otherwise the team names.
 12. **Excel times** use `[mm]:ss`, so runs over an hour still show correctly. Start and finish clock times are local time of day.
 13. **Share sheet** is used only on touch devices; desktop downloads the file.

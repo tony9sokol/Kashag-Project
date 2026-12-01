@@ -1,5 +1,5 @@
 import type { Team } from '../../db/schema'
-import { isCompanyFullySelected, toggleCompanySelection, toggleTeamSelection } from './waveSelection'
+import { isCompanyFullySelected, toggleCompanySelection, toggleSelection } from './waveSelection'
 
 interface CompanyChipRowProps {
   company: string
@@ -26,7 +26,7 @@ export function CompanyChipRow({ company, companyTeams, selectedTeamIds, onSelec
           type="button"
           aria-pressed={selectedTeamIds.includes(team.id)}
           className={selectedTeamIds.includes(team.id) ? 'chip selected' : 'chip'}
-          onClick={() => onSelectionChange(toggleTeamSelection(selectedTeamIds, team.id))}
+          onClick={() => onSelectionChange(toggleSelection(selectedTeamIds, team.id))}
         >
           {team.name}
         </button>

@@ -43,6 +43,7 @@ function buildTestData(): TestData {
         waveNumber: 1,
         label: 'א',
         teamIds: ['team-1'],
+        markGroups: [],
         startedAt: START_TIME,
         cancelledAt: null,
       },
@@ -52,6 +53,7 @@ function buildTestData(): TestData {
         waveNumber: 2,
         label: 'ב',
         teamIds: ['team-2'],
+        markGroups: [],
         startedAt: START_TIME + 60_000,
         cancelledAt: null,
       },
@@ -85,6 +87,30 @@ describe('calculateRunSeconds', () => {
     changed.finishes[1].deletedAt = 1
     expect(calculateRunSeconds(changed, changed.soldiers[0])).toBeNull()
     expect(calculateRunSeconds(changed, changed.soldiers[1])).toBeNull()
+  })
+})
+
+describe('calculateRunSeconds with a start group mark', () => {
+  it('times a marked soldier from the wave of the mark group', () => {
+    const testData = buildTestData()
+    testData.soldiers[0] = { ...testData.soldiers[0], mark: 'מתפלל' }
+    testData.waves.push({
+      id: 'wave-3',
+      testId: 'test',
+      waveNumber: 3,
+      label: 'מתפלל/ת',
+      teamIds: [],
+      markGroups: ['מתפלל'],
+      startedAt: START_TIME + 100_000,
+      cancelledAt: null,
+    })
+    expect(calculateRunSeconds(testData, testData.soldiers[0])).toBe(600)
+  })
+
+  it('has no time until the mark group starts', () => {
+    const testData = buildTestData()
+    testData.soldiers[0] = { ...testData.soldiers[0], mark: 'מתפלל' }
+    expect(calculateRunSeconds(testData, testData.soldiers[0])).toBeNull()
   })
 })
 

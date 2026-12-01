@@ -20,7 +20,7 @@ async function startedTest() {
   const { testId, teams } = await createTestWithTeams({ א: ['11', '12'] })
   const test = await database.tests.get(testId)
   if (!test) throw new Error('Missing test')
-  await startWave(test, [teams[0].id], 'א')
+  await startWave(test, { teamIds: [teams[0].id], markGroups: [], label: 'א' })
   vi.setSystemTime(START_TIME + COUNTDOWN_SECONDS * 1000)
   return testId
 }
@@ -45,7 +45,7 @@ describe('timerRepository', () => {
     const { testId, teams } = await createTestWithTeams({ א: ['11'] })
     const test = await database.tests.get(testId)
     if (!test) throw new Error('Missing test')
-    await startWave(test, [teams[0].id], 'א')
+    await startWave(test, { teamIds: [teams[0].id], markGroups: [], label: 'א' })
     expect(await recordFinish(testId)).toBeNull()
   })
 

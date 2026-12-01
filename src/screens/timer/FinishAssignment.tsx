@@ -1,7 +1,7 @@
 import { useToast } from '../../components/toast/toastContext'
 import type { Soldier, TestData } from '../../db/schema'
 import { assignBib, releaseBibs } from '../../db/soldiersRepository'
-import { getStartedTeamIds } from '../../db/timerSelectors'
+import { findWaveOfSoldier } from '../../db/timerSelectors'
 import { SoldierSearchField } from '../station/SoldierSearchField'
 
 interface FinishAssignmentProps {
@@ -46,8 +46,7 @@ export function FinishAssignment({ testData, bib, onDone }: FinishAssignmentProp
 }
 
 function findStartedSoldiers(testData: TestData): Soldier[] {
-  const startedTeamIds = getStartedTeamIds(testData.waves)
-  return testData.soldiers.filter((soldier) => startedTeamIds.has(soldier.teamId))
+  return testData.soldiers.filter((soldier) => findWaveOfSoldier(testData.waves, soldier) !== null)
 }
 
 function describeAssignment(name: string, bib: number, previousHolderName: string | null): string {

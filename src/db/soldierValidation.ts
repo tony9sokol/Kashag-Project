@@ -13,6 +13,8 @@ export const GENDER_OPTIONS: { value: Gender; label: string }[] = [
   { value: 'F', label: 'בת' },
 ]
 
+export const START_GROUP_MARKS = MARK_OPTIONS.map((option) => option.value).filter((mark) => mark !== '')
+
 const MALE_WORDS = ['ב', 'בן', 'ז', 'זכר', 'm', 'male']
 const FEMALE_WORDS = ['נ', 'בת', 'נקבה', 'f', 'female']
 

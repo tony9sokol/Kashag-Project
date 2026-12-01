@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { database } from './database'
-import type { Gender, Test, TestData } from './schema'
+import type { Gender, StartWave, Test, TestData } from './schema'
 
 export function useTests(): Test[] | undefined {
   return useLiveQuery(() => database.tests.orderBy('createdAt').reverse().toArray())
@@ -42,5 +42,9 @@ export async function loadTestData(testId: string): Promise<TestData | null> {
     database.startWaves.where('testId').equals(testId).toArray(),
     database.finishes.where('testId').equals(testId).toArray(),
   ])
-  return { test, teams, soldiers, stationResults, waves, finishes }
+  return { test, teams, soldiers, stationResults, waves: waves.map(withMarkGroups), finishes }
+}
+
+function withMarkGroups(wave: StartWave): StartWave {
+  return { ...wave, markGroups: wave.markGroups ?? [] }
 }
