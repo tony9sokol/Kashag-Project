@@ -655,6 +655,7 @@ a.wide-button {
 
 .file-button {
   text-align: center;
+  cursor: pointer;
 }
 
 .table-scroll {
