@@ -14,6 +14,8 @@
   --warning: #b25000;
   --pass-background: #c6efce;
   --excellent-background: #63be7b;
+  --threshold-pass-background: #ffeb9c;
+  --walking-background: #bdd7ee;
   --fail-background: #ffc7ce;
   --missing-background: #e9e9ee;
   --review-background: #fff3cd;
@@ -35,6 +37,8 @@
     --warning: #ffb340;
     --pass-background: #1f4d2a;
     --excellent-background: #2f7a43;
+    --threshold-pass-background: #5c4f12;
+    --walking-background: #1f3b57;
     --fail-background: #5c1f24;
     --missing-background: #2c2c2e;
     --review-background: #5a4a12;
@@ -697,6 +701,14 @@ a.wide-button {
 
 .grade-excellent {
   background: var(--excellent-background);
+}
+
+.grade-thresholdPass {
+  background: var(--threshold-pass-background);
+}
+
+.grade-walking {
+  background: var(--walking-background);
 }
 
 .grade-fail,

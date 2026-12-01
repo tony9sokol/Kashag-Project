@@ -4,8 +4,8 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 
 ## Blocking
 
-1. **Run scoring numbers.** The run-time-to-score table per gender and the passing and excellent scores in `src/scoring/alonConfig.ts` are placeholders. Results, grades and the export use them.
-   - Needed: the real run thresholds from the Sheet (הגדרות A3:I6). Only the config file changes when they arrive.
+1. **Push-ups in the final score.** The sheet's final score is 0.7 × run score + 0.3 × push-up score. The app uses the run score alone (100%) until push-ups are decided.
+   - Current choice: run only. The real run rules are in `src/scoring/rules/alonRules.ts`, taken from the sheet.
 
 2. **Team → company list.** The fixed list from הגדרות A9:B28 is not in the code.
    - Current choice: teams and companies come only from the soldier list file (columns צוות and פלוגה). A team listed under two different companies in the same file is a row error.
@@ -33,3 +33,5 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 17. `npm audit` reports moderate issues in `workbox-build` (build-time only, used by `vite-plugin-pwa`). Nothing from it ships in the app.
 19. **Soldier list from a file only.** The list lives in "הגדרות" and is replaced as a whole by uploading Excel or CSV. Soldiers are matched to the existing list by name and team, so they keep their finish number; soldiers missing from the new file are removed together with their number. Uploading is the only way to add, change or remove soldiers.
 20. **Teams follow the file.** Uploading a list creates missing teams, updates a team whose company changed, and removes teams that are no longer in the file. A team that already started a wave is kept so the wave keeps its teams. A new test starts with no teams.
+21. **מתפלל start groups by gender.** The sheet starts מתפללים and מתפללות as two separate groups. The app has one מתפלל/ת group for both.
+22. **Team headcount.** The sheet's הגדרות has a headcount (מצבה) per team, used to count who was not tested. The soldier list file has no such column yet.

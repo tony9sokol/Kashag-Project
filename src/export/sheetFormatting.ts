@@ -10,9 +10,11 @@ const MAXIMUM_COLUMN_WIDTH = 40
 const COLUMN_PADDING = 2
 
 const GRADE_FILL_COLORS: Record<Grade, string> = {
-  pass: 'FFC6EFCE',
   excellent: 'FF63BE7B',
+  pass: 'FFC6EFCE',
+  thresholdPass: 'FFFFEB9C',
   fail: 'FFFFC7CE',
+  walking: 'FFBDD7EE',
   missing: 'FFE0E0E0',
 }
 

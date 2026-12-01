@@ -29,7 +29,11 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
     style: (cell, report) => fillByGrade(cell, report.score.grade),
   },
   { header: 'ציון', valueOf: (report) => report.score.runScore },
-  { header: 'תוצאה', valueOf: (report) => GRADE_LABELS[report.score.grade] },
+  {
+    header: 'תוצאה',
+    valueOf: (report) => GRADE_LABELS[report.score.grade],
+    style: (cell, report) => fillByGrade(cell, report.score.grade),
+  },
   {
     header: 'סטטוס',
     valueOf: (report) => STATUS_LABELS[report.score.status],

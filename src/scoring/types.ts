@@ -1,4 +1,4 @@
-export type Grade = 'fail' | 'pass' | 'excellent' | 'missing'
+export type Grade = 'excellent' | 'pass' | 'thresholdPass' | 'fail' | 'walking' | 'missing'
 export type ThresholdStatus = 'passed' | 'failed' | 'missingResults' | 'toReview'
 
 export interface SoldierScore {
@@ -8,9 +8,11 @@ export interface SoldierScore {
 }
 
 export const GRADE_LABELS: Record<Grade, string> = {
-  fail: 'נכשל',
-  pass: 'עובר',
   excellent: 'מצטיין',
+  pass: 'עובר',
+  thresholdPass: 'עובר סף',
+  fail: 'לא עבר',
+  walking: 'הליכה',
   missing: 'חסר',
 }
 

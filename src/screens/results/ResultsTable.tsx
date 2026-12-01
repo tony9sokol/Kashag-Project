@@ -12,6 +12,7 @@ export function ResultsTable({ reports }: { reports: SoldierReport[] }) {
             <th>צוות</th>
             <th>זמן ריצה</th>
             <th>ציון</th>
+            <th>תוצאה</th>
             <th>סטטוס</th>
           </tr>
         </thead>

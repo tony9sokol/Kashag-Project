@@ -1,5 +1,6 @@
 import { createId, database } from './database'
-import { DEFAULT_MINIMUM_RUN_SECONDS, type Test, type TestKind } from './schema'
+import { ALON_RULES } from '../scoring/rules/alonRules'
+import type { Test, TestKind } from './schema'
 
 export interface NewTestInput {
   name: string
@@ -25,7 +26,8 @@ function buildNewTest(input: NewTestInput): Test {
     id: createId(),
     name: input.name.trim(),
     kind: input.kind,
-    minRunSeconds: DEFAULT_MINIMUM_RUN_SECONDS,
+    minRunSeconds: ALON_RULES.minimumRunSeconds,
+    rules: ALON_RULES,
     status: 'open',
     createdAt: Date.now(),
     timerDeviceId: null,

@@ -1,52 +1,87 @@
 import { describe, expect, it } from 'vitest'
-import type { Soldier, Test } from '../db/schema'
-import { ALON_CONFIG } from './alonConfig'
+import type { Gender, Soldier, Test } from '../db/schema'
+import { ALON_RULES } from './rules/alonRules'
+import { clockToSeconds, type RunRules } from './rules/runRules'
 import { scoreSoldier } from './scoreSoldier'
+import type { Grade } from './types'
 
 const test: Test = {
   id: 'test',
   name: 'test',
   kind: 'alon',
-  minRunSeconds: 480,
+  minRunSeconds: ALON_RULES.minimumRunSeconds,
+  rules: ALON_RULES,
   status: 'open',
   createdAt: 0,
   timerDeviceId: null,
   timerEndedAt: null,
 }
 
-const soldier: Soldier = {
-  id: 'soldier',
-  testId: 'test',
-  bib: 1,
-  name: 'Dana',
-  teamId: 'team',
-  gender: 'M',
-  mark: null,
-  updatedAt: 0,
+function soldierOf(gender: Gender, mark: string | null = null): Soldier {
+  return { id: 'soldier', testId: 'test', bib: 1, name: 'Dana', teamId: 'team', gender, mark, updatedAt: 0 }
 }
 
-function runSecondsWithScore(score: number): number {
-  const point = ALON_CONFIG.runSecondsToScoreByGender.M.find((candidate) => candidate.score === score)
-  if (!point) throw new Error(`Config has no point with score ${score}`)
-  return point.value
-}
+const SHEET_CASES: Array<[gender: Gender, mark: string | null, runSeconds: number, grade: Grade, score: number]> = [
+  ['M', null, 887, 'pass', 75],
+  ['M', null, 934, 'pass', 67],
+  ['M', null, 973, 'pass', 60],
+  ['M', null, 989, 'thresholdPass', 57],
+  ['M', null, 1016, 'thresholdPass', 52],
+  ['F', null, 1032, 'pass', 81],
+  ['F', null, 1039, 'pass', 80],
+]
 
-describe('scoreSoldier', () => {
+describe('scoreSoldier matches the results the old sheet calculated', () => {
+  it.each(SHEET_CASES)('%s %s at %i seconds is %s with score %i', (gender, mark, runSeconds, grade, score) => {
+    expect(scoreSoldier(test, soldierOf(gender, mark), runSeconds)).toEqual({
+      runScore: score,
+      grade,
+      status: 'passed',
+    })
+  })
+})
+
+describe('scoreSoldier statuses', () => {
   it('has no time without a run', () => {
-    expect(scoreSoldier(test, soldier, null)).toEqual({ runScore: null, grade: 'missing', status: 'missingResults' })
+    expect(scoreSoldier(test, soldierOf('M'), null)).toEqual({
+      runScore: null,
+      grade: 'missing',
+      status: 'missingResults',
+    })
   })
 
-  it('flags a run faster than the minimum for review', () => {
-    expect(scoreSoldier(test, soldier, 479).status).toBe('toReview')
+  it('sends a run below the minimum run time to review', () => {
+    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('9:59')).status).toBe('toReview')
+    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('10:00')).status).toBe('passed')
   })
 
-  it('passes at the passing score and fails one second slower', () => {
-    const passingSeconds = runSecondsWithScore(ALON_CONFIG.passingScore)
-    expect(scoreSoldier(test, soldier, passingSeconds)).toMatchObject({ grade: 'pass', status: 'passed' })
-    expect(scoreSoldier(test, soldier, passingSeconds + 1)).toMatchObject({ grade: 'fail', status: 'failed' })
+  it('fails a run slower than the threshold pass time', () => {
+    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('17:11'))).toEqual({
+      runScore: 0,
+      grade: 'fail',
+      status: 'failed',
+    })
   })
 
-  it('grades a fast run as excellent', () => {
-    expect(scoreSoldier(test, soldier, runSecondsWithScore(100)).grade).toBe('excellent')
+  it('scores walking against the walking pass time', () => {
+    expect(scoreSoldier(test, soldierOf('F', 'כ"מ 1'), clockToSeconds('1:06:00'))).toEqual({
+      runScore: null,
+      grade: 'walking',
+      status: 'passed',
+    })
+    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('1:06:01')).status).toBe('failed')
+  })
+
+  it('uses the rules stored on the test', () => {
+    const stricterRules: RunRules = {
+      ...ALON_RULES,
+      thresholdsByGender: {
+        ...ALON_RULES.thresholdsByGender,
+        M: { ...ALON_RULES.thresholdsByGender.M, thresholdPassUpToSeconds: clockToSeconds('16:30') },
+      },
+    }
+    const stricterTest = { ...test, rules: stricterRules }
+    expect(scoreSoldier(stricterTest, soldierOf('M'), clockToSeconds('16:45')).status).toBe('failed')
+    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('16:45')).status).toBe('passed')
   })
 })
