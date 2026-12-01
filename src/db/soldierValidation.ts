@@ -1,0 +1,45 @@
+import { ALON_RULES } from '../scoring/rules/alonRules'
+import type { Gender, LimitedFitnessLevel, Soldier } from './schema'
+
+export const START_GROUP_IDS = ALON_RULES.startGroups.map((group) => group.id)
+
+const MALE_WORDS = ['ב', 'בן', 'ז', 'זכר', 'm', 'male']
+const FEMALE_WORDS = ['נ', 'בת', 'נקבה', 'f', 'female']
+const PRAYING_WORDS = ['כן', 'v', 'x', '✓', '✔', '1', 'מתפלל', 'מתפללת', 'מתפלל/ת', 'true', 'yes']
+const NOT_PRAYING_WORDS = ['', 'לא', '0', 'false', 'no']
+const LIMITED_FITNESS_TEXTS: Record<string, LimitedFitnessLevel> = { '1': 1, '2': 2, 'כ"מ 1': 1, 'כ"מ 2': 2 }
+const PRAYING_LABEL = 'מתפלל/ת'
+
+export function parseGender(text: string): Gender | null {
+  const normalized = normalizeText(text)
+  if (MALE_WORDS.includes(normalized)) return 'M'
+  if (FEMALE_WORDS.includes(normalized)) return 'F'
+  return null
+}
+
+export function isKnownPrayingText(text: string): boolean {
+  const normalized = normalizeText(text)
+  return PRAYING_WORDS.includes(normalized) || NOT_PRAYING_WORDS.includes(normalized)
+}
+
+export function parsePraying(text: string): boolean {
+  return PRAYING_WORDS.includes(normalizeText(text))
+}
+
+export function isKnownLimitedFitnessText(text: string): boolean {
+  const normalized = normalizeText(text)
+  return normalized === '' || normalized in LIMITED_FITNESS_TEXTS
+}
+
+export function parseLimitedFitnessLevel(text: string): LimitedFitnessLevel | null {
+  return LIMITED_FITNESS_TEXTS[normalizeText(text)] ?? null
+}
+
+export function describeSoldierMarks(soldier: Soldier): string[] {
+  const marks = soldier.isPraying ? [PRAYING_LABEL] : []
+  return soldier.limitedFitnessLevel === null ? marks : [...marks, `כ"מ ${soldier.limitedFitnessLevel}`]
+}
+
+function normalizeText(text: string): string {
+  return text.trim().toLowerCase().replace(/״/g, '"').replace(/\s+/g, ' ')
+}
