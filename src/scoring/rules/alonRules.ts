@@ -124,11 +124,13 @@ export const ALON_RULES: RunRules = {
     },
   },
   runScoreStepsByGender: { M: MALE_RUN_STEPS, F: FEMALE_RUN_STEPS },
-  startGroupMarks: [
-    { value: 'כ"מ 1', label: 'כ"מ 1' },
-    { value: 'מתפלל', label: 'מתפלל/ת' },
+  startGroups: [
+    { id: 'כ"מ 1', label: 'כ"מ 1' },
+    { id: 'מתפלל', label: 'מתפלל/ת' },
   ],
-  walkingMark: 'כ"מ 1',
+  prayingStartGroupId: 'מתפלל',
+  limitedFitnessStartGroupIds: { 1: 'כ"מ 1' },
+  walkingLimitedFitnessLevel: 1,
   walkingAboveSeconds: clockToSeconds('50:00'),
   walkingPassUpToSeconds: clockToSeconds('1:06:00'),
   minimumRunSeconds: clockToSeconds('10:00'),

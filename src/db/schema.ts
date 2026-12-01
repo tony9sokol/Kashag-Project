@@ -3,6 +3,7 @@ import type { RunRules } from '../scoring/rules/runRules'
 export type TestKind = 'alon'
 export type TestStatus = 'open' | 'closed'
 export type Gender = 'M' | 'F'
+export type LimitedFitnessLevel = 1 | 2
 
 export const MAXIMUM_FINISHES = 400
 export const MAXIMUM_WAVES = 10
@@ -33,7 +34,8 @@ export interface Soldier {
   name: string
   teamId: string
   gender: Gender
-  mark: string | null
+  isPraying: boolean
+  limitedFitnessLevel: LimitedFitnessLevel | null
   updatedAt: number
 }
 

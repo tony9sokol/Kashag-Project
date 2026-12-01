@@ -18,7 +18,7 @@ function renderApp() {
   )
 }
 
-const ROSTER_CSV = ['שם מלא,צוות,פלוגה,מין,סימון', 'דנה כהן,11,א,בת,', 'אורי לוי,21,ב,בן,'].join('\n')
+const ROSTER_CSV = ['שם מלא,צוות,פלוגה,מין,מתפלל,כ"מ', 'דנה כהן,11,א,בת,', 'אורי לוי,21,ב,בן,'].join('\n')
 
 async function createTestWithRoster() {
   fireEvent.change(await screen.findByLabelText('מבחן חדש'), { target: { value: 'מחזור מרץ' } })

@@ -1,6 +1,6 @@
 import { createId, database } from '../db/database'
 import type { Soldier, Team } from '../db/schema'
-import { parseGender } from '../db/soldierValidation'
+import { parseGender, parseLimitedFitnessLevel, parsePraying } from '../db/soldierValidation'
 import { normalizeSoldierName } from '../db/soldiersRepository'
 import { getActiveWaves } from '../db/timerSelectors'
 import { planRosterReplacement } from './rosterReplacement'
@@ -61,7 +61,8 @@ function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: 
     name: normalizeSoldierName(values.name),
     teamId: findTeam(teams, values.teamName)?.id ?? '',
     gender: parseGender(values.genderText) ?? 'M',
-    mark: values.mark || null,
+    isPraying: parsePraying(values.prayingText),
+    limitedFitnessLevel: parseLimitedFitnessLevel(values.limitedFitnessText),
     updatedAt: Date.now(),
   }
 }

@@ -15,8 +15,7 @@ export function FinishAssignment({ testData, bib, onDone }: FinishAssignmentProp
   const testId = testData.test.id
   const currentHolder = testData.soldiers.find((soldier) => soldier.bib === bib) ?? null
 
-  async function handleChoose(soldier: Soldier | null) {
-    if (!soldier) return
+  async function handleChoose(soldier: Soldier) {
     const previousHolderName = await assignBib(testId, soldier.id, bib)
     showToast(describeAssignment(soldier.name, bib, previousHolderName))
     onDone()
@@ -32,7 +31,6 @@ export function FinishAssignment({ testData, bib, onDone }: FinishAssignmentProp
       <SoldierSearchField
         soldiers={findStartedSoldiers(testData)}
         teams={testData.teams}
-        chosenSoldier={null}
         noMatchMessage="אין שם כזה בצוותים שזינקו"
         onChoose={(soldier) => void handleChoose(soldier)}
       />

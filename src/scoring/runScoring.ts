@@ -1,4 +1,4 @@
-import type { Gender } from '../db/schema'
+import type { Gender, LimitedFitnessLevel } from '../db/schema'
 import type { RunRules, RunScoreStep } from './rules/runRules'
 import type { Grade } from './types'
 
@@ -8,8 +8,12 @@ export function findRunScore(steps: RunScoreStep[], runSeconds: number): number 
   return steps.find((step) => runSeconds <= step.upToSeconds)?.score ?? SCORE_AFTER_LAST_STEP
 }
 
-export function isWalking(rules: RunRules, mark: string | null, runSeconds: number): boolean {
-  return mark === rules.walkingMark || runSeconds > rules.walkingAboveSeconds
+export function isWalking(
+  rules: RunRules,
+  limitedFitnessLevel: LimitedFitnessLevel | null,
+  runSeconds: number,
+): boolean {
+  return limitedFitnessLevel === rules.walkingLimitedFitnessLevel || runSeconds > rules.walkingAboveSeconds
 }
 
 export function gradeRunTime(rules: RunRules, gender: Gender, runSeconds: number): Grade {

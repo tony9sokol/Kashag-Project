@@ -32,7 +32,7 @@ function splitRecords(content: string, delimiter: string): string[][] {
 }
 
 function readPlainCharacter(state: CsvReadState, character: string, delimiter: string, position: number): number {
-  if (character === QUOTE) state.isQuoted = true
+  if (character === QUOTE && state.cell === '') state.isQuoted = true
   else if (character === delimiter) endCell(state)
   else if (character === '\n') endRecord(state)
   else if (character !== '\r') state.cell += character

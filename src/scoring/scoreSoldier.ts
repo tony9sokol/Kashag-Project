@@ -8,12 +8,12 @@ export function scoreSoldier(test: Test, soldier: Soldier, runSeconds: number | 
   const rules = rulesOfTest(test)
   if (runSeconds === null) return { runScore: null, grade: 'missing', status: 'missingResults' }
   if (runSeconds < test.minRunSeconds) return { runScore: null, grade: 'missing', status: 'toReview' }
-  if (isWalking(rules, soldier.mark, runSeconds)) return scoreWalking(rules, runSeconds)
+  if (isWalking(rules, soldier.limitedFitnessLevel, runSeconds)) return scoreWalking(rules, runSeconds)
   return scoreRunning(rules, soldier, runSeconds)
 }
 
 export function rulesOfTest(test: Test): RunRules {
-  return test.rules ?? ALON_RULES
+  return { ...ALON_RULES, ...test.rules }
 }
 
 function scoreWalking(rules: RunRules, runSeconds: number): SoldierScore {

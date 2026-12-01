@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Soldier, Team } from '../../db/schema'
+import { describeSoldierMarks } from '../../db/soldierValidation'
 import { CompanyFilter } from '../CompanyFilter'
 import { ALL_COMPANIES, filterSoldiersByCompany, findTeamName } from '../teamGrouping'
 
@@ -23,7 +24,7 @@ export function RosterList({ soldiers, teams }: RosterListProps) {
             <span className="roster-name">{soldier.name}</span>
             <span className="hint-text roster-team">
               צוות {findTeamName(teams, soldier.teamId)}
-              {soldier.mark ? ` · ${soldier.mark}` : ''}
+              {describeSoldierMarks(soldier).map((mark) => ` · ${mark}`)}
             </span>
           </li>
         ))}

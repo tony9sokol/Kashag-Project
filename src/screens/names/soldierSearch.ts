@@ -1,24 +1,11 @@
 import type { Soldier } from '../../db/schema'
 import { normalizeSoldierName } from '../../db/soldiersRepository'
 
-const MINIMUM_SEARCH_LENGTH = 2
-const MAXIMUM_SUGGESTIONS = 8
-
-export function isSearchable(query: string): boolean {
-  return normalizeSoldierName(query).length >= MINIMUM_SEARCH_LENGTH
-}
-
 export function findSuggestions(soldiers: Soldier[], query: string): Soldier[] {
   const normalizedQuery = normalizeSoldierName(query)
-  if (!isSearchable(query)) return []
   return soldiers
     .filter((soldier) => soldier.name.includes(normalizedQuery))
-    .sort(
-      (first, second) =>
-        rankMatch(first, normalizedQuery) - rankMatch(second, normalizedQuery) ||
-        first.name.localeCompare(second.name, 'he'),
-    )
-    .slice(0, MAXIMUM_SUGGESTIONS)
+    .sort((first, second) => compareSuggestions(first, second, normalizedQuery))
 }
 
 export function findUniqueExactMatch(soldiers: Soldier[], query: string): Soldier | null {
@@ -27,6 +14,18 @@ export function findUniqueExactMatch(soldiers: Soldier[], query: string): Soldie
   return matches.length === 1 ? matches[0] : null
 }
 
-function rankMatch(soldier: Soldier, query: string): number {
+function compareSuggestions(first: Soldier, second: Soldier, query: string): number {
+  return (
+    rankByNumber(first) - rankByNumber(second) ||
+    rankByMatch(first, query) - rankByMatch(second, query) ||
+    first.name.localeCompare(second.name, 'he')
+  )
+}
+
+function rankByNumber(soldier: Soldier): number {
+  return soldier.bib === null ? 0 : 1
+}
+
+function rankByMatch(soldier: Soldier, query: string): number {
   return soldier.name.startsWith(query) ? 0 : 1
 }

@@ -1,3 +1,4 @@
+import { ALON_RULES } from '../scoring/rules/alonRules'
 import type { Finish, Soldier, StartWave } from './schema'
 
 export function getActiveWaves(waves: StartWave[]): StartWave[] {
@@ -38,10 +39,17 @@ export function getStartedMarkGroups(waves: StartWave[]): Set<string> {
   return new Set(getActiveWaves(waves).flatMap((wave) => wave.markGroups))
 }
 
-export function findWaveOfMark(waves: StartWave[], mark: string): StartWave | null {
-  return getActiveWaves(waves).find((wave) => wave.markGroups.includes(mark)) ?? null
+export function findWaveOfStartGroup(waves: StartWave[], startGroupId: string): StartWave | null {
+  return getActiveWaves(waves).find((wave) => wave.markGroups.includes(startGroupId)) ?? null
+}
+
+export function findStartGroupOfSoldier(soldier: Soldier): string | null {
+  if (soldier.isPraying) return ALON_RULES.prayingStartGroupId
+  if (soldier.limitedFitnessLevel === null) return null
+  return ALON_RULES.limitedFitnessStartGroupIds[soldier.limitedFitnessLevel] ?? null
 }
 
 export function findWaveOfSoldier(waves: StartWave[], soldier: Soldier): StartWave | null {
-  return soldier.mark ? findWaveOfMark(waves, soldier.mark) : findWaveOfTeam(waves, soldier.teamId)
+  const startGroupId = findStartGroupOfSoldier(soldier)
+  return startGroupId ? findWaveOfStartGroup(waves, startGroupId) : findWaveOfTeam(waves, soldier.teamId)
 }

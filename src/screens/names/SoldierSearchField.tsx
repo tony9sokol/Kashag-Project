@@ -1,24 +1,24 @@
 import { useState } from 'react'
 import type { Soldier, Team } from '../../db/schema'
-import { findTeamName } from '../teamGrouping'
-import { findSuggestions, findUniqueExactMatch, isSearchable } from './soldierSearch'
+import { SoldierSuggestionList } from './SoldierSuggestionList'
+import { findSuggestions, findUniqueExactMatch } from './soldierSearch'
 
 interface SoldierSearchFieldProps {
   soldiers: Soldier[]
   teams: Team[]
-  chosenSoldier: Soldier | null
   noMatchMessage: string
-  onChoose: (soldier: Soldier | null) => void
+  onChoose: (soldier: Soldier) => void
 }
 
-export function SoldierSearchField(props: SoldierSearchFieldProps) {
-  const { soldiers, teams, chosenSoldier, noMatchMessage, onChoose } = props
-  const [query, setQuery] = useState(chosenSoldier?.name ?? '')
-  const suggestions = chosenSoldier ? [] : findSuggestions(soldiers, query)
-  const hasNoMatch = !chosenSoldier && suggestions.length === 0 && isSearchable(query)
+export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose }: SoldierSearchFieldProps) {
+  const [query, setQuery] = useState('')
+  const [isListOpen, setIsListOpen] = useState(false)
+  const suggestions = findSuggestions(soldiers, query)
+  const hasNoMatch = query.trim() !== '' && suggestions.length === 0
 
   function handleQueryChange(nextQuery: string) {
     setQuery(nextQuery)
+    setIsListOpen(true)
     const exactMatch = findUniqueExactMatch(soldiers, nextQuery)
     if (exactMatch) onChoose(exactMatch)
   }
@@ -29,29 +29,16 @@ export function SoldierSearchField(props: SoldierSearchFieldProps) {
         aria-label="שם מלא"
         placeholder="שם מלא"
         autoComplete="off"
+        aria-expanded={isListOpen}
         value={query}
         onChange={(event) => handleQueryChange(event.target.value)}
-        onFocus={() => chosenSoldier && onChoose(null)}
+        onFocus={() => setIsListOpen(true)}
+        onBlur={() => setIsListOpen(false)}
       />
       {hasNoMatch && <p className="hint-text">{noMatchMessage}</p>}
-      {suggestions.length > 0 && (
-        <ul className="suggestion-list" role="listbox" aria-label="הצעות">
-          {suggestions.map((soldier) => (
-            <li key={soldier.id} role="option" aria-selected={false}>
-              <button type="button" onClick={() => onChoose(soldier)}>
-                <b>{soldier.name}</b>
-                <span className="hint-text">{describeSoldier(soldier, teams)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {isListOpen && suggestions.length > 0 && (
+        <SoldierSuggestionList soldiers={suggestions} teams={teams} onChoose={onChoose} />
       )}
     </div>
   )
-}
-
-function describeSoldier(soldier: Soldier, teams: Team[]): string {
-  const parts = [`צוות ${findTeamName(teams, soldier.teamId)}`]
-  if (soldier.bib !== null) parts.unshift(`מספר ${soldier.bib}`)
-  return parts.join(' · ')
 }

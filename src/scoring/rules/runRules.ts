@@ -1,4 +1,4 @@
-import type { Gender } from '../../db/schema'
+import type { Gender, LimitedFitnessLevel } from '../../db/schema'
 
 export interface GenderThresholds {
   excellentUpToSeconds: number
@@ -11,16 +11,18 @@ export interface RunScoreStep {
   score: number
 }
 
-export interface StartGroupMark {
-  value: string
+export interface StartGroup {
+  id: string
   label: string
 }
 
 export interface RunRules {
   thresholdsByGender: Record<Gender, GenderThresholds>
   runScoreStepsByGender: Record<Gender, RunScoreStep[]>
-  startGroupMarks: StartGroupMark[]
-  walkingMark: string
+  startGroups: StartGroup[]
+  prayingStartGroupId: string
+  limitedFitnessStartGroupIds: Partial<Record<LimitedFitnessLevel, string>>
+  walkingLimitedFitnessLevel: LimitedFitnessLevel
   walkingAboveSeconds: number
   walkingPassUpToSeconds: number
   minimumRunSeconds: number

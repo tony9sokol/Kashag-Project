@@ -740,7 +740,9 @@ a.wide-button {
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 12px;
-  overflow: hidden;
+  max-height: 45vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .suggestion-list button {

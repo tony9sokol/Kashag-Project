@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { EmptyState } from '../../components/EmptyState'
 import { MAXIMUM_WAVES, type Team, type TestData } from '../../db/schema'
-import { START_GROUP_MARKS } from '../../db/soldierValidation'
+import { START_GROUP_IDS } from '../../db/soldierValidation'
 import { COUNTDOWN_SECONDS, startWave } from '../../db/timerRepository'
 import { getActiveWaves, getStartedMarkGroups, getStartedTeamIds } from '../../db/timerSelectors'
 import { listCompanies } from '../teamGrouping'
@@ -63,7 +63,7 @@ function findWaitingTeams(testData: TestData): Team[] {
 
 function findWaitingMarks(testData: TestData): string[] {
   const startedMarks = getStartedMarkGroups(testData.waves)
-  return START_GROUP_MARKS.filter((mark) => !startedMarks.has(mark))
+  return START_GROUP_IDS.filter((startGroupId) => !startedMarks.has(startGroupId))
 }
 
 function describeStartButton(hasSelection: boolean, waveLabel: string, hasReachedWaveLimit: boolean): string {

@@ -28,7 +28,8 @@ export async function registerSoldier(
     name,
     teamId: team.id,
     gender,
-    mark: null,
+    isPraying: false,
+    limitedFitnessLevel: null,
     updatedAt: Date.now(),
   })
   return soldierId

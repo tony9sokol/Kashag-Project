@@ -55,7 +55,17 @@ function buildTestData(): TestData {
 }
 
 function soldier(id: string, teamId: string, bib: number | null, name: string): Soldier {
-  return { id, testId: 'test', bib, name, teamId, gender: 'M', mark: null, updatedAt: 0 }
+  return {
+    id,
+    testId: 'test',
+    bib,
+    name,
+    teamId,
+    gender: 'M',
+    isPraying: false,
+    limitedFitnessLevel: null,
+    updatedAt: 0,
+  }
 }
 
 describe('calculateRunSeconds', () => {
@@ -82,7 +92,7 @@ describe('calculateRunSeconds', () => {
 describe('calculateRunSeconds with a start group mark', () => {
   it('times a marked soldier from the wave of the mark group', () => {
     const testData = buildTestData()
-    testData.soldiers[0] = { ...testData.soldiers[0], mark: 'מתפלל' }
+    testData.soldiers[0] = { ...testData.soldiers[0], isPraying: true }
     testData.waves.push({
       id: 'wave-3',
       testId: 'test',
@@ -98,7 +108,7 @@ describe('calculateRunSeconds with a start group mark', () => {
 
   it('has no time until the mark group starts', () => {
     const testData = buildTestData()
-    testData.soldiers[0] = { ...testData.soldiers[0], mark: 'מתפלל' }
+    testData.soldiers[0] = { ...testData.soldiers[0], isPraying: true }
     expect(calculateRunSeconds(testData, testData.soldiers[0])).toBeNull()
   })
 })
@@ -108,5 +118,41 @@ describe('buildSoldierReports', () => {
     const reports = buildSoldierReports(buildTestData())
     expect(reports.map((report) => report.soldier.name)).toEqual(['דנה', 'אורי', 'בני'])
     expect(reports[0].company).toBe('א')
+  })
+})
+
+describe('start group of a soldier', () => {
+  it('starts limited fitness level 2 with the company and level 1 with its own group', () => {
+    const testData = buildTestData()
+    testData.waves.push({
+      id: 'wave-3',
+      testId: 'test',
+      waveNumber: 3,
+      label: 'כ"מ 1',
+      teamIds: [],
+      markGroups: ['כ"מ 1'],
+      startedAt: START_TIME + 100_000,
+      cancelledAt: null,
+    })
+    const levelTwo = { ...testData.soldiers[0], limitedFitnessLevel: 2 as const }
+    const levelOne = { ...testData.soldiers[0], limitedFitnessLevel: 1 as const }
+    expect(calculateRunSeconds(testData, levelTwo)).toBe(700)
+    expect(calculateRunSeconds(testData, levelOne)).toBe(600)
+  })
+
+  it('starts a praying soldier with the praying group even at limited fitness level 1', () => {
+    const testData = buildTestData()
+    testData.waves.push({
+      id: 'wave-3',
+      testId: 'test',
+      waveNumber: 3,
+      label: 'מתפלל/ת',
+      teamIds: [],
+      markGroups: ['מתפלל'],
+      startedAt: START_TIME + 200_000,
+      cancelledAt: null,
+    })
+    const prayingAndLimited = { ...testData.soldiers[0], isPraying: true, limitedFitnessLevel: 1 as const }
+    expect(calculateRunSeconds(testData, prayingAndLimited)).toBe(500)
   })
 })

@@ -57,10 +57,10 @@ describe('gradeRunTime follows the sheet thresholds', () => {
 })
 
 describe('isWalking', () => {
-  it('walks with the walking mark or above 50:00', () => {
-    expect(isWalking(ALON_RULES, 'כ"מ 1', clockToSeconds('20:00'))).toBe(true)
+  it('walks at limited fitness level 1 or above 50:00', () => {
+    expect(isWalking(ALON_RULES, 1, clockToSeconds('20:00'))).toBe(true)
     expect(isWalking(ALON_RULES, null, clockToSeconds('50:00'))).toBe(false)
     expect(isWalking(ALON_RULES, null, clockToSeconds('50:01'))).toBe(true)
-    expect(isWalking(ALON_RULES, 'מתפלל', clockToSeconds('20:00'))).toBe(false)
+    expect(isWalking(ALON_RULES, 2, clockToSeconds('20:00'))).toBe(false)
   })
 })

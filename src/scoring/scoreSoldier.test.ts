@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Gender, Soldier, Test } from '../db/schema'
+import type { Gender, LimitedFitnessLevel, Soldier, Test } from '../db/schema'
 import { ALON_RULES } from './rules/alonRules'
 import { clockToSeconds, type RunRules } from './rules/runRules'
 import { scoreSoldier } from './scoreSoldier'
@@ -17,11 +17,23 @@ const test: Test = {
   timerEndedAt: null,
 }
 
-function soldierOf(gender: Gender, mark: string | null = null): Soldier {
-  return { id: 'soldier', testId: 'test', bib: 1, name: 'Dana', teamId: 'team', gender, mark, updatedAt: 0 }
+function soldierOf(gender: Gender, limitedFitnessLevel: LimitedFitnessLevel | null = null): Soldier {
+  return {
+    id: 'soldier',
+    testId: 'test',
+    bib: 1,
+    name: 'Dana',
+    teamId: 'team',
+    gender,
+    isPraying: false,
+    limitedFitnessLevel,
+    updatedAt: 0,
+  }
 }
 
-const SHEET_CASES: Array<[gender: Gender, mark: string | null, runSeconds: number, grade: Grade, score: number]> = [
+const SHEET_CASES: Array<
+  [gender: Gender, limitedFitnessLevel: LimitedFitnessLevel | null, runSeconds: number, grade: Grade, score: number]
+> = [
   ['M', null, 887, 'pass', 75],
   ['M', null, 934, 'pass', 67],
   ['M', null, 973, 'pass', 60],
@@ -32,13 +44,16 @@ const SHEET_CASES: Array<[gender: Gender, mark: string | null, runSeconds: numbe
 ]
 
 describe('scoreSoldier matches the results the old sheet calculated', () => {
-  it.each(SHEET_CASES)('%s %s at %i seconds is %s with score %i', (gender, mark, runSeconds, grade, score) => {
-    expect(scoreSoldier(test, soldierOf(gender, mark), runSeconds)).toEqual({
-      runScore: score,
-      grade,
-      status: 'passed',
-    })
-  })
+  it.each(SHEET_CASES)(
+    '%s %s at %i seconds is %s with score %i',
+    (gender, limitedFitnessLevel, runSeconds, grade, score) => {
+      expect(scoreSoldier(test, soldierOf(gender, limitedFitnessLevel), runSeconds)).toEqual({
+        runScore: score,
+        grade,
+        status: 'passed',
+      })
+    },
+  )
 })
 
 describe('scoreSoldier statuses', () => {
@@ -64,7 +79,7 @@ describe('scoreSoldier statuses', () => {
   })
 
   it('scores walking against the walking pass time', () => {
-    expect(scoreSoldier(test, soldierOf('F', 'כ"מ 1'), clockToSeconds('1:06:00'))).toEqual({
+    expect(scoreSoldier(test, soldierOf('F', 1), clockToSeconds('1:06:00'))).toEqual({
       runScore: null,
       grade: 'walking',
       status: 'passed',
