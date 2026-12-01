@@ -42,6 +42,8 @@ async function startWave(company: string, pressTime: number) {
 
 async function runTwoWaves() {
   fireEvent.click(screen.getByRole('link', { name: 'טיימר' }))
+  await screen.findByRole('button', { name: 'א' })
+  expect(screen.queryByRole('button', { name: '11' })).not.toBeInTheDocument()
   await startWave('א', START_TIME)
   await startWave('ב', SECOND_WAVE_PRESS)
 }

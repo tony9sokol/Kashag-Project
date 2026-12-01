@@ -24,7 +24,7 @@ Each item lists the choice currently implemented. The work follows "Run Timer v2
 9. **Run only.** Stations, push-ups and the per-track thresholds are not part of the app. Scoring, results and the export cover the 3 km run.
 10. **"To review"** is set when the run time is below the test's minimum run time (default 8:00, editable in "הגדרות").
 18. **סימון is a start group.** A soldier marked כ"מ 1 or מתפלל starts with that group, not with their company. The wave picker offers both groups next to the companies, and the run time of a marked soldier is measured from that group's wave. This follows the old app's code (start groups that are not companies, and "עם הפלוגה" as the empty mark); the old Sheet formulas were not available to confirm it, and the meaning of "כ"מ 1" is not known here.
-11. **Wave label** is the company name when a whole company starts together, otherwise the team names.
+11. **Waves start whole companies.** The timer shows only companies and the start groups; a wave stores the teams of the chosen companies, and its label is the company names.
 12. **Excel times** use `[mm]:ss`, so runs over an hour still show correctly. Start and finish clock times are local time of day.
 13. **Share sheet** is used only on touch devices; desktop downloads the file.
 14. **Linter** is oxlint (from the Vite template) with the React hooks rules, not ESLint. Prettier is configured.
