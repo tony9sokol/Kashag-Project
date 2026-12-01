@@ -2,9 +2,15 @@ import type { Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { formatDayMonthYear } from '../lib/timeFormatting'
 import type { SoldierReport } from '../scoring/soldierReports'
-import { STATUS_LABELS } from '../scoring/types'
-import { applyPrintSetup, fitColumnWidths, PERCENT_FORMAT } from './sheetFormatting'
-import { calculatePassRates, countStatuses, type GroupPassRate } from './summary'
+import {
+  applyPrintSetup,
+  DURATION_FORMAT,
+  fitColumnWidths,
+  PERCENT_FORMAT,
+  styleHeadingCell,
+  styleHeadingRow,
+} from './sheetFormatting'
+import { countStatuses, GROUP_SUMMARY_HEADERS, summarizeGroup } from './summary'
 
 export function addSummarySheet(
   workbook: Workbook,
@@ -16,37 +22,91 @@ export function addSummarySheet(
   const sheet = workbook.addWorksheet(name, { views: [{ rightToLeft: true }] })
   addTitleRows(sheet, testData, exportDate)
   addCountRows(sheet, reports)
-  addPassRateTable(
-    sheet,
-    'פלוגה',
-    calculatePassRates(reports, (report) => report.company),
-  )
+  const companies = [
+    ...new Set([...testData.teams.map(({ company }) => company), ...reports.map(({ company }) => company)]),
+  ]
+  addSection(sheet, 'דירוג פלוגות (לפי ציון סופי ממוצע)')
+  addGroupHeaders(sheet, 'פלוגה', 'דירוג')
+  for (const company of companies) {
+    addGroupRow(
+      sheet,
+      company,
+      reports.filter((report) => report.company === company),
+    )
+  }
+  sheet.addRow([])
+  addSection(sheet, 'פירוט לפי פלוגה')
+  for (const company of companies) {
+    addSection(sheet, `פלוגה ${company}`)
+    addGroupHeaders(sheet, 'צוות', 'דירוג גדודי')
+    for (const team of testData.teams.filter((item) => item.company === company)) {
+      addGroupRow(
+        sheet,
+        team.name,
+        reports.filter(({ soldier }) => soldier.teamId === team.id),
+      )
+    }
+  }
   fitColumnWidths(sheet)
   applyPrintSetup(sheet)
 }
 
 function addTitleRows(sheet: Worksheet, testData: TestData, exportDate: Date): void {
-  sheet.addRow([testData.test.name]).font = { bold: true, size: 14 }
-  sheet.addRow(['תאריך', formatDayMonthYear(exportDate)])
-  sheet.addRow([])
+  sheet.addRow(['סיכום כש"ג, גדוד אלון'])
+  sheet.mergeCells('A1:N1')
+  styleHeadingCell(sheet.getCell('A1'), 'FF1B4331', 18)
+  sheet.getRow(1).height = 34
+  sheet.addRow([testData.test.name + ' · ' + formatDayMonthYear(exportDate)])
+  sheet.mergeCells('A2:N2')
 }
 
 function addCountRows(sheet: Worksheet, reports: SoldierReport[]): void {
   const counts = countStatuses(reports)
-  sheet.addRow(['רשומים', counts.registered])
-  sheet.addRow(['סיימו ריצה', counts.finished])
-  sheet.addRow(['עברו', counts.passed])
-  sheet.addRow(['נכשלו', counts.failed])
-  sheet.addRow([STATUS_LABELS.missingResults, counts.missingResults])
-  sheet.addRow([STATUS_LABELS.toReview, counts.toReview])
+  const grades = (['excellent', 'pass', 'thresholdPass', 'fail', 'walking'] as const).map(
+    (grade) => reports.filter(({ score }) => score.grade === grade).length,
+  )
+  const passed = grades[0] + grades[1] + grades[2]
+  const tested = passed + grades[3]
+  sheet.addRow([
+    'רשומים',
+    'עם זמן',
+    'מצטיין',
+    'עובר',
+    'עובר סף',
+    'לא עבר',
+    'הליכה',
+    'אחוז עוברים',
+    'לא נבחנו',
+    'דורש טיפול',
+  ])
+  styleHeadingRow(sheet, 3)
+  const row = sheet.addRow([
+    counts.registered,
+    counts.finished,
+    ...grades,
+    tested ? passed / tested : null,
+    reports.filter(({ soldier }) => soldier.bib === null).length,
+    counts.toReview,
+  ])
+  row.getCell(8).numFmt = PERCENT_FORMAT
   sheet.addRow([])
 }
 
-function addPassRateTable(sheet: Worksheet, groupHeader: string, passRates: GroupPassRate[]): void {
-  sheet.addRow([groupHeader, 'רשומים', 'עברו', 'אחוז מעבר']).font = { bold: true }
-  for (const passRate of passRates) {
-    const row = sheet.addRow([passRate.name, passRate.registered, passRate.passed, passRate.passRate])
-    row.getCell(4).numFmt = PERCENT_FORMAT
-  }
-  sheet.addRow([])
+function addSection(sheet: Worksheet, title: string): void {
+  const row = sheet.addRow([title])
+  sheet.mergeCells(row.number, 1, row.number, 14)
+  styleHeadingCell(row.getCell(1))
+  row.height = 24
+}
+
+function addGroupHeaders(sheet: Worksheet, group: string, rank: string): void {
+  const row = sheet.addRow([group, ...GROUP_SUMMARY_HEADERS, rank])
+  styleHeadingRow(sheet, row.number, 'FF2C6A4F')
+}
+
+function addGroupRow(sheet: Worksheet, label: string, reports: SoldierReport[]): void {
+  const row = sheet.addRow([label, ...summarizeGroup(reports)])
+  row.getCell(6).numFmt = DURATION_FORMAT
+  row.getCell(7).numFmt = DURATION_FORMAT
+  row.getCell(12).numFmt = PERCENT_FORMAT
 }

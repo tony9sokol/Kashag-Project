@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Gender } from '../db/schema'
 import { ALON_RULES } from './rules/alonRules'
 import { clockToSeconds } from './rules/runRules'
-import { findRunScore, gradeRunTime, isWalking } from './runScoring'
+import { findRunScore, gradeRunTime, isWalking } from './rules/runScoring'
 
 function scoreAt(gender: Gender, clock: string): number {
   return findRunScore(ALON_RULES.runScoreStepsByGender[gender], clockToSeconds(clock))
