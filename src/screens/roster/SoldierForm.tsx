@@ -38,7 +38,7 @@ export function SoldierForm({ testData, editedSoldier, onDone }: SoldierFormProp
         />
       </div>
       <select aria-label="צוות" {...register('teamId')}>
-        <option value="">בוחרים צוות</option>
+        <option value="">צוות</option>
         {testData.teams.map((team) => (
           <option key={team.id} value={team.id}>
             {team.name} · {team.company}
@@ -59,7 +59,7 @@ export function SoldierForm({ testData, editedSoldier, onDone }: SoldierFormProp
       />
       {testData.test.kind === 'tracks' && (
         <select aria-label="מסלול" {...register('track')}>
-          <option value="">בוחרים מסלול</option>
+          <option value="">מסלול</option>
           {TRACK_PROFILES.map((profile) => (
             <option key={profile.name} value={profile.name}>
               {profile.name}

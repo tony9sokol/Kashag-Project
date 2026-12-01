@@ -26,7 +26,7 @@ export function CreateTestForm() {
     <form className="card stacked-form" onSubmit={handleSubmit(handleCreate)}>
       <label htmlFor="new-test-name">מבחן חדש</label>
       <div className="inline-form">
-        <input id="new-test-name" placeholder="שם המבחן, למשל מחזור מרץ" {...register('name')} />
+        <input id="new-test-name" placeholder="שם המבחן" {...register('name')} />
         <button type="submit" disabled={formState.isSubmitting}>
           יצירה
         </button>

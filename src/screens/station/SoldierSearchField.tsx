@@ -23,7 +23,7 @@ export function SoldierSearchField({ testData, chosenSoldier, onChoose }: Soldie
     <div className="search-field">
       <input
         aria-label="שם מלא"
-        placeholder="מקלידים שם מלא"
+        placeholder="שם מלא"
         autoComplete="off"
         value={query}
         onChange={(event) => handleQueryChange(event.target.value)}

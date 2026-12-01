@@ -28,7 +28,7 @@ export function MinimumRunTimeForm({ test, isReadOnly }: MinimumRunTimeFormProps
         <input
           id="minimum-run-time"
           inputMode="numeric"
-          placeholder="8:00"
+          placeholder="זמן מינימלי"
           value={text}
           disabled={isReadOnly}
           onChange={(event) => setText(event.target.value)}
