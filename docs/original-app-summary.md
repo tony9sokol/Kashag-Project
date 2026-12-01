@@ -44,4 +44,4 @@ The original project is a phone web app for running a physical fitness test day 
 
 ## What the React version covers
 
-The React version in this repository covers only the timer: group management, starts with countdown, finish recording, and Excel export. It runs entirely in the browser with no server, no access code, no registration, no stations and no scoring.
+The React version in this repository implements the "Run Timer v2" plan without the database connection: tests per cohort, teams, roster with import, timer waves and bibs, stations, scoring, results and Excel export, all stored on the phone.

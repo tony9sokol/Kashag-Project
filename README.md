@@ -1,39 +1,50 @@
 # Run Timer
 
-A phone-first React app for timing a group run: manage start groups, start them with a countdown, record finish times, and export the results to Excel. Everything runs in the browser and is saved on the device, so it works without a connection.
+A phone-first, offline React + TypeScript PWA for running a fitness test: register soldiers, time the 3 km run in start waves, enter station results, see scores, and export a formatted Excel file. All data lives in a local IndexedDB database on the phone (Dexie). Hebrew, right to left.
 
-## Features
+## Screens
 
-- **Groups**: add, rename, reorder and remove start groups (up to 20). Removing takes two taps. Each group holds a list of runner names, typed or pasted one per line. Editing is available before the first start.
-- **Starts**: select one or more groups (or all waiting groups) and press start. A 10 second countdown with beeps and vibration follows, and can be cancelled. The start time is fixed at press time plus 10 seconds. Started groups show their elapsed time. Tapping a started group twice cancels its start.
-- **Finishes**: the finish button records a timestamp and gives it the next running number. The list shows each finish with its time since the first start.
-- **Two-tap actions**: undo last finish, end measurement, and new measurement.
-- **Persistence**: the measurement and the group list are kept in `localStorage`, including a countdown in progress.
-- **Screen wake lock** while a measurement is running.
-- **Excel export**: an `.xlsx` file with two right-to-left sheets:
-  - `סיומים`: finish number, time since the first start, clock time.
-  - `הזנקות`: group, offset from the first start, clock time.
+| Screen | Path | What it does |
+|---|---|---|
+| Tests | `/` | Create a test (teams are copied from the latest test), see open and closed tests, close a test. Closed tests are read-only. |
+| Timer | `/tests/:testId/timer` | Pick teams or whole companies for a wave and start it: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button gives the next bib. Undo last, cancel a wave, end measurement and new measurement use a two-tap confirm. Keeps the screen awake. |
+| Roster | `/tests/:testId/roster` | Add or edit a soldier (bib, name, team, gender, mark) with name autocomplete from earlier tests. Refuses a taken bib, a duplicate soldier, or an edit of a row that changed. Import from Excel or CSV with a template and a preview of row errors. Filter by company. |
+| Station | `/tests/:testId/station` | Type a name (suggestions after 2 letters with bib and team), enter the value, see the grade, "save and next". Lists who is still missing. |
+| Results | `/tests/:testId/results` | Row per soldier with run time, station values, score and status. Station cells are editable in place. Excel export. |
+| Settings | `/tests/:testId/settings` | Teams and companies, minimum run time. |
+
+## Excel export
+
+Built on the phone with ExcelJS and shared through the share sheet (download on desktop). Sheets: summary (counts and pass rate per company), results, one sheet per company, and raw times (waves and finishes). Right to left, frozen header and first two columns, autofilter, times as numbers in `[mm]:ss`, colours per grade, landscape fit to width. File name: `<test name> <yyyy-mm-dd>.xlsx`.
+
+## Scoring
+
+`src/scoring/` holds pure, tested functions. Alon: run and push-up scores are interpolated from per-gender tables in `alonConfig.ts`, the final score is their weighted sum. Tracks: pass and excellent thresholds per track in `tracks.ts`. A run below the test's minimum run time is marked for review.
 
 ## Commands
 
 ```
 npm install
 npm run dev      # development server
-npm test         # unit and component tests
+npm test         # unit, database and screen tests
 npm run lint     # oxlint
-npm run build    # type check and production build
+npm run format   # prettier
+npm run build    # type check, production build and service worker
 ```
 
 ## Structure
 
 ```
 src/
-  App.tsx                     page composition
-  features/
-    groups/                   group list reducer, hook and editor components
-    measurement/              measurement state, reducer, selectors, countdown and timer components
-    export/                   workbook building and Excel download
-  shared/                     storage, time formatting, device feedback, reusable hooks and buttons
-  styles/app.css
-docs/original-app-summary.md  summary of the Apps Script project this app is based on
+  app/          routes, test layout and navigation
+  screens/      tests, timer, roster, station, results, settings
+  components/   shared UI: confirm button, segmented control, toast, empty state
+  db/           Dexie schema, repositories, selectors, validation, live-query hooks
+  scoring/      thresholds config and pure scoring functions
+  export/       ExcelJS workbook builder
+  import/       roster file parser, validation and template
+  lib/          time formatting, device feedback, wake lock, storage, share and download
+  testing/      test fixtures
+docs/original-app-summary.md   summary of the Apps Script project this app replaces
+questions.md                   open questions and current choices
 ```

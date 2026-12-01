@@ -1,15 +1,16 @@
-import { useTemporaryArming } from './useTemporaryArming'
+import { useTemporaryArming } from '../lib/useTemporaryArming'
 
-interface TwoStepButtonProps {
+interface ConfirmButtonProps {
   label: string
   confirmationLabel: string
   onConfirm: () => void
   isDanger?: boolean
+  isDisabled?: boolean
   className?: string
 }
 
-export function TwoStepButton(props: TwoStepButtonProps) {
-  const { label, confirmationLabel, onConfirm, isDanger = false, className: baseClassName = 'control-button' } = props
+export function ConfirmButton(props: ConfirmButtonProps) {
+  const { label, confirmationLabel, onConfirm, isDanger = false, isDisabled = false } = props
   const { armedValue, arm, disarm } = useTemporaryArming<true>()
   const isArmed = armedValue === true
 
@@ -22,9 +23,9 @@ export function TwoStepButton(props: TwoStepButtonProps) {
     onConfirm()
   }
 
-  const className = [baseClassName, isDanger ? 'danger' : '', isArmed ? 'armed' : ''].join(' ').trim()
+  const classNames = [props.className ?? 'control-button', isDanger ? 'danger' : '', isArmed ? 'armed' : '']
   return (
-    <button type="button" className={className} onClick={handleClick}>
+    <button type="button" className={classNames.join(' ').trim()} disabled={isDisabled} onClick={handleClick}>
       {isArmed ? confirmationLabel : label}
     </button>
   )

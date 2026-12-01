@@ -33,6 +33,28 @@ export function toTimeOfDayFraction(timestamp: number): number {
   return secondsSinceMidnight / SECONDS_PER_DAY
 }
 
+export function formatIsoDate(date: Date): string {
+  return `${date.getFullYear()}-${padToTwoDigits(date.getMonth() + 1)}-${padToTwoDigits(date.getDate())}`
+}
+
+export function formatClockTime(timestamp: number): string {
+  const date = new Date(timestamp)
+  return `${padToTwoDigits(date.getHours())}:${padToTwoDigits(date.getMinutes())}:${padToTwoDigits(date.getSeconds())}`
+}
+
+export function formatSeconds(totalSeconds: number | null): string {
+  return totalSeconds === null ? '' : formatElapsedTime(totalSeconds * MILLISECONDS_PER_SECOND)
+}
+
+export function parseMinutesAndSeconds(text: string): number | null {
+  const match = /^(\d{1,3}):([0-5]\d)$/.exec(text.trim())
+  return match ? Number(match[1]) * SECONDS_PER_MINUTE + Number(match[2]) : null
+}
+
+export function secondsToFractionOfDay(totalSeconds: number): number {
+  return totalSeconds / SECONDS_PER_DAY
+}
+
 function padToTwoDigits(value: number): string {
   return String(value).padStart(2, '0')
 }
