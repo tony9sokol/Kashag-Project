@@ -48,3 +48,7 @@ src/
 docs/original-app-summary.md   summary of the Apps Script project this app replaces
 questions.md                   open questions and current choices
 ```
+
+## Screenshots
+
+Phone-size screenshots of every screen are in `docs/screenshots/`.
