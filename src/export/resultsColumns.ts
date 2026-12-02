@@ -3,44 +3,91 @@ import type { Gender } from '../db/schema'
 import { secondsToFractionOfDay } from '../lib/timeFormatting'
 import type { SoldierReport } from '../scoring/soldierReports'
 import { GRADE_LABELS, STATUS_LABELS } from '../scoring/types'
-import { DURATION_FORMAT, fillByGrade, fillByStatus } from './sheetFormatting'
-
-type CellValue = string | number | null
+import { DURATION_FORMAT, fillByGrade, fillCell } from './sheetFormatting'
 
 export interface ResultsColumn {
   header: string
-  valueOf: (report: SoldierReport) => CellValue
+  valueOf: (report: SoldierReport) => string | number | null
   numberFormat?: string
   style?: (cell: Cell, report: SoldierReport) => void
 }
 
-const GENDER_LABELS: Record<Gender, string> = { M: 'בן', F: 'בת' }
+export const GENDER_LABELS: Record<Gender, string> = { M: 'ז', F: 'נ' }
 
 export const RESULTS_COLUMNS: ResultsColumn[] = [
-  { header: 'מספר', valueOf: (report) => report.soldier.bib },
-  { header: 'שם', valueOf: (report) => report.soldier.name },
-  { header: 'צוות', valueOf: (report) => report.teamName },
-  { header: 'פלוגה', valueOf: (report) => report.company },
-  { header: 'מין', valueOf: (report) => GENDER_LABELS[report.soldier.gender] },
+  { header: 'מספר', valueOf: ({ soldier }) => soldier.bib },
+  { header: 'שם', valueOf: ({ soldier }) => soldier.name },
+  { header: 'צוות', valueOf: ({ teamName }) => teamName },
+  { header: 'פלוגה', valueOf: ({ company }) => company },
+  { header: 'מין', valueOf: ({ soldier }) => GENDER_LABELS[soldier.gender] },
   {
-    header: 'זמן ריצה',
-    valueOf: (report) => toDuration(report.runSeconds),
-    numberFormat: DURATION_FORMAT,
-    style: (cell, report) => fillByGrade(cell, report.score.grade),
+    header: 'סוג',
+    valueOf: ({ score }) => (score.grade === 'missing' ? null : score.grade === 'walking' ? 'הליכה' : 'ריצה'),
   },
-  { header: 'ציון', valueOf: (report) => report.score.runScore },
+  {
+    header: 'זמן',
+    valueOf: ({ runSeconds, score }) =>
+      runSeconds === null || score.status === 'toReview' ? null : secondsToFractionOfDay(runSeconds),
+    numberFormat: DURATION_FORMAT,
+  },
   {
     header: 'תוצאה',
-    valueOf: (report) => GRADE_LABELS[report.score.grade],
-    style: (cell, report) => fillByGrade(cell, report.score.grade),
+    valueOf: ({ score }) => (score.grade === 'missing' ? null : GRADE_LABELS[score.grade]),
+    style: (cell, { score }) => {
+      if (score.grade !== 'missing') fillByGrade(cell, score.grade)
+    },
+  },
+  { header: 'שכיבות סמיכה', valueOf: () => null },
+  {
+    header: 'ציון ריצה',
+    valueOf: ({ score }) => score.runScore,
+    style: (cell, { score }) => {
+      if (score.grade === 'excellent') fillByGrade(cell, score.grade)
+    },
+  },
+  { header: 'ציון שכיבות', valueOf: () => null },
+  {
+    header: 'ציון סופי',
+    valueOf: ({ score }) =>
+      score.grade === 'walking' ? (score.status === 'passed' ? 'עבר הליכה' : 'לא עבר הליכה') : null,
   },
   {
-    header: 'סטטוס',
-    valueOf: (report) => STATUS_LABELS[report.score.status],
-    style: (cell, report) => fillByStatus(cell, report.score.status),
+    header: 'סטטוס סופי',
+    valueOf: ({ score }) => {
+      if (score.status === 'missingResults') return 'ממתין לזמן'
+      if (score.grade !== 'walking' && score.status === 'passed') return 'ממתין לשכיבות'
+      return STATUS_LABELS[score.status]
+    },
+    style: (cell, { score }) => {
+      if (score.status === 'failed') fillCell(cell, 'FFF4A3AB')
+      else if (score.status === 'passed' && score.grade === 'walking') fillCell(cell, 'FFFFEB9C')
+      else fillCell(cell, 'FFEFEFEF')
+    },
   },
 ]
 
-function toDuration(totalSeconds: number | null): number | null {
-  return totalSeconds === null ? null : secondsToFractionOfDay(totalSeconds)
-}
+export const COMPANY_COLUMNS: ResultsColumn[] = RESULTS_COLUMNS.map((column) => {
+  if (column.header === 'מין') {
+    return { ...column, style: (cell, { soldier }) => fillCell(cell, soldier.gender === 'F' ? 'FFF4C2D7' : 'FFB8DAF4') }
+  }
+  if (column.header === 'תוצאה') {
+    return {
+      ...column,
+      valueOf: (report) =>
+        report.score.status === 'passed' ? 'V' : report.score.status === 'failed' ? 'X' : column.valueOf(report),
+      style: (cell, { score }) => {
+        if (score.status === 'passed') fillCell(cell, 'FFFFEB9C')
+        if (score.status === 'failed') fillCell(cell, 'FFF4A3AB')
+      },
+    }
+  }
+  return column
+})
+
+export const LIST_COLUMNS = RESULTS_COLUMNS.filter(({ header }) =>
+  ['מספר', 'שם', 'צוות', 'פלוגה', 'זמן'].includes(header),
+)
+export const ISSUE_COLUMNS: ResultsColumn[] = [
+  ...LIST_COLUMNS.slice(0, 4),
+  { header: 'מה חסר', valueOf: ({ timingIssue }) => timingIssue },
+]

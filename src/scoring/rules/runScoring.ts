@@ -1,8 +1,8 @@
-import type { Gender, LimitedFitnessLevel } from '../db/schema'
-import type { RunRules, RunScoreStep } from './rules/runRules'
-import type { Grade } from './types'
+import type { Gender, LimitedFitnessLevel } from '../../db/schema'
+import type { RunRules, RunScoreStep } from './runRules'
+import type { Grade } from '../types'
 
-const SCORE_AFTER_LAST_STEP = 0
+export const SCORE_AFTER_LAST_STEP = 0
 
 export function findRunScore(steps: RunScoreStep[], runSeconds: number): number {
   return steps.find((step) => runSeconds <= step.upToSeconds)?.score ?? SCORE_AFTER_LAST_STEP

@@ -2,7 +2,7 @@ import type { Workbook, Worksheet } from 'exceljs'
 import type { Team, TestData } from '../db/schema'
 import { getActiveWaves, getFirstStartTime, getLiveFinishes } from '../db/timerSelectors'
 import { toFractionOfDay, toTimeOfDayFraction } from '../lib/timeFormatting'
-import { CLOCK_FORMAT, DURATION_FORMAT, fitColumnWidths, applyPrintSetup } from './sheetFormatting'
+import { CLOCK_FORMAT, DURATION_FORMAT, fitColumnWidths, applyPrintSetup, styleHeadingRow } from './sheetFormatting'
 
 export function addRawTimesSheet(workbook: Workbook, testData: TestData, name: string): void {
   const sheet = workbook.addWorksheet(name, { views: [{ rightToLeft: true }] })
@@ -14,7 +14,8 @@ export function addRawTimesSheet(workbook: Workbook, testData: TestData, name: s
 }
 
 function addWaveRows(sheet: Worksheet, testData: TestData): void {
-  sheet.addRow(['הזנקה', 'תווית', 'צוותים וסימונים', 'שעת הזנקה']).font = { bold: true }
+  const header = sheet.addRow(['הזנקה', 'תווית', 'צוותים וסימונים', 'שעת הזנקה'])
+  styleHeadingRow(sheet, header.number)
   for (const wave of getActiveWaves(testData.waves)) {
     const row = sheet.addRow([
       wave.waveNumber,
@@ -27,13 +28,16 @@ function addWaveRows(sheet: Worksheet, testData: TestData): void {
 }
 
 function addFinishRows(sheet: Worksheet, testData: TestData): void {
-  const firstStartTime = getFirstStartTime(testData.waves) ?? 0
-  sheet.addRow(['מספר', 'שעת סיום', 'זמן מההזנקה הראשונה']).font = { bold: true }
+  const firstStartTime = getFirstStartTime(testData.waves)
+  const header = sheet.addRow(['מספר', 'שעת סיום', 'זמן מההזנקה הראשונה'])
+  styleHeadingRow(sheet, header.number)
   for (const finish of getLiveFinishes(testData.finishes)) {
     const row = sheet.addRow([
       finish.bib,
       toTimeOfDayFraction(finish.finishedAt),
-      toFractionOfDay(finish.finishedAt - firstStartTime),
+      firstStartTime === null || finish.finishedAt < firstStartTime
+        ? null
+        : toFractionOfDay(finish.finishedAt - firstStartTime),
     ])
     row.getCell(2).numFmt = CLOCK_FORMAT
     row.getCell(3).numFmt = DURATION_FORMAT

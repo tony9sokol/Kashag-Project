@@ -1,3 +1,4 @@
+import { secondsToFractionOfDay } from '../lib/timeFormatting'
 import type { SoldierReport } from '../scoring/soldierReports'
 import type { ThresholdStatus } from '../scoring/types'
 
@@ -8,13 +9,6 @@ export interface StatusCounts {
   failed: number
   missingResults: number
   toReview: number
-}
-
-export interface GroupPassRate {
-  name: string
-  registered: number
-  passed: number
-  passRate: number
 }
 
 export function countStatuses(reports: SoldierReport[]): StatusCounts {
@@ -29,25 +23,37 @@ export function countStatuses(reports: SoldierReport[]): StatusCounts {
   }
 }
 
-export function calculatePassRates(
-  reports: SoldierReport[],
-  groupNameOf: (report: SoldierReport) => string,
-): GroupPassRate[] {
-  const groupNames = [...new Set(reports.map(groupNameOf))].sort((first, second) => first.localeCompare(second, 'he'))
-  return groupNames.map((name) =>
-    buildPassRate(
-      name,
-      reports.filter((report) => groupNameOf(report) === name),
-    ),
-  )
-}
+export const GROUP_SUMMARY_HEADERS = [
+  'מצבה',
+  'נבחנו',
+  'לא נבחנו',
+  'רצו',
+  'זמן ממוצע',
+  'הכי מהיר',
+  'מצטיין',
+  'עובר',
+  'עובר סף',
+  'לא עבר',
+  'אחוז עוברים',
+  'ציון ממוצע',
+]
 
-function buildPassRate(name: string, groupReports: SoldierReport[]): GroupPassRate {
-  const passed = groupReports.filter((report) => report.score.status === 'passed').length
-  return {
-    name,
-    registered: groupReports.length,
-    passed,
-    passRate: groupReports.length === 0 ? 0 : passed / groupReports.length,
-  }
+export function summarizeGroup(reports: SoldierReport[]): Array<number | null> {
+  const grades = (['excellent', 'pass', 'thresholdPass', 'fail'] as const).map(
+    (grade) => reports.filter(({ score }) => score.grade === grade).length,
+  )
+  const passed = grades[0] + grades[1] + grades[2]
+  const ran = passed + grades[3]
+  const times = reports.filter(({ score }) => score.runScore !== null).map(({ runSeconds }) => runSeconds!)
+  return [
+    null,
+    reports.filter(({ soldier }) => soldier.bib !== null).length,
+    null,
+    ran,
+    times.length ? secondsToFractionOfDay(times.reduce((sum, time) => sum + time, 0) / times.length) : null,
+    times.length ? secondsToFractionOfDay(Math.min(...times)) : null,
+    ...grades,
+    ran ? passed / ran : null,
+    null,
+  ]
 }

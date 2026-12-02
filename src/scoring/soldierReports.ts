@@ -1,4 +1,4 @@
-import type { Soldier, Team, TestData } from '../db/schema'
+import type { Finish, Soldier, StartWave, Team, TestData } from '../db/schema'
 import { findWaveOfSoldier, getLiveFinishes } from '../db/timerSelectors'
 import { scoreSoldier } from './scoreSoldier'
 import type { SoldierScore } from './types'
@@ -11,6 +11,8 @@ export interface SoldierReport {
   teamName: string
   company: string
   runSeconds: number | null
+  wave: StartWave | null
+  timingIssue: string | null
   score: SoldierScore
 }
 
@@ -23,21 +25,48 @@ export function buildSoldierReports(testData: TestData): SoldierReport[] {
 
 export function calculateRunSeconds(testData: TestData, soldier: Soldier): number | null {
   if (soldier.bib === null) return null
-  const finish = getLiveFinishes(testData.finishes).find((liveFinish) => liveFinish.bib === soldier.bib)
+  const finish = findFinish(testData, soldier)
   const wave = findWaveOfSoldier(testData.waves, soldier)
+  return elapsedSeconds(finish, wave)
+}
+
+function findFinish(testData: TestData, soldier: Soldier): Finish | undefined {
+  return getLiveFinishes(testData.finishes).find((finish) => finish.bib === soldier.bib)
+}
+
+function elapsedSeconds(finish: Finish | undefined, wave: StartWave | null): number | null {
   if (!finish || !wave) return null
   return Math.floor((finish.finishedAt - wave.startedAt) / MILLISECONDS_PER_SECOND)
 }
 
 function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | undefined): SoldierReport {
-  const runSeconds = calculateRunSeconds(testData, soldier)
+  const wave = findWaveOfSoldier(testData.waves, soldier)
+  const finish = findFinish(testData, soldier)
+  const runSeconds = elapsedSeconds(finish, wave)
+  const score = scoreSoldier(testData.test, soldier, runSeconds)
+  if (finish && !wave) score.status = 'toReview'
   return {
     soldier,
     teamName: team?.name ?? '',
     company: team?.company || UNKNOWN_COMPANY,
     runSeconds,
-    score: scoreSoldier(testData.test, soldier, runSeconds),
+    wave,
+    score,
+    timingIssue: describeTimingIssue(soldier, finish, wave, score),
   }
+}
+
+function describeTimingIssue(
+  soldier: Soldier,
+  finish: Finish | undefined,
+  wave: StartWave | null,
+  score: SoldierScore,
+): string | null {
+  if (soldier.bib === null) return 'חסר מספר סיום'
+  if (!finish) return 'חסרה שעת סיום'
+  if (!wave) return 'יש סיום, חסרה הזנקה'
+  if (score.status === 'toReview') return 'זמן קצר מסף הבדיקה'
+  return null
 }
 
 function compareReports(first: SoldierReport, second: SoldierReport): number {
