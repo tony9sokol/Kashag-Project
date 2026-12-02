@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Soldier, Team } from '../../db/schema'
 import { SoldierSuggestionList } from './SoldierSuggestionList'
 import { findSuggestions, findUniqueExactMatch } from './soldierSearch'
@@ -10,11 +10,29 @@ interface SoldierSearchFieldProps {
   onChoose: (soldier: Soldier) => void
 }
 
+export const LIST_CLOSE_DELAY_MILLISECONDS = 300
+
 export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose }: SoldierSearchFieldProps) {
   const [query, setQuery] = useState('')
   const [isListOpen, setIsListOpen] = useState(false)
   const suggestions = findSuggestions(soldiers, query)
   const hasNoMatch = query.trim() !== '' && suggestions.length === 0
+  const closeTimeoutRef = useRef<number | null>(null)
+
+  useEffect(() => () => cancelPendingClose(), [])
+
+  function cancelPendingClose() {
+    if (closeTimeoutRef.current !== null) window.clearTimeout(closeTimeoutRef.current)
+    closeTimeoutRef.current = null
+  }
+
+  // On iPhone, tapping a suggestion first hides the keyboard and blurs the input.
+  // Closing the list right away would remove the button before the tap lands on it,
+  // so the list stays open a moment longer to let the tap reach its suggestion.
+  function closeListSoon() {
+    cancelPendingClose()
+    closeTimeoutRef.current = window.setTimeout(() => setIsListOpen(false), LIST_CLOSE_DELAY_MILLISECONDS)
+  }
 
   function handleQueryChange(nextQuery: string) {
     setQuery(nextQuery)
@@ -32,8 +50,11 @@ export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose }
         aria-expanded={isListOpen}
         value={query}
         onChange={(event) => handleQueryChange(event.target.value)}
-        onFocus={() => setIsListOpen(true)}
-        onBlur={() => setIsListOpen(false)}
+        onFocus={() => {
+          cancelPendingClose()
+          setIsListOpen(true)
+        }}
+        onBlur={closeListSoon}
       />
       {hasNoMatch && <p className="hint-text">{noMatchMessage}</p>}
       {isListOpen && suggestions.length > 0 && (

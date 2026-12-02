@@ -1,4 +1,4 @@
-import type { PointerEvent } from 'react'
+import type { MouseEvent, PointerEvent } from 'react'
 import type { Soldier, Team } from '../../db/schema'
 import { describeSoldierMarks } from '../../db/soldierValidation'
 import { findTeamName } from '../teamGrouping'
@@ -14,7 +14,9 @@ export function SoldierSuggestionList({ soldiers, teams, onChoose }: SoldierSugg
     <ul className="suggestion-list" role="listbox" aria-label="הצעות">
       {soldiers.map((soldier) => (
         <li key={soldier.id} role="option" aria-selected={false}>
-          <button type="button" onPointerDown={keepInputFocused} onClick={() => onChoose(soldier)}>
+          <button type="button" onPointerDown={keepInputFocused}
+            onMouseDown={keepInputFocused}
+            onClick={() => onChoose(soldier)}>
             <b>{soldier.name}</b>
             <span className="hint-text">{describeSoldier(soldier, teams)}</span>
           </button>
@@ -24,7 +26,8 @@ export function SoldierSuggestionList({ soldiers, teams, onChoose }: SoldierSugg
   )
 }
 
-function keepInputFocused(event: PointerEvent<HTMLButtonElement>): void {
+// Safari on iPhone moves focus on the mouse event that follows a tap, not on the pointer event.
+function keepInputFocused(event: PointerEvent<HTMLButtonElement> | MouseEvent<HTMLButtonElement>): void {
   event.preventDefault()
 }
 
