@@ -7,6 +7,10 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { appRoutes } from './app/routes'
 import { ToastProvider } from './components/toast/ToastProvider'
 import { requestPersistentStorage } from './lib/persistentStorage'
+import { checkSpaceExists, connectSpace } from './space/connectSpace'
+import { LoginScreen } from './space/LoginScreen'
+import { readSpaceCode, saveSpaceCode } from './space/spaceCode'
+import { isFirebaseConfigured } from './sync/firebaseConfig'
 import './styles/app.css'
 
 // The app started, so a later deploy may again clear the offline cache once (see index.html).
@@ -26,10 +30,23 @@ if (!rootElement) throw new Error('Missing root element')
 
 void requestPersistentStorage()
 
+const spaceCode = isFirebaseConfigured() ? readSpaceCode() : null
+if (spaceCode) connectSpace(spaceCode)
+
 createRoot(rootElement).render(
   <StrictMode>
-    <ToastProvider>
-      <RouterProvider router={createBrowserRouter(appRoutes, { basename: import.meta.env.BASE_URL })} />
-    </ToastProvider>
+    {isFirebaseConfigured() && !spaceCode ? (
+      <LoginScreen
+        checkSpace={checkSpaceExists}
+        onLogin={(code) => {
+          saveSpaceCode(code)
+          window.location.reload()
+        }}
+      />
+    ) : (
+      <ToastProvider>
+        <RouterProvider router={createBrowserRouter(appRoutes, { basename: import.meta.env.BASE_URL })} />
+      </ToastProvider>
+    )}
   </StrictMode>,
 )

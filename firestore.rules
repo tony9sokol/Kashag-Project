@@ -1,0 +1,19 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A team exists only if its document was created in the Firebase console.
+    // The document id is the team code, so knowing the code is what gives access.
+    match /spaces/{spaceCode} {
+      // The app checks a typed code by reading this one document. Listing all teams,
+      // or creating and changing teams from the app, is not allowed.
+      allow get: if request.auth != null;
+
+      match /{table}/{recordId} {
+        allow read, write: if request.auth != null
+          && table in ['tests', 'teams', 'soldiers', 'startWaves', 'finishes']
+          && exists(/databases/$(database)/documents/spaces/$(spaceCode));
+      }
+    }
+  }
+}

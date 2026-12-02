@@ -12,8 +12,8 @@ export class RunTimerDatabase extends Dexie {
   startWaves!: EntityTable<StartWave, 'id'>
   finishes!: EntityTable<Finish, 'id'>
 
-  constructor() {
-    super(DATABASE_NAME)
+  constructor(name = DATABASE_NAME) {
+    super(name)
     this.version(1).stores({
       tests: 'id, createdAt',
       teams: 'id, testId',
@@ -38,7 +38,16 @@ export class RunTimerDatabase extends Dexie {
   }
 }
 
-export const database = new RunTimerDatabase()
+// Each team code gets its own local database, so tests saved before login and tests of
+// another team never mix with the team's shared tests. Modules import this binding live,
+// so reassigning it in openSpaceDatabase switches every repository and hook to that database.
+export let database = new RunTimerDatabase()
+
+export function openSpaceDatabase(spaceCode: string): RunTimerDatabase {
+  database.close()
+  database = new RunTimerDatabase(`${DATABASE_NAME}.space.${spaceCode}`)
+  return database
+}
 
 export function createId(): string {
   return crypto.randomUUID()

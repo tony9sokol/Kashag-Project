@@ -4,7 +4,7 @@ A Project to optimize the kashag process
 
 ## Run Timer
 
-A phone-first, offline React + TypeScript PWA for running a fitness test: register soldiers, time the 3 km run in start waves, give each finish number a name, see run scores, and export a formatted Excel file. All data lives in a local IndexedDB database on the phone (Dexie). Hebrew, right to left.
+A phone-first, offline React + TypeScript PWA for running a fitness test: register soldiers, time the 3 km run in start waves, give each finish number a name, see run scores, and export a formatted Excel file. All data is saved first in a local IndexedDB database on the phone (Dexie), so timing works with no reception. With the team login on, every change is also synced through Firebase Firestore, so one phone can time while another gives the numbers names (see Team login and sync). Hebrew, right to left.
 
 ### Screens
 
@@ -14,7 +14,7 @@ A phone-first, offline React + TypeScript PWA for running a fitness test: regist
 | Timer | `/tests/:testId/timer` | Pick companies and start groups (כ"מ 1, מתפלל/ת) for a wave and start it; teams are not shown and start with their company: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button records the next number and the time, and the finish list shows each number with its name and time. Undo last, cancel a wave, end measurement and new measurement use a two-tap confirm. Keeps the screen awake. |
 | Names | `/tests/:testId/names` | Every finish number in order. Tapping a number gives it a soldier (name search, only soldiers whose group has started), and the row then shows that soldier's run time from their own wave start. Shows how many numbers have a name. |
 | Results | `/tests/:testId/results` | Row per soldier with number, run time, score and status, coloured by grade. Excel export. |
-| Settings | `/tests/:testId/settings` | Minimum run time and the soldier list. The list, and with it the teams and companies, comes only from an Excel or CSV file (downloadable template): uploading a file shows a preview with row errors and how many soldiers are new, stay or will be removed, and replacing takes two taps. A file with errors cannot be applied. Soldiers who stay keep their finish number. Teams are created from the file, take the company written there, and are removed when no longer in the file unless they already started a wave. There is no adding or removing soldiers, teams or companies by hand. |
+| Settings | `/tests/:testId/settings` | The soldier list. The list, and with it the teams and companies, comes only from an Excel or CSV file (downloadable template): uploading a file shows a preview with row errors and how many soldiers are new, stay or will be removed, and replacing takes two taps. A file with errors cannot be applied. Soldiers who stay keep their finish number. Teams are created from the file, take the company written there, and are removed when no longer in the file unless they already started a wave. There is no adding or removing soldiers, teams or companies by hand. |
 
 ### Excel export
 
@@ -23,6 +23,23 @@ Built on the phone with ExcelJS and shared through the share sheet (download on 
 ### Scoring
 
 The rules are data in `src/scoring/rules/alonRules.ts`, taken from the Alon results sheet (tabs הגדרות and טבלאות הישג). They hold, per gender, the time limits for מצטיין / עובר / עובר סף, the step table of run time → score, the start groups (מתפלל, and כ"מ level 1) and the walking rules (כ"מ level 1 or slower than 50:00 is walking, which passes up to 1:06:00). Every new test stores a copy of the rules, so changing the file does not change the results of earlier tests. The final score is the run score alone. The results screen and the Excel export both use these rules through `src/scoring/scoreSoldier.ts`. `scoreSoldier.test.ts` checks the app against results the sheet calculated.
+
+### Team login and sync
+
+Everyone on the team logs in with the same team code. The app signs each phone in to Firebase anonymously, and the code is the path of the team's data in Firestore (`spaces/{code}/...`), so knowing the code is what gives access. `firestore.rules` only lets a phone read or write a team whose document exists, so a mistyped code is rejected instead of opening an empty team.
+
+Saving never waits for the network: every change is written to the phone's own database first and sent to Firestore after it commits (`src/sync/syncDatabase.ts`). Changes from other phones are written back into the local database, and the screens update from it as before. Firestore's offline cache keeps unsent changes until the phone is back online, even if the app was closed. Only the phone that started the first wave can use the timer, so finish numbers never collide; other phones see the timer as read-only and can give names, see results and export. Each team code has its own local database, so tests saved on a phone before the login stay on that phone.
+
+Without the `VITE_FIREBASE_*` settings (local development, tests) there is no login and the app works on one device only.
+
+Setting up Firebase (once):
+
+1. In the [Firebase console](https://console.firebase.google.com) create a project (the free Spark plan is enough) and add a Web app. Copy its `apiKey`, `authDomain`, `projectId` and `appId`.
+2. Authentication → Sign-in method → enable **Anonymous**.
+3. Firestore Database → Create database (production mode, a European location).
+4. Firestore → Rules → paste the contents of `firestore.rules` → Publish.
+5. Firestore → Data → Start collection `spaces` → Document ID = the team code in lowercase (for example `kashag-a-2026`) → add any field, such as `name: פלוגה א` → Save. To change the code, create a document with the new code and delete the old one.
+6. Add the four values as `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` and `VITE_FIREBASE_APP_ID` in Vercel → Settings → Environment Variables, and in `.env.local` for local development (see `.env.example`). Redeploy.
 
 ### Commands
 
@@ -46,6 +63,8 @@ src/
   scoring/      thresholds config and pure scoring functions
   export/       ExcelJS workbook builder
   import/       roster file parser, validation and template
+  sync/         Firebase setup and two-way sync between the local database and Firestore
+  space/        team-code login, logout and connecting to the team
   lib/          time formatting, device feedback, wake lock, storage, share and download
   testing/      test fixtures
 docs/original-app-summary.md   summary of the Apps Script project this app replaces

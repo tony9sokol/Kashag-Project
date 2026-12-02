@@ -1,4 +1,5 @@
 import { EmptyState } from '../../components/EmptyState'
+import { LogoutButton } from '../../space/LogoutButton'
 import { useTests } from '../../db/hooks'
 import { CreateTestForm } from './CreateTestForm'
 import { TestListItem } from './TestListItem'
@@ -25,6 +26,7 @@ export function TestsScreen() {
           <TestListItem key={test.id} test={test} />
         ))}
       </ul>
+      <LogoutButton />
     </main>
   )
 }
