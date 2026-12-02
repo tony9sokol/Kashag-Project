@@ -2,7 +2,8 @@ import type { Row, Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { buildSoldierReports, type SoldierReport } from '../scoring/soldierReports'
 import { addAchievementSheet, addSettingsSheet, addTeamSheet, addWaveSheet } from './referenceSheets'
-import { RESULTS_COLUMNS, COMPANY_COLUMNS, LIST_COLUMNS, ISSUE_COLUMNS, type ResultsColumn } from './resultsColumns'
+import { RESULTS_COLUMNS, LIST_COLUMNS, ISSUE_COLUMNS, type ResultsColumn } from './resultsColumns'
+import { addPhotoCompanySheet, addPhotoListSheet, photoTeamColors } from './photoLayout'
 import { addRawTimesSheet } from './rawTimesSheet'
 import {
   applyHebrewLayout,
@@ -16,7 +17,6 @@ import {
 import { addTemplateInputSheets } from './templateInputSheets'
 import { addSummarySheet } from './summarySheet'
 
-const TAB_COLORS = ['FF4472C4', 'FF008675', 'FF7030A0', 'FFBC551E', 'FF53667A']
 const TEAM_COLORS = ['FFDDEBF7', 'FFE2EFDA', 'FFFCE4D6', 'FFE4DFEC', 'FFFFF2CC', 'FFDDEDEE']
 const SHEET_NAMES = [
   'סיכום',
@@ -42,8 +42,6 @@ export function fillResultsWorkbook(workbook: Workbook, testData: TestData, expo
   const usedSheetNames = new Set(['history', ...SHEET_NAMES.map((name) => name.toLowerCase())])
   const teamColors = new Map(testData.teams.map((team, index) => [team.id, TEAM_COLORS[index % TEAM_COLORS.length]]))
 
-  addSummarySheet(workbook, testData, reports, exportDate, 'סיכום')
-  addTeamSheet(workbook, testData.teams, reports)
   const excellent = reports
     .filter(({ score }) => score.grade === 'excellent')
     .sort((first, second) => first.runSeconds! - second.runSeconds!)
@@ -51,6 +49,25 @@ export function fillResultsWorkbook(workbook: Workbook, testData: TestData, expo
     .filter(({ score }) => score.status === 'failed')
     .sort((first, second) => second.runSeconds! - first.runSeconds!)
   const missing = reports.filter(({ score }) => score.status === 'missingResults' || score.status === 'toReview')
+  const photoColors = photoTeamColors(testData.teams, companies)
+  for (const company of companies) {
+    addPhotoCompanySheet(
+      workbook,
+      toSheetName(company, usedSheetNames),
+      reports.filter((report) => report.company === company),
+      testData,
+      exportDate,
+      photoColors,
+    )
+  }
+  addPhotoListSheet(workbook, 'מצטיינים', companies, excellent, photoColors)
+  addPhotoListSheet(workbook, 'נכשלים', companies, failed, photoColors)
+  addPhotoListSheet(workbook, 'חסרי תוצאה', companies, missing, photoColors)
+  const supportStart = workbook.worksheets.length
+  addAchievementSheet(workbook, testData.test)
+
+  addSummarySheet(workbook, testData, reports, exportDate, 'סיכום')
+  addTeamSheet(workbook, testData.teams, reports)
   const lists = workbook.addWorksheet('רשימות', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }] })
   writeListBlock(lists, 1, 'לא עברו (מהאיטי למהיר)', LIST_COLUMNS, failed, teamColors, 'FF9A3026')
   writeListBlock(lists, 7, 'מצטיינים (מהמהיר לאיטי)', LIST_COLUMNS, excellent, teamColors, 'FF2C6A4F')
@@ -66,30 +83,9 @@ export function fillResultsWorkbook(workbook: Workbook, testData: TestData, expo
 
   addTemplateInputSheets(workbook, testData, reports)
   addSettingsSheet(workbook, testData.test, testData.teams)
-  addAchievementSheet(workbook, testData.test)
-
-  companies.forEach((company, index) => {
-    const sheet = workbook.addWorksheet(toSheetName(company, usedSheetNames), {
-      properties: { tabColor: { argb: TAB_COLORS[index % TAB_COLORS.length] } },
-    })
-    writeBanner(sheet, 1, 1, 5, 'פרטי צוער')
-    writeBanner(sheet, 1, 6, 3, 'ריצה והליכה')
-    writeBanner(sheet, 1, 9, 5, 'ציונים וסטטוס')
-    sheet.addRow(COMPANY_COLUMNS.map((column) => column.header))
-    reports
-      .filter((report) => report.company === company)
-      .forEach((report, rowIndex) => {
-        writeReport(sheet.addRow([]), 1, COMPANY_COLUMNS, report, teamColors, rowIndex)
-      })
-    applyTableLayout(sheet, 2, 2)
-  })
-
-  addCompanyBlocks(workbook, 'מצטיינים', companies, excellent, teamColors, 'FFFFC000')
-  addCompanyBlocks(workbook, 'נכשלים', companies, failed, teamColors, 'FFC0504D')
-  addCompanyBlocks(workbook, 'חסרי תוצאה', companies, missing, teamColors, 'FF667D92')
   addRawTimesSheet(workbook, testData, 'זמנים גולמיים')
   addWaveSheet(workbook, reports)
-  workbook.worksheets.forEach(applyHebrewLayout)
+  workbook.worksheets.slice(supportStart).forEach(applyHebrewLayout)
 }
 
 function writeReport(
@@ -111,40 +107,6 @@ function writeReport(
     }
     column.style?.(cell, report)
   })
-}
-
-function addCompanyBlocks(
-  workbook: Workbook,
-  name: string,
-  companies: string[],
-  reports: SoldierReport[],
-  teamColors: Map<string, string>,
-  tabColor: string,
-): void {
-  const sheet = workbook.addWorksheet(name, {
-    properties: { tabColor: { argb: tabColor } },
-    views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }],
-  })
-  const columns = name === 'חסרי תוצאה' ? ISSUE_COLUMNS : LIST_COLUMNS
-  companies.forEach((company, index) => {
-    const firstColumn = 1 + index * (columns.length + 1)
-    const companyReports = reports.filter((report) => report.company === company)
-    writeListBlock(
-      sheet,
-      firstColumn,
-      company,
-      columns,
-      companyReports,
-      teamColors,
-      name === 'נכשלים' ? 'FF9A3026' : 'FF2C6A4F',
-    )
-  })
-  if (companies.length === 0) sheet.getCell('A1').value = 'אין רשומים'
-  fitColumnWidths(sheet)
-  for (let index = 1; index < companies.length; index++) {
-    sheet.getColumn(index * (columns.length + 1)).width = 3
-  }
-  applyPrintSetup(sheet)
 }
 
 function writeListBlock(
