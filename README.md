@@ -22,7 +22,7 @@ Built on the phone with ExcelJS and shared through the share sheet (download on 
 
 ### Scoring
 
-The rules are data in `src/scoring/rules/alonRules.ts`, taken from the Alon results sheet (tabs הגדרות and טבלאות הישג). They hold, per gender, the time limits for מצטיין / עובר / עובר סף, the step table of run time → score, the start groups (מתפלל, and כ"מ level 1), the walking rules (כ"מ level 1 or slower than 50:00 is walking, which passes up to 1:06:00) and the minimum run time (10:00, below it the time goes to review). Every new test stores a copy of the rules, so changing the file does not change the results of earlier tests. The final score is the run score alone. The results screen and the Excel export both use these rules through `src/scoring/scoreSoldier.ts`. `scoreSoldier.test.ts` checks the app against results the sheet calculated.
+The rules are data in `src/scoring/rules/alonRules.ts`, taken from the Alon results sheet (tabs הגדרות and טבלאות הישג). They hold, per gender, the time limits for מצטיין / עובר / עובר סף, the step table of run time → score, the start groups (מתפלל, and כ"מ level 1) and the walking rules (כ"מ level 1 or slower than 50:00 is walking, which passes up to 1:06:00). Every new test stores a copy of the rules, so changing the file does not change the results of earlier tests. The final score is the run score alone. The results screen and the Excel export both use these rules through `src/scoring/scoreSoldier.ts`. `scoreSoldier.test.ts` checks the app against results the sheet calculated.
 
 ### Commands
 

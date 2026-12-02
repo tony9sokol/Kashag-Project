@@ -25,7 +25,6 @@ export interface RunRules {
   walkingLimitedFitnessLevel: LimitedFitnessLevel
   walkingAboveSeconds: number
   walkingPassUpToSeconds: number
-  minimumRunSeconds: number
 }
 
 export function clockToSeconds(clockText: string): number {

@@ -14,9 +14,12 @@ export function SoldierSuggestionList({ soldiers, teams, onChoose }: SoldierSugg
     <ul className="suggestion-list" role="listbox" aria-label="הצעות">
       {soldiers.map((soldier) => (
         <li key={soldier.id} role="option" aria-selected={false}>
-          <button type="button" onPointerDown={keepInputFocused}
+          <button
+            type="button"
+            onPointerDown={keepInputFocused}
             onMouseDown={keepInputFocused}
-            onClick={() => onChoose(soldier)}>
+            onClick={() => onChoose(soldier)}
+          >
             <b>{soldier.name}</b>
             <span className="hint-text">{describeSoldier(soldier, teams)}</span>
           </button>

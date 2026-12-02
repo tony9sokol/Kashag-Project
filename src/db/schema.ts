@@ -12,7 +12,6 @@ export interface Test {
   id: string
   name: string
   kind: TestKind
-  minRunSeconds: number
   rules?: RunRules
   status: TestStatus
   createdAt: number

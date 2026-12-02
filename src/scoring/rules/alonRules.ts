@@ -133,5 +133,4 @@ export const ALON_RULES: RunRules = {
   walkingLimitedFitnessLevel: 1,
   walkingAboveSeconds: clockToSeconds('50:00'),
   walkingPassUpToSeconds: clockToSeconds('1:06:00'),
-  minimumRunSeconds: clockToSeconds('10:00'),
 }

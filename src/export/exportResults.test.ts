@@ -10,7 +10,6 @@ const testData: TestData = {
     id: 'test',
     name: 'מחזור מרץ',
     kind: 'alon',
-    minRunSeconds: 480,
     status: 'open',
     createdAt: START_TIME,
     timerDeviceId: null,
@@ -176,12 +175,12 @@ describe('buildResultsFile', () => {
       'ציון סופי',
       'סטטוס סופי',
     ])
-    expect(company.getColumn(8).values.slice(3)).toEqual(['V', 'V', 'X'])
+    expect(company.getColumn(8).values.slice(3)).toEqual(['V', 'V', 'X', 'V'])
     expect(company.getColumn(13).values.slice(3)).toEqual([
       'ממתין לשכיבות',
       'ממתין לשכיבות',
       'נכשל',
-      'לבדיקה',
+      'ממתין לשכיבות',
       'לבדיקה',
     ])
     const color = (cell: string) => company.getCell(cell).fill
@@ -192,10 +191,10 @@ describe('buildResultsFile', () => {
     expect(color('E4')).toMatchObject({ fgColor: { argb: 'FFB8DAF4' } })
     expect(color('C3')).toEqual(color('C4'))
     expect(color('B3')).not.toEqual(color('B4'))
-    expect(workbook.getWorksheet('מצטיינים')?.getColumn(2).values.slice(3)).toEqual(['א. על סף מצטיין'])
+    expect(workbook.getWorksheet('מצטיינים')?.getColumn(2).values.slice(3)).toEqual(['ד. זמן קצר מאוד', 'א. על סף מצטיין'])
     expect(workbook.getWorksheet('נכשלים')?.getColumn(2).values.slice(3)).toEqual(['ג. מעבר לסף'])
     const missing = workbook.getWorksheet('חסרי תוצאה')!
-    expect(missing.getColumn(2).values.slice(3)).toEqual(['ד. זמן קצר', 'ה. חסרה הזנקה'])
+    expect(missing.getColumn(2).values.slice(3)).toEqual(['ה. חסרה הזנקה'])
     expect(missing.getCell('H3').value).toBe('אורי לוי')
     expect(workbook.getWorksheet('הגדרות')?.getCell('B5').value).toEqual(new Date(Date.UTC(1899, 11, 30, 0, 14, 40)))
     expect(workbook.getWorksheet('גלי הזנקה')?.getColumn(5).values).not.toContain('ה. חסרה הזנקה')
@@ -221,7 +220,7 @@ function scoringScenarios(): TestData {
     { name: 'א. על סף מצטיין', gender: 'F', seconds: 880 },
     { name: 'ב. על סף מעבר', gender: 'M', seconds: 1030 },
     { name: 'ג. מעבר לסף', gender: 'M', seconds: 1031 },
-    { name: 'ד. זמן קצר', gender: 'M', seconds: 100 },
+    { name: 'ד. זמן קצר מאוד', gender: 'M', seconds: 100 },
     { name: 'ה. חסרה הזנקה', gender: 'F', seconds: 900, isPraying: true },
   ] as const
   return {

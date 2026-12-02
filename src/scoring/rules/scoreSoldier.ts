@@ -7,7 +7,6 @@ import type { SoldierScore } from '../types'
 export function scoreSoldier(test: Test, soldier: Soldier, runSeconds: number | null): SoldierScore {
   const rules = rulesOfTest(test)
   if (runSeconds === null) return { runScore: null, grade: 'missing', status: 'missingResults' }
-  if (runSeconds < test.minRunSeconds) return { runScore: null, grade: 'missing', status: 'toReview' }
   if (isWalking(rules, soldier.limitedFitnessLevel, runSeconds)) return scoreWalking(rules, runSeconds)
   return scoreRunning(rules, soldier, runSeconds)
 }

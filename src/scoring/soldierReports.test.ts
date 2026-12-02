@@ -10,7 +10,6 @@ function buildTestData(): TestData {
       id: 'test',
       name: 'test',
       kind: 'alon',
-      minRunSeconds: 480,
       status: 'open',
       createdAt: 0,
       timerDeviceId: null,

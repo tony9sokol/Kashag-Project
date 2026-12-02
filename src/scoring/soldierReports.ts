@@ -52,20 +52,14 @@ function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | u
     runSeconds,
     wave,
     score,
-    timingIssue: describeTimingIssue(soldier, finish, wave, score),
+    timingIssue: describeTimingIssue(soldier, finish, wave),
   }
 }
 
-function describeTimingIssue(
-  soldier: Soldier,
-  finish: Finish | undefined,
-  wave: StartWave | null,
-  score: SoldierScore,
-): string | null {
+function describeTimingIssue(soldier: Soldier, finish: Finish | undefined, wave: StartWave | null): string | null {
   if (soldier.bib === null) return 'חסר מספר סיום'
   if (!finish) return 'חסרה שעת סיום'
   if (!wave) return 'יש סיום, חסרה הזנקה'
-  if (score.status === 'toReview') return 'זמן קצר מסף הבדיקה'
   return null
 }
 

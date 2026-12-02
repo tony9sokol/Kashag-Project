@@ -9,7 +9,6 @@ const test: Test = {
   id: 'test',
   name: 'test',
   kind: 'alon',
-  minRunSeconds: ALON_RULES.minimumRunSeconds,
   rules: ALON_RULES,
   status: 'open',
   createdAt: 0,
@@ -65,9 +64,9 @@ describe('scoreSoldier statuses', () => {
     })
   })
 
-  it('sends a run below the minimum run time to review', () => {
-    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('9:59')).status).toBe('toReview')
-    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('10:00')).status).toBe('passed')
+  it('scores any run time, with no minimum time that sends it to review', () => {
+    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('9:59')).status).toBe('passed')
+    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('2:00')).status).toBe('passed')
   })
 
   it('fails a run slower than the threshold pass time', () => {

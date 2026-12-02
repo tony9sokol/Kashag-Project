@@ -104,9 +104,6 @@ export function addSettingsSheet(workbook: Workbook, test: Test, teams: Team[]):
   sheet.getCell('H5').value = 'הליכה עוברת עד'
   sheet.getCell('I5').value = secondsToFractionOfDay(rules.walkingPassUpToSeconds)
   sheet.getCell('I5').numFmt = DURATION_FORMAT
-  sheet.getCell('H6').value = 'זמן ריצה מינימלי'
-  sheet.getCell('I6').value = secondsToFractionOfDay(test.minRunSeconds)
-  sheet.getCell('I6').numFmt = DURATION_FORMAT
   sheet.getRow(8).values = ['צוות', 'פלוגה', 'מצבה']
   teams.forEach((team) => sheet.addRow([team.name, team.company]))
   styleHeadingRow(sheet, 3)
