@@ -20,7 +20,7 @@ export function addAchievementSheet(workbook: Workbook, test: Test): void {
   const rules = rulesOfTest(test)
   const sheet = workbook.addWorksheet('טבלאות הישג', {
     views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }],
-    properties: { tabColor: { argb: 'FF47774B' } },
+    properties: { tabColor: { argb: 'FF79A455' } },
   })
   sheet.addRow([
     'ריצה 3000 מ׳ בנים',

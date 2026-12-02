@@ -71,6 +71,12 @@ describe('buildResultsFile', () => {
   it('has summary, results, one sheet per company and raw times', async () => {
     const workbook = await readWorkbook()
     expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual([
+      'א',
+      'ב',
+      'מצטיינים',
+      'נכשלים',
+      'חסרי תוצאה',
+      'טבלאות הישג',
       'סיכום',
       'צוותים',
       'רשימות',
@@ -80,12 +86,6 @@ describe('buildResultsFile', () => {
       'זמנים',
       'איכון',
       'הגדרות',
-      'טבלאות הישג',
-      'א',
-      'ב',
-      'מצטיינים',
-      'נכשלים',
-      'חסרי תוצאה',
       'זמנים גולמיים',
       'גלי הזנקה',
     ])
@@ -98,7 +98,7 @@ describe('buildResultsFile', () => {
       teams: companies.map((company, index) => ({ ...testData.teams[0], id: String(index), company })),
       soldiers: companies.map((_, index) => ({ ...testData.soldiers[0], id: String(index), teamId: String(index) })),
     })
-    const companySheets = workbook.worksheets.slice(10, 14)
+    const companySheets = workbook.worksheets.slice(0, 4)
     expect(companySheets.map(({ name }) => name.toLowerCase())).toEqual(
       expect.arrayContaining(['alpha', 'alpha 2', 'history 2', 'תוצאות 2']),
     )
@@ -148,54 +148,47 @@ describe('buildResultsFile', () => {
   it('uses effective thresholds and separates missing times from review and failure in company blocks', async () => {
     const workbook = await readWorkbook(scoringScenarios())
     const company = workbook.getWorksheet('א')!
-    expect(company.views[0]).toMatchObject({ rightToLeft: true, ySplit: 2 })
-    expect(company.properties.tabColor?.argb).toBeTruthy()
-    expect(company.views[0].showGridLines).toBe(false)
-    expect(company.getCell('L2').value).toBe('ציון סופי')
-    expect(company.getCell('B2').value).toBe('שם')
-    expect(company.getCell('E4').value).toBe('ז')
+    expect(company.views[0]).toMatchObject({ rightToLeft: true, ySplit: 14, showGridLines: false })
+    expect(company.properties.tabColor?.argb).toBe('FFDDAE38')
+    expect(company.getCell('B13').value).toBe('פרטים אישיים')
+    expect(company.getCell('I13').master.address).toBe('B13')
+    expect(company.getCell('V13').master.address).toBe('S13')
+    expect(company.getCell('B14').value).toBe('מס״ד')
+    expect(company.getCell('N14').value).toBe('זמן ריצה סופי')
+    expect(company.getCell('O14').value).toBe('הערכה ריצה')
+    expect(company.getCell('U14').value).toBe('הערות')
+    expect(company.getCell('H16').value).toBe('ז')
     expect(workbook.getWorksheet('שמות')?.getCell('D1').value).toBe('מין (ז/נ)')
     expect(workbook.getWorksheet('איכון')?.getCell('C1').value).toBe('מין (ז/נ)')
     expect(workbook.getWorksheet('הגדרות')?.getCell('A4').value).toBe('ז')
-    expect(company.getCell('B3').alignment).toMatchObject({ horizontal: 'right' })
-    expect(company.getCell('H3').alignment).toMatchObject({ horizontal: 'center' })
-    expect(company.getCell('A1').fill).toMatchObject({ fgColor: { argb: 'FF1B4331' } })
-    expect((company.getRow(2).values as string[]).slice(1)).toEqual([
-      'מספר',
-      'שם',
-      'צוות',
-      'פלוגה',
-      'מין',
-      'סוג',
-      'זמן',
-      'תוצאה',
-      'שכיבות סמיכה',
-      'ציון ריצה',
-      'ציון שכיבות',
-      'ציון סופי',
-      'סטטוס סופי',
-    ])
-    expect(company.getColumn(8).values.slice(3)).toEqual(['V', 'V', 'X', 'V'])
-    expect(company.getColumn(13).values.slice(3)).toEqual([
-      'ממתין לשכיבות',
-      'ממתין לשכיבות',
-      'נכשל',
-      'ממתין לשכיבות',
-      'לבדיקה',
-    ])
+    expect(company.getCell('G15').alignment).toMatchObject({ horizontal: 'right' })
+    expect(company.getCell('O15').alignment).toMatchObject({ horizontal: 'center' })
+    expect(company.getCell('N15').numFmt).toBe('[hh]:mm:ss')
+    expect(company.getCell('N15').border.bottom?.style).toBe('thin')
+    expect(company.getCell('F15').value).toBeNull()
+    expect(company.getCell('S15').value).toBeNull()
+    expect(company.getCell('O15').value).toBe('V')
+    expect(company.getCell('O16').value).toBe('V')
+    expect(company.getCell('O17').value).toBe('X')
+    expect(company.getCell('O18').value).toBe('V')
+    expect(company.getCell('U18').value).toBeNull()
+    expect(company.getCell('N19').value).toBeNull()
+    expect(company.getCell('T19').value).toBe('לבדיקה')
     const color = (cell: string) => company.getCell(cell).fill
-    expect(color('J3')).toMatchObject({ fgColor: { argb: 'FFFFD966' } })
-    expect(color('H3')).toMatchObject({ fgColor: { argb: 'FFFFEB9C' } })
-    expect(color('H5')).toMatchObject({ fgColor: { argb: 'FFF4A3AB' } })
-    expect(color('E3')).toMatchObject({ fgColor: { argb: 'FFF4C2D7' } })
-    expect(color('E4')).toMatchObject({ fgColor: { argb: 'FFB8DAF4' } })
-    expect(color('C3')).toEqual(color('C4'))
-    expect(color('B3')).not.toEqual(color('B4'))
-    expect(workbook.getWorksheet('מצטיינים')?.getColumn(2).values.slice(3)).toEqual(['ד. זמן קצר מאוד', 'א. על סף מצטיין'])
-    expect(workbook.getWorksheet('נכשלים')?.getColumn(2).values.slice(3)).toEqual(['ג. מעבר לסף'])
+    expect(color('N15')).toMatchObject({ fgColor: { argb: 'FFDDAE38' } })
+    expect(color('O15')).toMatchObject({ fgColor: { argb: 'FFFFEB00' } })
+    expect(color('O17')).toMatchObject({ fgColor: { argb: 'FFFF2525' } })
+    expect(color('H15')).toMatchObject({ fgColor: { argb: 'FFF3AFDF' } })
+    expect(color('H16')).toMatchObject({ fgColor: { argb: 'FF478FBF' } })
+    expect(color('D15')).toEqual(color('D16'))
+    expect(color('G15')).not.toEqual(color('G16'))
+    expect(workbook.getWorksheet('מצטיינים')?.getCell('I11').value).toBe('א. על סף מצטיין')
+    expect(workbook.getWorksheet('מצטיינים')?.getCell('I10').value).toBe('ד. זמן קצר מאוד')
+    expect(workbook.getWorksheet('נכשלים')?.getCell('H10').value).toBe('ג. מעבר לסף')
     const missing = workbook.getWorksheet('חסרי תוצאה')!
-    expect(missing.getColumn(2).values.slice(3)).toEqual(['ה. חסרה הזנקה'])
-    expect(missing.getCell('H3').value).toBe('אורי לוי')
+    expect(missing.getCell('I10').value).toBe('ה. חסרה הזנקה')
+    expect(missing.getCell('I11').value).toBeNull()
+    expect(missing.getCell('T10').value).toBe('אורי לוי')
     expect(workbook.getWorksheet('הגדרות')?.getCell('B5').value).toEqual(new Date(Date.UTC(1899, 11, 30, 0, 14, 40)))
     expect(workbook.getWorksheet('גלי הזנקה')?.getColumn(5).values).not.toContain('ה. חסרה הזנקה')
   })

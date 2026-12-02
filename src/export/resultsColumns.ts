@@ -53,11 +53,7 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
   },
   {
     header: 'סטטוס סופי',
-    valueOf: ({ score }) => {
-      if (score.status === 'missingResults') return 'ממתין לזמן'
-      if (score.grade !== 'walking' && score.status === 'passed') return 'ממתין לשכיבות'
-      return STATUS_LABELS[score.status]
-    },
+    valueOf: finalStatusLabel,
     style: (cell, { score }) => {
       if (score.status === 'failed') fillCell(cell, 'FFF4A3AB')
       else if (score.status === 'passed' && score.grade === 'walking') fillCell(cell, 'FFFFEB9C')
@@ -66,23 +62,11 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
   },
 ]
 
-export const COMPANY_COLUMNS: ResultsColumn[] = RESULTS_COLUMNS.map((column) => {
-  if (column.header === 'מין') {
-    return { ...column, style: (cell, { soldier }) => fillCell(cell, soldier.gender === 'F' ? 'FFF4C2D7' : 'FFB8DAF4') }
-  }
-  if (column.header === 'תוצאה') {
-    return {
-      ...column,
-      valueOf: (report) =>
-        report.score.status === 'passed' ? 'V' : report.score.status === 'failed' ? 'X' : column.valueOf(report),
-      style: (cell, { score }) => {
-        if (score.status === 'passed') fillCell(cell, 'FFFFEB9C')
-        if (score.status === 'failed') fillCell(cell, 'FFF4A3AB')
-      },
-    }
-  }
-  return column
-})
+export function finalStatusLabel({ score }: SoldierReport): string {
+  if (score.status === 'missingResults') return 'ממתין לזמן'
+  if (score.grade !== 'walking' && score.status === 'passed') return 'ממתין לשכיבות'
+  return STATUS_LABELS[score.status]
+}
 
 export const LIST_COLUMNS = RESULTS_COLUMNS.filter(({ header }) =>
   ['מספר', 'שם', 'צוות', 'פלוגה', 'זמן'].includes(header),
