@@ -9,6 +9,18 @@ import { ToastProvider } from './components/toast/ToastProvider'
 import { requestPersistentStorage } from './lib/persistentStorage'
 import './styles/app.css'
 
+// The app started, so a later deploy may again clear the offline cache once (see index.html).
+sessionStorage.removeItem('kashag.reloadedAfterUpdate')
+
+// A file loaded on demand, like the Excel library, can be gone after a deploy while the page
+// stays open. Reload to the current version instead of failing; saved tests are not affected.
+window.addEventListener('vite:preloadError', (event) => {
+  if (sessionStorage.getItem('kashag.reloadedAfterUpdate')) return
+  event.preventDefault()
+  sessionStorage.setItem('kashag.reloadedAfterUpdate', '1')
+  window.location.reload()
+})
+
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Missing root element')
 

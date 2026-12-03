@@ -7,6 +7,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <meta name="theme-color" content="#f2f2f7" />
     <title>ניהול כש"ג</title>
+    <script>
+      // After a deploy, a page kept in the offline cache can ask for script files that no longer
+      // exist, and the app does not start. Clear the offline cache once and load the current
+      // version. Saved tests are in IndexedDB, which this does not touch.
+      window.addEventListener(
+        'error',
+        function (event) {
+          var target = event.target
+          if (!target || target.tagName !== 'SCRIPT' || target.src.indexOf('/assets/') === -1) return
+          if (sessionStorage.getItem('kashag.reloadedAfterUpdate')) return
+          sessionStorage.setItem('kashag.reloadedAfterUpdate', '1')
+          var unregister = navigator.serviceWorker
+            ? navigator.serviceWorker.getRegistrations().then(function (registrations) {
+                return Promise.all(
+                  registrations.map(function (registration) {
+                    return registration.unregister()
+                  }),
+                )
+              })
+            : Promise.resolve()
+          var clearCaches = window.caches
+            ? caches.keys().then(function (keys) {
+                return Promise.all(
+                  keys.map(function (key) {
+                    return caches.delete(key)
+                  }),
+                )
+              })
+            : Promise.resolve()
+          Promise.all([unregister, clearCaches]).then(
+            function () {
+              location.reload()
+            },
+            function () {
+              location.reload()
+            },
+          )
+        },
+        true,
+      )
+    </script>
   </head>
   <body>
     <div id="root"></div>
