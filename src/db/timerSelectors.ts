@@ -49,7 +49,24 @@ export function findStartGroupOfSoldier(soldier: Soldier): string | null {
   return ALON_RULES.limitedFitnessStartGroupIds[soldier.limitedFitnessLevel] ?? null
 }
 
+// A marked soldier (מתפלל, כ"מ 1) runs with their own start group when it started on its
+// own, and otherwise with their company: on the day it is not always known in advance
+// whether a mark group gets a separate start. A praying soldier at כ"מ 1 tries the praying
+// group first, then the כ"מ 1 group, then the company.
 export function findWaveOfSoldier(waves: StartWave[], soldier: Soldier): StartWave | null {
-  const startGroupId = findStartGroupOfSoldier(soldier)
-  return startGroupId ? findWaveOfStartGroup(waves, startGroupId) : findWaveOfTeam(waves, soldier.teamId)
+  for (const startGroupId of findStartGroupsOfSoldier(soldier)) {
+    const wave = findWaveOfStartGroup(waves, startGroupId)
+    if (wave) return wave
+  }
+  return findWaveOfTeam(waves, soldier.teamId)
+}
+
+function findStartGroupsOfSoldier(soldier: Soldier): string[] {
+  const limitedFitnessGroup =
+    soldier.limitedFitnessLevel === null
+      ? undefined
+      : ALON_RULES.limitedFitnessStartGroupIds[soldier.limitedFitnessLevel]
+  return [soldier.isPraying ? ALON_RULES.prayingStartGroupId : undefined, limitedFitnessGroup].filter(
+    (startGroupId): startGroupId is string => startGroupId !== undefined,
+  )
 }

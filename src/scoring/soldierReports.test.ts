@@ -105,10 +105,18 @@ describe('calculateRunSeconds with a start group mark', () => {
     expect(calculateRunSeconds(testData, testData.soldiers[0])).toBe(600)
   })
 
-  it('has no time until the mark group starts', () => {
+  it('times a marked soldier from their company wave when the mark group did not start on its own', () => {
     const testData = buildTestData()
-    testData.soldiers[0] = { ...testData.soldiers[0], isPraying: true }
-    expect(calculateRunSeconds(testData, testData.soldiers[0])).toBeNull()
+    const praying = { ...testData.soldiers[0], isPraying: true }
+    const limited = { ...testData.soldiers[0], limitedFitnessLevel: 1 as const }
+    expect(calculateRunSeconds(testData, praying)).toBe(calculateRunSeconds(testData, testData.soldiers[0]))
+    expect(calculateRunSeconds(testData, limited)).toBe(calculateRunSeconds(testData, testData.soldiers[0]))
+  })
+
+  it('has no time when neither the mark group nor the company started', () => {
+    const testData = buildTestData()
+    testData.waves = []
+    expect(calculateRunSeconds(testData, { ...testData.soldiers[0], isPraying: true })).toBeNull()
   })
 })
 
@@ -153,5 +161,21 @@ describe('start group of a soldier', () => {
     })
     const prayingAndLimited = { ...testData.soldiers[0], isPraying: true, limitedFitnessLevel: 1 as const }
     expect(calculateRunSeconds(testData, prayingAndLimited)).toBe(500)
+  })
+
+  it('starts a praying soldier at כ"מ 1 with the כ"מ 1 group when the praying group did not start', () => {
+    const testData = buildTestData()
+    testData.waves.push({
+      id: 'wave-3',
+      testId: 'test',
+      waveNumber: 3,
+      label: 'כ"מ 1',
+      teamIds: [],
+      markGroups: ['כ"מ 1'],
+      startedAt: START_TIME + 100_000,
+      cancelledAt: null,
+    })
+    const prayingAndLimited = { ...testData.soldiers[0], isPraying: true, limitedFitnessLevel: 1 as const }
+    expect(calculateRunSeconds(testData, prayingAndLimited)).toBe(600)
   })
 })

@@ -214,10 +214,12 @@ function scoringScenarios(): TestData {
     { name: 'ב. על סף מעבר', gender: 'M', seconds: 1030 },
     { name: 'ג. מעבר לסף', gender: 'M', seconds: 1031 },
     { name: 'ד. זמן קצר מאוד', gender: 'M', seconds: 100 },
-    { name: 'ה. חסרה הזנקה', gender: 'F', seconds: 900, isPraying: true },
+    { name: 'ה. חסרה הזנקה', gender: 'F', seconds: 900, isPraying: true, teamId: 'team-not-started' },
   ] as const
   return {
     ...testData,
+    // A team of company א that never started, so its soldier has a finish but no start.
+    teams: [...testData.teams, { id: 'team-not-started', testId: 'test', name: '12', company: 'א' }],
     soldiers: [
       ...cases.map(({ name, gender, ...scenario }, index) => ({
         ...testData.soldiers[0],
@@ -226,6 +228,7 @@ function scoringScenarios(): TestData {
         name,
         gender,
         isPraying: 'isPraying' in scenario,
+        teamId: 'teamId' in scenario ? scenario.teamId : testData.soldiers[0].teamId,
       })),
       testData.soldiers[1],
     ],
