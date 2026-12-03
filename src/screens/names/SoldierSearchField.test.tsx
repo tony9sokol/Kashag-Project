@@ -48,4 +48,10 @@ describe('SoldierSearchField', () => {
     expect(fireEvent.mouseDown(button)).toBe(false)
     expect(fireEvent.pointerDown(button)).toBe(false)
   })
+
+  it('shows no suggestions before anything is typed', () => {
+    render(<SoldierSearchField soldiers={[soldier]} teams={[team]} noMatchMessage="אין" onChoose={vi.fn()} />)
+    fireEvent.focus(screen.getByLabelText('שם מלא'))
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
 })

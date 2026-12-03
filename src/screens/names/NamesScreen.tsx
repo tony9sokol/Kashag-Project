@@ -5,6 +5,7 @@ import { getLiveFinishes } from '../../db/timerSelectors'
 import { findSoldierOfFinish } from '../finishTime'
 import { FinishAssignment } from './FinishAssignment'
 import { FinishRow } from './FinishRow'
+import { findNextUnnamedBib } from './nextUnnamedBib'
 
 export function NamesScreen() {
   const { testData, isReadOnly } = useTestContext()
@@ -17,7 +18,8 @@ export function NamesScreen() {
   return (
     <section aria-label="שמות">
       <p className="section-hint">
-        {namedCount} מתוך {finishes.length} מספרים עם שם. לוחצים על מספר ובוחרים את מי שסיים.
+        {namedCount} מתוך {finishes.length} מספרים עם שם. לוחצים על מספר ומקלידים את השם; אחרי הבחירה נפתח המספר הבא בלי
+        שם.
       </p>
       <ol className="finish-list" aria-label="סיומים">
         {finishes.map((finish) => (
@@ -27,10 +29,15 @@ export function NamesScreen() {
               finish={finish}
               isOpen={openBib === finish.bib}
               isReadOnly={isReadOnly}
-              onToggle={() => setOpenBib(openBib === finish.bib ? null : finish.bib)}
+              onToggle={() => setOpenBib(finish.bib)}
             />
             {openBib === finish.bib && (
-              <FinishAssignment testData={testData} bib={finish.bib} onDone={() => setOpenBib(null)} />
+              <FinishAssignment
+                testData={testData}
+                bib={finish.bib}
+                onAssigned={() => setOpenBib(findNextUnnamedBib(testData, finishes, finish.bib))}
+                onDone={() => setOpenBib(null)}
+              />
             )}
           </li>
         ))}

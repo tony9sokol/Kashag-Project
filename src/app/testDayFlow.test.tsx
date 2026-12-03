@@ -26,8 +26,7 @@ async function createTestWithRoster() {
   const fileInput = await screen.findByLabelText('קובץ רשימה')
   fireEvent.change(fileInput, { target: { files: [new File([ROSTER_CSV], 'roster.csv', { type: 'text/csv' })] } })
   expect(await screen.findByText(/2 חיילים בקובץ: 2 חדשים, 0 נשארים, 0 יוסרו/)).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'החלפת הרשימה' }))
-  fireEvent.click(screen.getByRole('button', { name: 'להחליף?' }))
+  fireEvent.click(screen.getByRole('button', { name: 'טעינת הרשימה' }))
   const roster = await screen.findByRole('list', { name: 'רשומים' })
   await within(roster).findByText('דנה כהן')
   expect(within(roster).getByText('אורי לוי')).toBeInTheDocument()
@@ -116,5 +115,38 @@ describe('test day flow', () => {
     await pressFinish(FIRST_WAVE_START + 720_000, 2)
     await openTab('שמות')
     expect(screen.getByRole('button', { name: 'מספר 2' })).toHaveTextContent('שיוך שם')
+  })
+
+  it('opens the next number without a name with the field ready, after a name is chosen', async () => {
+    renderApp()
+    await createTestWithRoster()
+    await runTwoWaves()
+    await pressFinish(SECOND_WAVE_START + 700_000, 1)
+    await pressFinish(SECOND_WAVE_START + 710_000, 2)
+
+    await openTab('שמות')
+    fireEvent.click(screen.getByRole('button', { name: 'מספר 1' }))
+    const firstField = screen.getByLabelText('שם מלא')
+    expect(firstField).toHaveFocus()
+    fireEvent.change(firstField, { target: { value: 'דנה כהן' } })
+
+    await screen.findByRole('button', { name: 'מספר 1 דנה כהן' })
+    expect(screen.getByRole('button', { name: 'מספר 2' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByLabelText('שם מלא')).toHaveFocus()
+    expect(screen.getByLabelText('שם מלא')).toHaveValue('')
+  })
+
+  it('tells when a soldier is moved from another number', async () => {
+    renderApp()
+    await createTestWithRoster()
+    await runTwoWaves()
+    await pressFinish(FIRST_WAVE_START + 700_000, 1)
+    await pressFinish(FIRST_WAVE_START + 710_000, 2)
+
+    await openTab('שמות')
+    await assignName(1, 'דנה כהן')
+    await assignName(2, 'דנה כהן')
+    expect(await screen.findByText('דנה כהן קיבל/ה את מספר 2 (הועבר ממספר 1)')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'מספר 1' })).toHaveTextContent('שיוך שם')
   })
 })

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { useToast } from '../../components/toast/toastContext'
 import type { Soldier, TestData } from '../../db/schema'
 import { assignBib, releaseBibs } from '../../db/soldiersRepository'
@@ -7,18 +8,29 @@ import { SoldierSearchField } from './SoldierSearchField'
 interface FinishAssignmentProps {
   testData: TestData
   bib: number
+  onAssigned: () => void
   onDone: () => void
 }
 
-export function FinishAssignment({ testData, bib, onDone }: FinishAssignmentProps) {
+export function FinishAssignment({ testData, bib, onAssigned, onDone }: FinishAssignmentProps) {
   const showToast = useToast()
   const testId = testData.test.id
   const currentHolder = testData.soldiers.find((soldier) => soldier.bib === bib) ?? null
+  const containerRef = useRef<HTMLDivElement>(null)
 
-  async function handleChoose(soldier: Soldier) {
-    const previousHolderName = await assignBib(testId, soldier.id, bib)
-    showToast(describeAssignment(soldier.name, bib, previousHolderName))
-    onDone()
+  // Keep the opened number and its field on screen without jumping the page around.
+  useLayoutEffect(() => {
+    containerRef.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [])
+
+  function handleChoose(soldier: Soldier) {
+    const previousBib = soldier.bib
+    // Moving on happens in the same tap, before the save finishes, so on iPhone the
+    // keyboard stays open on the next number instead of closing and reopening.
+    onAssigned()
+    void assignBib(testId, soldier.id, bib).then((previousHolderName) =>
+      showToast(describeAssignment(soldier.name, bib, previousHolderName, previousBib)),
+    )
   }
 
   async function handleRelease() {
@@ -27,18 +39,23 @@ export function FinishAssignment({ testData, bib, onDone }: FinishAssignmentProp
   }
 
   return (
-    <div className="finish-assignment">
+    <div className="finish-assignment" ref={containerRef}>
       <SoldierSearchField
         soldiers={findStartedSoldiers(testData)}
         teams={testData.teams}
         noMatchMessage="אין שם כזה בצוותים שזינקו"
         onChoose={(soldier) => void handleChoose(soldier)}
       />
-      {currentHolder && (
-        <button type="button" className="small-button danger" onClick={() => void handleRelease()}>
-          הסרת השם ממספר {bib}
+      <div className="control-row">
+        {currentHolder && (
+          <button type="button" className="small-button danger" onClick={() => void handleRelease()}>
+            הסרת השם ממספר {bib}
+          </button>
+        )}
+        <button type="button" className="small-button" onClick={onDone}>
+          סגירה
         </button>
-      )}
+      </div>
     </div>
   )
 }
@@ -47,7 +64,16 @@ function findStartedSoldiers(testData: TestData): Soldier[] {
   return testData.soldiers.filter((soldier) => findWaveOfSoldier(testData.waves, soldier) !== null)
 }
 
-function describeAssignment(name: string, bib: number, previousHolderName: string | null): string {
+function describeAssignment(
+  name: string,
+  bib: number,
+  previousHolderName: string | null,
+  previousBib: number | null,
+): string {
+  const notes = [
+    previousHolderName ? `במקום ${previousHolderName}` : null,
+    previousBib !== null && previousBib !== bib ? `הועבר ממספר ${previousBib}` : null,
+  ].filter((note) => note !== null)
   const assigned = `${name} קיבל/ה את מספר ${bib}`
-  return previousHolderName ? `${assigned} (במקום ${previousHolderName})` : assigned
+  return notes.length > 0 ? `${assigned} (${notes.join(', ')})` : assigned
 }

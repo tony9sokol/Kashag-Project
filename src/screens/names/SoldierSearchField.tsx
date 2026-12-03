@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Soldier, Team } from '../../db/schema'
 import { SoldierSuggestionList } from './SoldierSuggestionList'
 import { findSuggestions, findUniqueExactMatch } from './soldierSearch'
@@ -15,11 +15,21 @@ export const LIST_CLOSE_DELAY_MILLISECONDS = 300
 export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose }: SoldierSearchFieldProps) {
   const [query, setQuery] = useState('')
   const [isListOpen, setIsListOpen] = useState(false)
-  const suggestions = findSuggestions(soldiers, query)
-  const hasNoMatch = query.trim() !== '' && suggestions.length === 0
+  const hasQuery = query.trim() !== ''
+  // An empty field shows no list: the whole roster under every opened number would push the
+  // screen down and invite a wrong tap.
+  const suggestions = hasQuery ? findSuggestions(soldiers, query) : []
+  const hasNoMatch = hasQuery && suggestions.length === 0
   const closeTimeoutRef = useRef<number | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => () => cancelPendingClose(), [])
+
+  // Opening a number goes straight to typing. Focusing during the same commit as the tap
+  // lets iPhone keep its keyboard open.
+  useLayoutEffect(() => {
+    inputRef.current?.focus({ preventScroll: true })
+  }, [])
 
   function cancelPendingClose() {
     if (closeTimeoutRef.current !== null) window.clearTimeout(closeTimeoutRef.current)
@@ -44,6 +54,7 @@ export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose }
   return (
     <div className="search-field">
       <input
+        ref={inputRef}
         aria-label="שם מלא"
         placeholder="שם מלא"
         autoComplete="off"
