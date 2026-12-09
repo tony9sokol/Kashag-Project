@@ -74,6 +74,35 @@ describe('a closed test', () => {
     expect(screen.queryByText('המבחן סגור לעריכה')).toBeNull()
   })
 
+  it('can be deleted from the tests list after a second tap', async () => {
+    const testId = await createTest({ name: 'כש"ג ישן', kind: 'alon' })
+    await database.soldiers.add({
+      id: 'old-soldier',
+      testId,
+      bib: 1,
+      name: 'דנה כהן',
+      teamId: 'old-team',
+      gender: 'F',
+      isPraying: false,
+      limitedFitnessLevel: null,
+      updatedAt: 0,
+    })
+    await closeTest(testId)
+    renderAt('/')
+    fireEvent.click(await screen.findByRole('button', { name: 'מחיקת כש"ג ישן' }))
+    fireEvent.click(screen.getByRole('button', { name: 'למחוק לתמיד?' }))
+    await vi.waitFor(() => expect(screen.queryByText('כש"ג ישן')).toBeNull())
+    expect(await database.tests.get(testId)).toBeUndefined()
+    expect(await database.soldiers.where('testId').equals(testId).count()).toBe(0)
+  })
+
+  it('cannot be deleted while it is open', async () => {
+    await createTest({ name: 'כש"ג פתוח', kind: 'alon' })
+    renderAt('/')
+    await screen.findByText('כש"ג פתוח')
+    expect(screen.queryByRole('button', { name: /מחיקת/ })).toBeNull()
+  })
+
   it('can be opened again from the tests list', async () => {
     const testId = await createTest({ name: 'כש"ג פתיחה', kind: 'alon' })
     await closeTest(testId)

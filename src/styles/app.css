@@ -651,6 +651,14 @@ a.wide-button {
   margin-bottom: 8px;
 }
 
+.everyone-chip {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 10px 0;
+  font-weight: 600;
+}
+
 .chip.company {
   font-weight: 700;
 }
@@ -896,6 +904,10 @@ details[open] > summary::after {
   min-width: 0;
 }
 
+.roster-section .roster-team {
+  margin: 0;
+}
+
 .roster-team {
   flex: none;
   white-space: nowrap;
@@ -913,6 +925,12 @@ details[open] > summary::after {
   justify-content: space-between;
   gap: 10px;
   margin-top: 24px;
+}
+
+.test-item-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
 }
 
 .notice-card {

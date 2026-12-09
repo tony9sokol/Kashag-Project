@@ -16,9 +16,16 @@ export function WavePicker({ testData }: { testData: TestData }) {
   const waitingMarks = findWaitingMarks(testData)
   const companiesToStart = waitingCompanies.filter((company) => selectedCompanies.includes(company))
   const marksToStart = waitingMarks.filter((mark) => selectedMarks.includes(mark))
-  const waveLabel = buildWaveLabel(companiesToStart, marksToStart)
+  const isEveryoneSelected =
+    companiesToStart.length === waitingCompanies.length && marksToStart.length === waitingMarks.length
+  const waveLabel = isEveryoneSelected ? EVERYONE_LABEL : buildWaveLabel(companiesToStart, marksToStart)
   const hasSelection = companiesToStart.length + marksToStart.length > 0
   const hasReachedWaveLimit = getActiveWaves(testData.waves).length >= MAXIMUM_WAVES
+
+  function toggleEveryone() {
+    setSelectedCompanies(isEveryoneSelected ? [] : waitingCompanies)
+    setSelectedMarks(isEveryoneSelected ? [] : waitingMarks)
+  }
 
   async function handleStart() {
     const teamIds = waitingTeams.filter((team) => companiesToStart.includes(team.company)).map((team) => team.id)
@@ -32,6 +39,14 @@ export function WavePicker({ testData }: { testData: TestData }) {
   return (
     <div className="card">
       <p className="section-hint">בוחרים פלוגות להזנקה. אחרי הלחיצה יש {COUNTDOWN_SECONDS} שניות ספירה לאחור.</p>
+      <button
+        type="button"
+        aria-pressed={isEveryoneSelected}
+        className={`chip everyone-chip ${isEveryoneSelected ? 'selected' : ''}`.trim()}
+        onClick={toggleEveryone}
+      >
+        כולם ביחד
+      </button>
       <ChoiceChipRow
         label="פלוגות"
         choices={waitingCompanies.map((company) => ({ value: company, label: company }))}
@@ -55,6 +70,9 @@ export function WavePicker({ testData }: { testData: TestData }) {
     </div>
   )
 }
+
+// Everyone who has not started yet, in one wave: all waiting companies and mark groups.
+const EVERYONE_LABEL = 'כולם'
 
 function findWaitingTeams(testData: TestData): Team[] {
   const startedTeamIds = getStartedTeamIds(testData.waves)

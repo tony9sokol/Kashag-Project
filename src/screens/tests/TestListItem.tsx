@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { ConfirmButton } from '../../components/ConfirmButton'
 import type { Test } from '../../db/schema'
-import { closeTest, reopenTest } from '../../db/testsRepository'
+import { closeTest, deleteTest, reopenTest } from '../../db/testsRepository'
 import { formatDayMonthYear } from '../../lib/timeFormatting'
 
 export function TestListItem({ test }: { test: Test }) {
@@ -19,9 +19,19 @@ export function TestListItem({ test }: { test: Test }) {
           className="small-button"
         />
       ) : (
-        <button type="button" className="small-button" onClick={() => void reopenTest(test.id)}>
-          פתיחה מחדש
-        </button>
+        // Only a closed test can be deleted, so an open one is never one tap pair away from gone.
+        <div className="test-item-actions">
+          <button type="button" className="small-button" onClick={() => void reopenTest(test.id)}>
+            פתיחה מחדש
+          </button>
+          <ConfirmButton
+            label="מחיקה"
+            confirmationLabel="למחוק לתמיד?"
+            ariaLabel={`מחיקת ${test.name}`}
+            onConfirm={() => void deleteTest(test.id)}
+            className="small-button danger"
+          />
+        </div>
       )}
     </li>
   )

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '../components/toast/ToastProvider'
+import { database } from '../db/database'
 import { appRoutes } from './routes'
 
 const START_TIME = new Date(2026, 11, 1, 8, 0, 0).getTime()
@@ -148,5 +149,23 @@ describe('test day flow', () => {
     await assignName(2, 'דנה כהן')
     expect(await screen.findByText('דנה כהן קיבל/ה את מספר 2 (הועבר ממספר 1)')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'מספר 1' })).toHaveTextContent('שיוך שם')
+  })
+
+  it('starts everyone in one wave with one choice', async () => {
+    renderApp()
+    await createTestWithRoster()
+    fireEvent.click(screen.getByRole('link', { name: 'טיימר' }))
+    vi.setSystemTime(START_TIME)
+    fireEvent.click(await screen.findByRole('button', { name: 'כולם ביחד' }))
+    expect(screen.getByRole('button', { name: 'א' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'ב' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'הזנקה: כולם' }))
+    expect(await screen.findByRole('timer')).toHaveTextContent('10')
+
+    const waves = await database.startWaves.toArray()
+    expect(waves).toHaveLength(1)
+    expect(waves[0].teamIds).toHaveLength(2)
+    expect(waves[0].label).toBe('כולם')
+    expect(screen.queryByRole('button', { name: 'כולם ביחד' })).not.toBeInTheDocument()
   })
 })
