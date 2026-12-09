@@ -986,8 +986,9 @@ details[open] > summary::after {
   background: var(--background);
 }
 
-.manual-soldier-form input {
-  background: var(--card);
+.manual-soldier-form input,
+.manual-soldier-form select {
+  background-color: var(--card);
 }
 
 .manual-soldier-form input:disabled {

@@ -1,6 +1,6 @@
 import { findTeam } from '../import/validateRosterRows'
 import { createId, database } from './database'
-import type { Gender, LimitedFitnessLevel, Soldier } from './schema'
+import type { Battalion, Gender, LimitedFitnessLevel, RoleType, Soldier } from './schema'
 import { normalizeSoldierName } from './soldiersRepository'
 
 export interface ManualSoldierInput {
@@ -10,6 +10,8 @@ export interface ManualSoldierInput {
   gender: Gender
   isPraying: boolean
   limitedFitnessLevel: LimitedFitnessLevel | null
+  battalion: Battalion | null
+  roleType: RoleType | null
 }
 
 export type AddSoldierResult = { soldier: Soldier; error?: never } | { soldier?: never; error: string }
@@ -46,6 +48,8 @@ export async function addSoldierManually(testId: string, input: ManualSoldierInp
       gender: input.gender,
       isPraying: input.isPraying,
       limitedFitnessLevel: input.limitedFitnessLevel,
+      battalion: input.battalion,
+      roleType: input.roleType,
       updatedAt: Date.now(),
     }
     await database.soldiers.add(soldier)

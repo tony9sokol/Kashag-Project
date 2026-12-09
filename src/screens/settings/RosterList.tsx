@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ConfirmButton } from '../../components/ConfirmButton'
 import { removeSoldier } from '../../db/rosterEditing'
 import type { Soldier, Team } from '../../db/schema'
-import { describeSoldierMarks } from '../../db/soldierValidation'
+import { describeSoldierDetails, describeSoldierMarks } from '../../db/soldierValidation'
 import { CompanyFilter } from '../CompanyFilter'
 import { ALL_COMPANIES, filterSoldiersByCompany, findTeamName } from '../teamGrouping'
 
@@ -28,7 +28,7 @@ export function RosterList({ soldiers, teams, isReadOnly }: RosterListProps) {
             <span className="roster-row-actions">
               <span className="hint-text roster-team">
                 צוות {findTeamName(teams, soldier.teamId)}
-                {describeSoldierMarks(soldier).map((mark) => ` · ${mark}`)}
+                {[...describeSoldierMarks(soldier), ...describeSoldierDetails(soldier)].map((mark) => ` · ${mark}`)}
               </span>
               {!isReadOnly && (
                 <ConfirmButton

@@ -56,6 +56,23 @@ describe('ManualSoldierForm', () => {
     ])
   })
 
+  it('saves the optional battalion and role and shows them in the list', async () => {
+    const testId = await openSettingsOfNewTest()
+    const form = fillSoldier('דנה כהן', '11', 'א')
+    fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
+    fireEvent.change(within(form).getByLabelText('גדוד (לא חובה)'), { target: { value: 'הדס' } })
+    fireEvent.change(within(form).getByLabelText('סוג תפקיד (לא חובה)'), { target: { value: 'שריון+הנדסה' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
+
+    const roster = await screen.findByRole('list', { name: 'רשומים' })
+    expect(await within(roster).findByText(/גדוד הדס · שריון\+הנדסה/)).toBeInTheDocument()
+    const [soldier] = await database.soldiers.where('testId').equals(testId).toArray()
+    expect(soldier).toMatchObject({ battalion: 'הדס', roleType: 'שריון+הנדסה' })
+    // The battalion stays for the next soldier, the role starts empty again.
+    expect(within(form).getByLabelText('גדוד (לא חובה)')).toHaveValue('הדס')
+    expect(within(form).getByLabelText('סוג תפקיד (לא חובה)')).toHaveValue('')
+  })
+
   it('asks for a company when the team is new', async () => {
     await openSettingsOfNewTest()
     const form = fillSoldier('דנה כהן', '12')

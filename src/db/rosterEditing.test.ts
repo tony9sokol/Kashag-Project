@@ -10,6 +10,8 @@ const dana: ManualSoldierInput = {
   gender: 'F',
   isPraying: false,
   limitedFitnessLevel: null,
+  battalion: null,
+  roleType: null,
 }
 
 async function newTest(): Promise<string> {
@@ -46,6 +48,28 @@ describe('addSoldierManually', () => {
     expect((await addSoldierManually(testId, { ...dana, teamName: ' ' })).error).toBe('חסר צוות')
     expect((await addSoldierManually(testId, { ...dana, company: '' })).error).toBe('צוות חדש: חסרה פלוגה')
     expect(await database.soldiers.where('testId').equals(testId).count()).toBe(0)
+  })
+})
+
+describe('battalion and role', () => {
+  it('saves the optional battalion and role', async () => {
+    const testId = await newTest()
+    const { soldier } = await addSoldierManually(testId, { ...dana, battalion: 'רימון', roleType: 'מיוחדות' })
+    expect(await database.soldiers.get(soldier!.id)).toMatchObject({ battalion: 'רימון', roleType: 'מיוחדות' })
+  })
+
+  it('keeps them when a file updates the list', async () => {
+    const testId = await newTest()
+    const { soldier } = await addSoldierManually(testId, { ...dana, battalion: 'ארז', roleType: 'חי"ר' })
+    const { buildRosterPreview } = await import('../import/validateRosterRows')
+    const { replaceRoster } = await import('../import/importRoster')
+    const preview = buildRosterPreview([
+      ['שם מלא', 'צוות', 'פלוגה', 'מין'],
+      ['דנה כהן', '11', 'א', 'בת'],
+    ])
+    if (!preview.isReadable) throw new Error('unreadable')
+    await replaceRoster(testId, preview.rows)
+    expect(await database.soldiers.get(soldier!.id)).toMatchObject({ battalion: 'ארז', roleType: 'חי"ר' })
   })
 })
 

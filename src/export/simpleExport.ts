@@ -8,8 +8,30 @@ import { buildExportFileName } from './exportResults'
 import { DURATION_FORMAT, fillCell, styleHeadingRow } from './sheetFormatting'
 
 const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-const HEADERS = ['שם מלא', 'צוות', 'פלוגה', 'זמן']
-const COLUMN_WIDTHS = [26, 9, 9, 11]
+type TimedReport = SoldierReport & { runSeconds: number }
+
+interface SimpleColumn {
+  header: string
+  width: number
+  valueOf: (report: TimedReport) => string | number
+  isTime?: boolean
+}
+
+const NAME_COLUMN: SimpleColumn = { header: 'שם מלא', width: 26, valueOf: (report) => report.soldier.name }
+const TEAM_COLUMN: SimpleColumn = { header: 'צוות', width: 9, valueOf: (report) => report.teamName }
+const COMPANY_COLUMN: SimpleColumn = { header: 'פלוגה', width: 9, valueOf: (report) => report.company }
+const BATTALION_COLUMN: SimpleColumn = {
+  header: 'גדוד',
+  width: 10,
+  valueOf: (report) => report.soldier.battalion ?? '',
+}
+const ROLE_COLUMN: SimpleColumn = { header: 'סוג תפקיד', width: 14, valueOf: (report) => report.soldier.roleType ?? '' }
+const TIME_COLUMN: SimpleColumn = {
+  header: 'זמן',
+  width: 11,
+  valueOf: (report) => secondsToFractionOfDay(report.runSeconds),
+  isTime: true,
+}
 const HEADER_ROW = 4
 const STRIPE_COLOR = 'FFF2F2F7'
 const LINE_COLOR = 'FFE5E5EA'
@@ -29,8 +51,6 @@ export async function buildSimpleResultsFile(testData: TestData, testDate: Date)
   return new Blob([content], { type: XLSX_MIME_TYPE })
 }
 
-type TimedReport = SoldierReport & { runSeconds: number }
-
 export function listTimedReports(testData: TestData): TimedReport[] {
   return buildSoldierReports(testData)
     .filter((report): report is TimedReport => report.runSeconds !== null)
@@ -46,21 +66,41 @@ export function fillSimpleWorkbook(workbook: Workbook, testData: TestData, testD
     pageSetup: { orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   })
   const reports = listTimedReports(testData)
-  addTitle(sheet, testData.test.name, `תאריך ${formatDayMonthYear(testDate)} · ${reports.length} עם זמן`)
-  sheet.getRow(HEADER_ROW).values = HEADERS
+  const columns = chooseColumns(reports)
+  addTitle(
+    sheet,
+    testData.test.name,
+    `תאריך ${formatDayMonthYear(testDate)} · ${reports.length} עם זמן`,
+    columns.length,
+  )
+  sheet.getRow(HEADER_ROW).values = columns.map((column) => column.header)
   styleHeadingRow(sheet, HEADER_ROW)
-  reports.forEach((report, index) => addReportRow(sheet, report, HEADER_ROW + 1 + index))
-  COLUMN_WIDTHS.forEach((width, index) => (sheet.getColumn(index + 1).width = width))
+  reports.forEach((report, index) => addReportRow(sheet, columns, report, HEADER_ROW + 1 + index))
+  columns.forEach((column, index) => (sheet.getColumn(index + 1).width = column.width))
   sheet.getRow(HEADER_ROW).eachCell((cell, column) => {
     cell.alignment = { horizontal: column === 1 ? 'right' : 'center', vertical: 'middle' }
   })
   if (reports.length > 0)
-    sheet.autoFilter = { from: { row: HEADER_ROW, column: 1 }, to: { row: HEADER_ROW, column: HEADERS.length } }
+    sheet.autoFilter = { from: { row: HEADER_ROW, column: 1 }, to: { row: HEADER_ROW, column: columns.length } }
 }
 
-function addTitle(sheet: Worksheet, title: string, subtitle: string): void {
-  sheet.mergeCells(1, 1, 1, HEADERS.length)
-  sheet.mergeCells(2, 1, 2, HEADERS.length)
+// Battalion and role are optional, so their columns appear only when someone has them.
+function chooseColumns(reports: TimedReport[]): SimpleColumn[] {
+  const hasBattalion = reports.some((report) => report.soldier.battalion)
+  const hasRole = reports.some((report) => report.soldier.roleType)
+  return [
+    NAME_COLUMN,
+    TEAM_COLUMN,
+    COMPANY_COLUMN,
+    ...(hasBattalion ? [BATTALION_COLUMN] : []),
+    ...(hasRole ? [ROLE_COLUMN] : []),
+    TIME_COLUMN,
+  ]
+}
+
+function addTitle(sheet: Worksheet, title: string, subtitle: string, columnCount: number): void {
+  sheet.mergeCells(1, 1, 1, columnCount)
+  sheet.mergeCells(2, 1, 2, columnCount)
   const titleCell = sheet.getCell(1, 1)
   titleCell.value = title
   titleCell.font = { name: 'Arial', bold: true, size: 16 }
@@ -72,15 +112,17 @@ function addTitle(sheet: Worksheet, title: string, subtitle: string): void {
   subtitleCell.alignment = { horizontal: 'right', vertical: 'middle' }
 }
 
-function addReportRow(sheet: Worksheet, report: TimedReport, rowNumber: number): void {
+function addReportRow(sheet: Worksheet, columns: SimpleColumn[], report: TimedReport, rowNumber: number): void {
   const row = sheet.getRow(rowNumber)
-  row.values = [report.soldier.name, report.teamName, report.company, secondsToFractionOfDay(report.runSeconds)]
+  row.values = columns.map((column) => column.valueOf(report))
   row.height = 22
-  row.eachCell((cell, column) => {
-    cell.font = { name: 'Arial', size: 12, bold: column === 4 }
+  row.eachCell({ includeEmpty: true }, (cell, column) => {
+    if (column > columns.length) return
+    const isTime = columns[column - 1].isTime === true
+    cell.font = { name: 'Arial', size: 12, bold: isTime }
     cell.alignment = { horizontal: column === 1 ? 'right' : 'center', vertical: 'middle' }
     cell.border = { bottom: { style: 'thin', color: { argb: LINE_COLOR } } }
     if ((rowNumber - HEADER_ROW) % 2 === 0) fillCell(cell, STRIPE_COLOR)
   })
-  row.getCell(4).numFmt = DURATION_FORMAT
+  row.getCell(columns.length).numFmt = DURATION_FORMAT
 }

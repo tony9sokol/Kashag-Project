@@ -40,6 +40,13 @@ export function describeSoldierMarks(soldier: Soldier): string[] {
   return soldier.limitedFitnessLevel === null ? marks : [...marks, `כ"מ ${soldier.limitedFitnessLevel}`]
 }
 
+// The optional details entered by hand, for showing next to a soldier's name.
+export function describeSoldierDetails(soldier: Soldier): string[] {
+  return [soldier.battalion ? `גדוד ${soldier.battalion}` : null, soldier.roleType ?? null].filter(
+    (detail): detail is string => detail !== null,
+  )
+}
+
 function normalizeText(text: string): string {
   return text.trim().toLowerCase().replace(/״/g, '"').replace(/\s+/g, ' ')
 }

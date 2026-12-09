@@ -35,8 +35,17 @@ export interface Soldier {
   gender: Gender
   isPraying: boolean
   limitedFitnessLevel: LimitedFitnessLevel | null
+  // Optional details entered by hand; soldiers from a file or saved before have none.
+  battalion?: Battalion | null
+  roleType?: RoleType | null
   updatedAt: number
 }
+
+export const BATTALIONS = ['הדס', 'דקל', 'רימון', 'אלון', 'ארז'] as const
+export type Battalion = (typeof BATTALIONS)[number]
+
+export const ROLE_TYPES = ['חי"ר', 'מיוחדות', 'שריון+הנדסה'] as const
+export type RoleType = (typeof ROLE_TYPES)[number]
 
 export interface StartWave {
   id: string

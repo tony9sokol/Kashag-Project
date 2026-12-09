@@ -106,6 +106,24 @@ describe('simple export', () => {
     expect(sheet.views[0]).toMatchObject({ rightToLeft: true, state: 'frozen', ySplit: 4 })
   })
 
+  it('adds battalion and role columns only when someone has them', () => {
+    const testData = buildTestData()
+    testData.soldiers[0] = { ...testData.soldiers[0], battalion: 'דקל', roleType: 'חי"ר' }
+    const sheet = workbookOf(testData)
+    expect(sheet.getRow(4).values).toEqual([undefined, 'שם מלא', 'צוות', 'פלוגה', 'גדוד', 'סוג תפקיד', 'זמן'])
+    expect(sheet.getRow(5).values).toEqual([undefined, 'אורי לוי', '21', 'ב', '', '', expect.closeTo(650 / 86_400)])
+    expect(sheet.getRow(6).values).toEqual([
+      undefined,
+      'דנה כהן',
+      '11',
+      'א',
+      'דקל',
+      'חי"ר',
+      expect.closeTo(700 / 86_400),
+    ])
+    expect(sheet.getCell('F5').numFmt).toBe('[mm]:ss')
+  })
+
   it('still makes a tidy file before anyone has a time', () => {
     const testData = { ...buildTestData(), finishes: [] }
     const sheet = workbookOf(testData)

@@ -63,6 +63,9 @@ function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: 
     gender: parseGender(values.genderText) ?? 'M',
     isPraying: parsePraying(values.prayingText),
     limitedFitnessLevel: parseLimitedFitnessLevel(values.limitedFitnessText),
+    // The file has no battalion or role columns, so a soldier who stays keeps what was entered by hand.
+    battalion: existing?.battalion ?? null,
+    roleType: existing?.roleType ?? null,
     updatedAt: Date.now(),
   }
 }

@@ -1,7 +1,15 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useToast } from '../../components/toast/toastContext'
 import { addSoldierManually } from '../../db/rosterEditing'
-import type { Gender, LimitedFitnessLevel, TestData } from '../../db/schema'
+import {
+  BATTALIONS,
+  ROLE_TYPES,
+  type Battalion,
+  type Gender,
+  type LimitedFitnessLevel,
+  type RoleType,
+  type TestData,
+} from '../../db/schema'
 import { findTeam } from '../../import/validateRosterRows'
 import { listCompanies } from '../teamGrouping'
 
@@ -26,6 +34,8 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
   const [gender, setGender] = useState<Gender | null>(null)
   const [isPraying, setIsPraying] = useState(false)
   const [limitedFitnessLevel, setLimitedFitnessLevel] = useState<LimitedFitnessLevel | null>(null)
+  const [battalion, setBattalion] = useState<Battalion | null>(null)
+  const [roleType, setRoleType] = useState<RoleType | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const nameInputRef = useRef<HTMLInputElement>(null)
@@ -54,6 +64,8 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
       gender,
       isPraying,
       limitedFitnessLevel,
+      battalion,
+      roleType,
     })
     setIsSaving(false)
     if (!result.soldier) {
@@ -62,9 +74,11 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
     }
     setError(null)
     showToast(`${result.soldier.name} נוסף/ה לצוות ${teamName.trim()}`)
-    // The team and company usually repeat for the next soldier; the name, gender and marks do not.
+    // The team, company and battalion usually repeat for the next soldier; the name, gender,
+    // role and marks do not.
     setName('')
     setGender(null)
+    setRoleType(null)
     setIsPraying(false)
     setLimitedFitnessLevel(null)
     nameInputRef.current?.focus()
@@ -162,6 +176,37 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="form-pair">
+        <label className="form-field">
+          <span>גדוד (לא חובה)</span>
+          <select
+            value={battalion ?? ''}
+            onChange={(event) => setBattalion((event.target.value || null) as Battalion | null)}
+          >
+            <option value="">ללא</option>
+            {BATTALIONS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="form-field">
+          <span>סוג תפקיד (לא חובה)</span>
+          <select
+            value={roleType ?? ''}
+            onChange={(event) => setRoleType((event.target.value || null) as RoleType | null)}
+          >
+            <option value="">ללא</option>
+            {ROLE_TYPES.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <label className="switch-row">
