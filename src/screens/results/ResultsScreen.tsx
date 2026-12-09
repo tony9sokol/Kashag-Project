@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useTestContext } from '../../app/testContext'
 import { EmptyState } from '../../components/EmptyState'
+import { exportResults } from '../../export/exportResults'
+import { exportSimpleResults } from '../../export/simpleExport'
 import { buildSoldierReports } from '../../scoring/soldierReports'
 import { CompanyFilter } from '../CompanyFilter'
 import { ALL_COMPANIES } from '../teamGrouping'
@@ -16,7 +18,11 @@ export function ResultsScreen() {
 
   return (
     <section aria-label="תוצאות">
-      <ExportButton testData={testData} />
+      <div className="export-buttons">
+        <ExportButton testData={testData} label="ייצוא לאקסל" exportFile={exportResults} isPrimary />
+        <ExportButton testData={testData} label="ייצוא אקסל פשוט" exportFile={exportSimpleResults} />
+      </div>
+      <p className="hint-text export-hint">הפשוט: רק שם, צוות, פלוגה וזמן, מהמהיר לאיטי.</p>
       <CompanyFilter teams={testData.teams} company={company} onChange={setCompany} />
       {reports.length === 0 ? <EmptyState message="אין רשומים להצגה." /> : <ResultsTable reports={reports} />}
     </section>

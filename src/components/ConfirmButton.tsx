@@ -7,6 +7,8 @@ interface ConfirmButtonProps {
   isDanger?: boolean
   isDisabled?: boolean
   className?: string
+  // Names the button for screen readers when the visible label alone is ambiguous in a list.
+  ariaLabel?: string
 }
 
 export function ConfirmButton(props: ConfirmButtonProps) {
@@ -25,7 +27,13 @@ export function ConfirmButton(props: ConfirmButtonProps) {
 
   const classNames = [props.className ?? 'control-button', isDanger ? 'danger' : '', isArmed ? 'armed' : '']
   return (
-    <button type="button" className={classNames.join(' ').trim()} disabled={isDisabled} onClick={handleClick}>
+    <button
+      type="button"
+      className={classNames.join(' ').trim()}
+      disabled={isDisabled}
+      aria-label={isArmed ? undefined : props.ariaLabel}
+      onClick={handleClick}
+    >
       {isArmed ? confirmationLabel : label}
     </button>
   )

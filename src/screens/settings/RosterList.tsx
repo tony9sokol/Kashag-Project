@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { ConfirmButton } from '../../components/ConfirmButton'
+import { removeSoldier } from '../../db/rosterEditing'
 import type { Soldier, Team } from '../../db/schema'
 import { describeSoldierMarks } from '../../db/soldierValidation'
 import { CompanyFilter } from '../CompanyFilter'
@@ -7,13 +9,14 @@ import { ALL_COMPANIES, filterSoldiersByCompany, findTeamName } from '../teamGro
 interface RosterListProps {
   soldiers: Soldier[]
   teams: Team[]
+  isReadOnly: boolean
 }
 
-export function RosterList({ soldiers, teams }: RosterListProps) {
+export function RosterList({ soldiers, teams, isReadOnly }: RosterListProps) {
   const [company, setCompany] = useState(ALL_COMPANIES)
   const visibleSoldiers = sortByName(filterSoldiersByCompany(soldiers, teams, company))
 
-  if (soldiers.length === 0) return <p className="hint-text">אין עדיין רשימה. מעלים קובץ.</p>
+  if (soldiers.length === 0) return <p className="hint-text">אין עדיין רשימה. מעלים קובץ או מוסיפים חיילים ידנית.</p>
   return (
     <>
       <CompanyFilter teams={teams} company={company} onChange={setCompany} />
@@ -22,9 +25,20 @@ export function RosterList({ soldiers, teams }: RosterListProps) {
         {visibleSoldiers.map((soldier) => (
           <li key={soldier.id} className="list-row">
             <span className="roster-name">{soldier.name}</span>
-            <span className="hint-text roster-team">
-              צוות {findTeamName(teams, soldier.teamId)}
-              {describeSoldierMarks(soldier).map((mark) => ` · ${mark}`)}
+            <span className="roster-row-actions">
+              <span className="hint-text roster-team">
+                צוות {findTeamName(teams, soldier.teamId)}
+                {describeSoldierMarks(soldier).map((mark) => ` · ${mark}`)}
+              </span>
+              {!isReadOnly && (
+                <ConfirmButton
+                  className="small-button danger"
+                  label="הסרה"
+                  ariaLabel={`הסרת ${soldier.name}`}
+                  confirmationLabel={soldier.bib === null ? 'להסיר?' : `להסיר? יש מספר ${soldier.bib}`}
+                  onConfirm={() => void removeSoldier(soldier.id)}
+                />
+              )}
             </span>
           </li>
         ))}

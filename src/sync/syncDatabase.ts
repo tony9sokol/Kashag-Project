@@ -21,10 +21,18 @@ interface KnownValue {
 const knownServerValues = new WeakMap<RunTimerDatabase, Map<string, KnownValue>>()
 const pendingChanges = new WeakMap<Transaction, RemoteChange[]>()
 
-export function startSync(database: RunTimerDatabase, remote: Remote): () => void {
+// onReady runs once, after every table's full list from the server is saved on the phone.
+export function startSync(database: RunTimerDatabase, remote: Remote, onReady?: () => void): () => void {
+  const confirmedTables = new Set<SyncedTable>()
   const stops = SYNCED_TABLES.flatMap((table) => [
     watchLocalChanges(database, table, remote),
-    remote.subscribe(table, (snapshot) => void applyRemoteSnapshot(database, table, snapshot)),
+    remote.subscribe(table, (snapshot) => {
+      void applyRemoteSnapshot(database, table, snapshot).then(() => {
+        if (!snapshot.confirmedIds || confirmedTables.has(table)) return
+        confirmedTables.add(table)
+        if (confirmedTables.size === SYNCED_TABLES.length) onReady?.()
+      })
+    }),
   ])
   return () => stops.forEach((stop) => stop())
 }

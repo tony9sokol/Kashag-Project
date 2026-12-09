@@ -152,4 +152,17 @@ describe('applyRemoteSnapshot', () => {
     await applyRemoteSnapshot(database, 'soldiers', { changes: [], confirmedIds: new Set(['soldier-1']) })
     expect(await database.soldiers.toCollection().primaryKeys()).toEqual(['soldier-1'])
   })
+
+  it('reports ready once every table was downloaded', async () => {
+    const server = new FakeServer()
+    const first = openDevice(server, 1)
+    await first.tests.add(test)
+    await vi.waitFor(() => expect(server.writes).toHaveLength(1))
+    const database = new RunTimerDatabase(`ready-${crypto.randomUUID()}`)
+    openDatabases.push(database)
+    const onReady = vi.fn()
+    stops.push(startSync(database, server.remoteFor(9), onReady))
+    await vi.waitFor(() => expect(onReady).toHaveBeenCalledOnce())
+    expect(await database.tests.count()).toBe(1)
+  })
 })

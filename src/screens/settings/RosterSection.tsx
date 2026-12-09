@@ -1,4 +1,5 @@
 import type { TestData } from '../../db/schema'
+import { ManualSoldierForm } from './ManualSoldierForm'
 import { RosterList } from './RosterList'
 import { RosterUpload } from './RosterUpload'
 
@@ -12,11 +13,12 @@ export function RosterSection({ testData, isReadOnly }: RosterSectionProps) {
     <section className="card roster-section" aria-label="רשימת חיילים">
       <h2 className="section-title">רשימת חיילים</h2>
       <p className="hint-text">
-        הרשימה, הצוותים והפלוגות נטענים מקובץ אקסל או CSV בלבד. קובץ חדש מחליף את כל הרשימה. מי שנשאר ברשימה שומר את
-        מספר הסיום שלו.
+        מעלים קובץ אקסל או CSV עם כל הרשימה, או מוסיפים חיילים אחד-אחד. קובץ חדש מחליף את כל הרשימה, ומי שנשאר בה שומר
+        את מספר הסיום שלו.
       </p>
       {!isReadOnly && <RosterUpload testData={testData} />}
-      <RosterList soldiers={testData.soldiers} teams={testData.teams} />
+      {!isReadOnly && <ManualSoldierForm testData={testData} />}
+      <RosterList soldiers={testData.soldiers} teams={testData.teams} isReadOnly={isReadOnly} />
     </section>
   )
 }

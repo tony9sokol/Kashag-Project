@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest'
+import { database } from './database'
+import { addSoldierManually, removeSoldier, type ManualSoldierInput } from './rosterEditing'
+import { createTest } from './testsRepository'
+
+const dana: ManualSoldierInput = {
+  name: '  דנה   כהן ',
+  teamName: '11',
+  company: 'א',
+  gender: 'F',
+  isPraying: false,
+  limitedFitnessLevel: null,
+}
+
+async function newTest(): Promise<string> {
+  return createTest({ name: 'כש"ג', kind: 'alon' })
+}
+
+describe('addSoldierManually', () => {
+  it('adds a soldier and creates their team', async () => {
+    const testId = await newTest()
+    const result = await addSoldierManually(testId, dana)
+    expect(result.soldier).toMatchObject({ name: 'דנה כהן', bib: null, gender: 'F' })
+    const teams = await database.teams.where('testId').equals(testId).toArray()
+    expect(teams).toEqual([expect.objectContaining({ name: '11', company: 'א', id: result.soldier?.teamId })])
+  })
+
+  it('puts a second soldier in the existing team and keeps its company', async () => {
+    const testId = await newTest()
+    await addSoldierManually(testId, dana)
+    const result = await addSoldierManually(testId, { ...dana, name: 'אורי לוי', company: 'ב' })
+    expect(result.error).toBeUndefined()
+    const teams = await database.teams.where('testId').equals(testId).toArray()
+    expect(teams.map((team) => team.company)).toEqual(['א'])
+  })
+
+  it('refuses the same name twice in a team', async () => {
+    const testId = await newTest()
+    await addSoldierManually(testId, dana)
+    expect((await addSoldierManually(testId, dana)).error).toBe('דנה כהן כבר ברשימה בצוות 11')
+  })
+
+  it('needs a name, a team, and a company for a new team', async () => {
+    const testId = await newTest()
+    expect((await addSoldierManually(testId, { ...dana, name: 'ד' })).error).toBe('חסר שם מלא')
+    expect((await addSoldierManually(testId, { ...dana, teamName: ' ' })).error).toBe('חסר צוות')
+    expect((await addSoldierManually(testId, { ...dana, company: '' })).error).toBe('צוות חדש: חסרה פלוגה')
+    expect(await database.soldiers.where('testId').equals(testId).count()).toBe(0)
+  })
+})
+
+describe('removeSoldier', () => {
+  it('removes one soldier', async () => {
+    const testId = await newTest()
+    const { soldier } = await addSoldierManually(testId, dana)
+    await removeSoldier(soldier!.id)
+    expect(await database.soldiers.where('testId').equals(testId).count()).toBe(0)
+  })
+})

@@ -1,16 +1,22 @@
 import { useState } from 'react'
 import { useToast } from '../../components/toast/toastContext'
 import type { TestData } from '../../db/schema'
-import { exportResults } from '../../export/exportResults'
 
-export function ExportButton({ testData }: { testData: TestData }) {
+interface ExportButtonProps {
+  testData: TestData
+  label: string
+  exportFile: (testData: TestData) => Promise<void>
+  isPrimary?: boolean
+}
+
+export function ExportButton({ testData, label, exportFile, isPrimary = false }: ExportButtonProps) {
   const showToast = useToast()
   const [isExporting, setIsExporting] = useState(false)
 
   async function handleClick() {
     setIsExporting(true)
     try {
-      await exportResults(testData)
+      await exportFile(testData)
     } catch {
       showToast('הייצוא נכשל. נסו שוב.', 'error')
     } finally {
@@ -21,11 +27,11 @@ export function ExportButton({ testData }: { testData: TestData }) {
   return (
     <button
       type="button"
-      className="wide-button export-button"
+      className={`wide-button ${isPrimary ? '' : 'secondary'}`.trim()}
       disabled={isExporting || testData.soldiers.length === 0}
       onClick={() => void handleClick()}
     >
-      {isExporting ? 'מכין קובץ...' : 'ייצוא לאקסל'}
+      {isExporting ? 'מכין קובץ...' : label}
     </button>
   )
 }

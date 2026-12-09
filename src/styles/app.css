@@ -761,8 +761,19 @@ a.wide-button {
   padding: 10px 12px;
 }
 
-.export-button {
-  margin-bottom: 12px;
+.export-buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.export-buttons .wide-button {
+  padding: 14px 8px;
+  font-size: 16px;
+}
+
+.export-hint {
+  margin: 6px 4px 12px;
 }
 
 .toast-area {
@@ -902,4 +913,163 @@ details[open] > summary::after {
   justify-content: space-between;
   gap: 10px;
   margin-top: 24px;
+}
+
+.notice-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--review-background);
+}
+
+.notice-card p {
+  margin: 2px 0 0;
+}
+
+.loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 60vh;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--fill);
+  border-top-color: var(--blue);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.add-soldier-toggle {
+  margin: 12px 0;
+}
+
+.wide-button.secondary.add-soldier-toggle {
+  background: var(--fill);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.notice-card .small-button {
+  white-space: nowrap;
+}
+
+.roster-row-actions .small-button:not(.armed) {
+  background: none;
+  padding-inline: 6px;
+}
+
+.manual-soldier-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--background);
+}
+
+.manual-soldier-form input {
+  background: var(--card);
+}
+
+.manual-soldier-form input:disabled {
+  color: var(--secondary-text);
+  opacity: 1;
+}
+
+.form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form-field > span {
+  font-size: 14px;
+  color: var(--secondary-text);
+}
+
+.form-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.form-note {
+  margin: -6px 2px 0;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.switch-row input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  transition: background 0.2s;
+}
+
+.switch-row input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: inset-inline-start 0.2s;
+}
+
+.switch-row input[type='checkbox']:checked {
+  background: var(--green);
+}
+
+.switch-row input[type='checkbox']:checked::after {
+  inset-inline-start: 22px;
+}
+
+.roster-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }

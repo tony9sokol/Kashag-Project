@@ -17,6 +17,10 @@ export async function closeTest(testId: string): Promise<void> {
   await database.tests.update(testId, { status: 'closed' })
 }
 
+export async function reopenTest(testId: string): Promise<void> {
+  await database.tests.update(testId, { status: 'open' })
+}
+
 function buildNewTest(input: NewTestInput): Test {
   return {
     id: createId(),
