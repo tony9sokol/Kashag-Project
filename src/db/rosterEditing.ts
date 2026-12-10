@@ -57,6 +57,54 @@ export async function addSoldierManually(testId: string, input: ManualSoldierInp
   })
 }
 
+export const QUICK_TEAM_NAME = 'ללא צוות'
+export const QUICK_COMPANY = 'ללא פלוגה'
+
+export interface QuickSoldierInput {
+  name: string
+  gender: Gender
+  startWaveId: string
+  battalion: Battalion | null
+  roleType: RoleType | null
+}
+
+// A runner who is not on the list, added straight from a finish number: no team, the wave
+// they ran with, and their gender for the score. They go in one shared team, ללא צוות.
+export async function addQuickSoldier(testId: string, input: QuickSoldierInput): Promise<AddSoldierResult> {
+  const name = normalizeSoldierName(input.name)
+  if (name.length < 2) return { error: 'חסר שם מלא' }
+  return database.transaction('rw', database.teams, database.soldiers, async () => {
+    const isOnList = await database.soldiers
+      .where('testId')
+      .equals(testId)
+      .filter((soldier) => soldier.name === name)
+      .count()
+    if (isOnList > 0) return { error: `${name} כבר ברשימה. בוחרים מההצעות.` }
+    const teams = await database.teams.where('testId').equals(testId).toArray()
+    let team = teams.find((existing) => existing.name === QUICK_TEAM_NAME && existing.company === QUICK_COMPANY)
+    if (!team) {
+      team = { id: createId(), testId, name: QUICK_TEAM_NAME, company: QUICK_COMPANY }
+      await database.teams.add(team)
+    }
+    const soldier: Soldier = {
+      id: createId(),
+      testId,
+      bib: null,
+      name,
+      teamId: team.id,
+      gender: input.gender,
+      isPraying: false,
+      limitedFitnessLevel: null,
+      battalion: input.battalion,
+      roleType: input.roleType,
+      startWaveId: input.startWaveId,
+      updatedAt: Date.now(),
+    }
+    await database.soldiers.add(soldier)
+    return { soldier }
+  })
+}
+
 export async function removeSoldier(soldierId: string): Promise<void> {
   await database.soldiers.delete(soldierId)
 }

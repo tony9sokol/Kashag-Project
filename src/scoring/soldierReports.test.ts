@@ -163,6 +163,12 @@ describe('start group of a soldier', () => {
     expect(calculateRunSeconds(testData, prayingAndLimited)).toBe(500)
   })
 
+  it('times a runner added from a finish number from the wave chosen for them', () => {
+    const testData = buildTestData()
+    const runner = { ...testData.soldiers[0], teamId: 'no-team', startWaveId: 'wave-2' }
+    expect(calculateRunSeconds(testData, runner)).toBe(640)
+  })
+
   it('starts a praying soldier at כ"מ 1 with the כ"מ 1 group when the praying group did not start', () => {
     const testData = buildTestData()
     testData.waves.push({

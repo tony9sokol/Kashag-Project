@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { database } from './database'
-import { addSoldierManually, removeSoldier, type ManualSoldierInput } from './rosterEditing'
+import { addQuickSoldier, addSoldierManually, removeSoldier, type ManualSoldierInput } from './rosterEditing'
 import { createTest } from './testsRepository'
 
 const dana: ManualSoldierInput = {
@@ -70,6 +70,28 @@ describe('battalion and role', () => {
     if (!preview.isReadable) throw new Error('unreadable')
     await replaceRoster(testId, preview.rows)
     expect(await database.soldiers.get(soldier!.id)).toMatchObject({ battalion: 'ארז', roleType: 'חי"ר' })
+  })
+})
+
+describe('addQuickSoldier', () => {
+  const runner = { name: 'רונית שחר', gender: 'F' as const, startWaveId: 'wave-2', battalion: null, roleType: null }
+
+  it('puts runners who are not on the list in one shared team with their wave', async () => {
+    const testId = await newTest()
+    await addQuickSoldier(testId, runner)
+    await addQuickSoldier(testId, { ...runner, name: 'גיל אור', gender: 'M' })
+    const teams = await database.teams.where('testId').equals(testId).toArray()
+    expect(teams).toEqual([expect.objectContaining({ name: 'ללא צוות', company: 'ללא פלוגה' })])
+    const soldiers = await database.soldiers.where('testId').equals(testId).toArray()
+    expect(soldiers.map((soldier) => soldier.startWaveId)).toEqual(['wave-2', 'wave-2'])
+  })
+
+  it('refuses a name that is already on the list', async () => {
+    const testId = await newTest()
+    await addSoldierManually(testId, dana)
+    expect((await addQuickSoldier(testId, { ...runner, name: 'דנה כהן' })).error).toBe(
+      'דנה כהן כבר ברשימה. בוחרים מההצעות.',
+    )
   })
 })
 

@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useToast } from '../../components/toast/toastContext'
 import type { Soldier, TestData } from '../../db/schema'
 import { assignBib, releaseBibs } from '../../db/soldiersRepository'
 import { findWaveOfSoldier } from '../../db/timerSelectors'
+import { QuickSoldierForm } from './QuickSoldierForm'
 import { SoldierSearchField } from './SoldierSearchField'
 
 interface FinishAssignmentProps {
@@ -17,6 +18,7 @@ export function FinishAssignment({ testData, bib, onAssigned, onDone }: FinishAs
   const testId = testData.test.id
   const currentHolder = testData.soldiers.find((soldier) => soldier.bib === bib) ?? null
   const containerRef = useRef<HTMLDivElement>(null)
+  const [newRunnerName, setNewRunnerName] = useState<string | null>(null)
 
   // Keep the opened number and its field on screen without jumping the page around.
   useLayoutEffect(() => {
@@ -38,6 +40,22 @@ export function FinishAssignment({ testData, bib, onAssigned, onDone }: FinishAs
     onDone()
   }
 
+  if (newRunnerName !== null)
+    return (
+      <div className="finish-assignment" ref={containerRef}>
+        <QuickSoldierForm
+          testData={testData}
+          bib={bib}
+          initialName={newRunnerName}
+          onCancel={() => setNewRunnerName(null)}
+          onAdded={(name) => {
+            showToast(`${name} נוסף/ה וקיבל/ה את מספר ${bib}`)
+            onAssigned()
+          }}
+        />
+      </div>
+    )
+
   return (
     <div className="finish-assignment" ref={containerRef}>
       <SoldierSearchField
@@ -45,6 +63,7 @@ export function FinishAssignment({ testData, bib, onAssigned, onDone }: FinishAs
         teams={testData.teams}
         noMatchMessage="אין שם כזה בצוותים שזינקו"
         onChoose={(soldier) => void handleChoose(soldier)}
+        onAddNew={setNewRunnerName}
       />
       <div className="control-row">
         {currentHolder && (

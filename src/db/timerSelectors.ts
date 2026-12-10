@@ -54,6 +54,10 @@ export function findStartGroupOfSoldier(soldier: Soldier): string | null {
 // whether a mark group gets a separate start. A praying soldier at כ"מ 1 tries the praying
 // group first, then the כ"מ 1 group, then the company.
 export function findWaveOfSoldier(waves: StartWave[], soldier: Soldier): StartWave | null {
+  if (soldier.startWaveId) {
+    const chosenWave = waves.find((wave) => wave.id === soldier.startWaveId && wave.cancelledAt === null)
+    if (chosenWave) return chosenWave
+  }
   for (const startGroupId of findStartGroupsOfSoldier(soldier)) {
     const wave = findWaveOfStartGroup(waves, startGroupId)
     if (wave) return wave

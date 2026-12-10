@@ -38,6 +38,8 @@ export interface Soldier {
   // Optional details entered by hand; soldiers from a file or saved before have none.
   battalion?: Battalion | null
   roleType?: RoleType | null
+  // Set for a soldier added on a finish number without a team: the wave they ran with.
+  startWaveId?: string | null
   updatedAt: number
 }
 

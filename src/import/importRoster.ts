@@ -66,6 +66,7 @@ function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: 
     // The file has no battalion or role columns, so a soldier who stays keeps what was entered by hand.
     battalion: existing?.battalion ?? null,
     roleType: existing?.roleType ?? null,
+    startWaveId: existing?.startWaveId ?? null,
     updatedAt: Date.now(),
   }
 }

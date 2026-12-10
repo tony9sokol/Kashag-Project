@@ -168,4 +168,48 @@ describe('test day flow', () => {
     expect(waves[0].label).toBe('כולם')
     expect(screen.queryByRole('button', { name: 'כולם ביחד' })).not.toBeInTheDocument()
   })
+
+  it('adds a runner who is not on the list straight from a finish number', async () => {
+    renderApp()
+    await createTestWithRoster()
+    await runTwoWaves()
+    await pressFinish(SECOND_WAVE_START + 700_000, 1)
+
+    await openTab('שמות')
+    fireEvent.click(screen.getByRole('button', { name: 'מספר 1' }))
+    fireEvent.change(screen.getByLabelText('שם מלא'), { target: { value: 'רונית  שחר' } })
+    fireEvent.click(screen.getByRole('button', { name: /הוספת "רונית שחר"/ }))
+
+    const form = screen.getByRole('form', { name: 'חייל חדש למספר 1' })
+    const addButton = within(form).getByRole('button', { name: 'הוספה ומספר 1' })
+    expect(addButton).toBeDisabled()
+    fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
+    // Two waves started, so the runner's wave sets the time.
+    expect(addButton).toBeDisabled()
+    fireEvent.click(within(form).getByRole('radio', { name: 'ב' }))
+    fireEvent.change(within(form).getByLabelText('גדוד (לא חובה)'), { target: { value: 'רימון' } })
+    fireEvent.click(addButton)
+
+    expect(await screen.findByText('רונית שחר נוסף/ה וקיבל/ה את מספר 1')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'מספר 1 רונית שחר' })).toBeInTheDocument()
+    const runner = (await database.soldiers.toArray()).find((soldier) => soldier.name === 'רונית שחר')
+    expect(runner).toMatchObject({ bib: 1, gender: 'F', battalion: 'רימון' })
+
+    await openTab('תוצאות')
+    expect(await screen.findByText('רונית שחר')).toBeInTheDocument()
+    expect(screen.getAllByText('11:40').length).toBeGreaterThan(0)
+  })
+
+  it('does not offer to add a name that is already on the list', async () => {
+    renderApp()
+    await createTestWithRoster()
+    await runTwoWaves()
+    await pressFinish(FIRST_WAVE_START + 700_000, 1)
+    await openTab('שמות')
+    fireEvent.click(screen.getByRole('button', { name: 'מספר 1' }))
+    fireEvent.change(screen.getByLabelText('שם מלא'), { target: { value: 'דנה' } })
+    expect(screen.getByRole('button', { name: /הוספת "דנה"/ })).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('שם מלא'), { target: { value: 'דנה כה' } })
+    expect(screen.queryByRole('button', { name: /הוספת "דנה כהן"/ })).toBeNull()
+  })
 })
