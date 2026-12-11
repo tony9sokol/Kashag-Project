@@ -1173,157 +1173,329 @@ details[open] > summary::after {
   margin: 0 4px 12px;
 }
 
-/* Cadets' results page */
+/* Cadets' results page: a stopwatch on a finish-line card, olive field and sand card,
+   shown only to whoever types their own name. Kept from the first results page. */
 .cadet-page {
-  padding-bottom: 40px;
+  --cadet-field: #3d4a26;
+  --cadet-card: #f3eedf;
+  --cadet-ink: #1d2312;
+  --cadet-mute: #5d6447;
+  --cadet-accent: #4f7d12;
+  --cadet-line: #d8d0b8;
+  --cadet-fact: #e7e0cb;
+  --cadet-input: #fff;
+  --cadet-on-field: #f3eedf;
+  --cadet-error: #a3261b;
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background-color: var(--cadet-field);
+  background-image: repeating-linear-gradient(-45deg, transparent 0 22px, rgba(255, 255, 255, 0.025) 22px 44px);
+  color: var(--cadet-ink);
+  font:
+    16px/1.55 Heebo,
+    system-ui,
+    sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cadet-page {
+    --cadet-field: #151a0d;
+    --cadet-card: #232a17;
+    --cadet-ink: #eef0e4;
+    --cadet-mute: #a9b090;
+    --cadet-accent: #b5e14a;
+    --cadet-line: #39432a;
+    --cadet-fact: #2c3420;
+    --cadet-input: #1a1f11;
+    --cadet-error: #ff8f7f;
+  }
+}
+
+.cadet-wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: clamp(28px, 6vw, 56px) 16px 48px;
 }
 
 .cadet-header {
-  margin: 8px 0 18px;
+  color: var(--cadet-on-field);
+  text-align: center;
+  margin-bottom: 22px;
 }
 
-.cadet-eyebrow {
-  font-size: 13px;
-  color: var(--secondary-text);
+.cadet-header small {
+  display: block;
+  font-size: 15px;
+  opacity: 0.8;
 }
 
 .cadet-header h1 {
-  margin: 2px 0 0;
+  margin: 6px 0 0;
+  font:
+    400 clamp(32px, 8vw, 46px) / 1.05 'Secular One',
+    Heebo,
+    sans-serif;
+  text-wrap: balance;
 }
 
-.cadet-status {
+.cadet-on-field {
+  color: var(--cadet-on-field);
   text-align: center;
-  margin: 24px 0;
+  opacity: 0.8;
+}
+
+.cadet-card {
+  background: var(--cadet-card);
+  color: var(--cadet-ink);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
 }
 
 .cadet-empty {
   text-align: center;
-  padding: 28px 18px;
+}
+
+.cadet-empty b {
+  font:
+    400 24px/1.2 'Secular One',
+    Heebo,
+    sans-serif;
 }
 
 .cadet-empty p {
   margin: 6px 0 0;
+  color: var(--cadet-mute);
 }
 
-.cadet-test-list {
+.cadet-choices {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
-.cadet-test-choice {
+.cadet-choice {
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
   border: 0;
   font: inherit;
-  color: inherit;
   text-align: start;
+  cursor: pointer;
 }
 
-.cadet-back {
-  margin-bottom: 8px;
+.cadet-choice b {
+  font:
+    400 22px/1.2 'Secular One',
+    Heebo,
+    sans-serif;
 }
 
-.cadet-test-title {
+.cadet-choice span {
+  color: var(--cadet-mute);
+}
+
+.cadet-form {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 12px;
-}
-
-.cadet-test-title h2 {
-  margin: 0;
-  font-size: 22px;
-}
-
-.cadet-search {
-  width: 100%;
-  min-height: 52px;
-  margin-bottom: 14px;
-  font-size: 18px;
-  background: var(--card);
-}
-
-.cadet-matches {
-  display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.cadet-match {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.cadet-match > div:first-child {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.cadet-match-numbers {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.cadet-time {
-  font-size: 30px;
+.cadet-form label {
+  width: 100%;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.cadet-score {
   font-size: 15px;
-  color: var(--secondary-text);
 }
 
-.cadet-company {
-  margin-bottom: 12px;
-}
-
-.cadet-company h3 {
-  margin: 0 0 6px;
+.cadet-form input {
+  flex: 1 1 200px;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 2px solid var(--cadet-line);
+  border-radius: 12px;
+  background: var(--cadet-input);
+  color: var(--cadet-ink);
+  font: inherit;
   font-size: 17px;
 }
 
-.cadet-company ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.cadet-form button,
+.cadet-again {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cadet-ink);
+  color: var(--cadet-card);
+  font:
+    700 17px Heebo,
+    sans-serif;
+  cursor: pointer;
 }
 
-.cadet-row {
+.cadet-page input:focus-visible,
+.cadet-page button:focus-visible {
+  outline: 3px solid var(--cadet-accent);
+  outline-offset: 2px;
+}
+
+.cadet-message {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--cadet-mute);
+}
+
+.cadet-message.is-error {
+  color: var(--cadet-error);
+  font-weight: 500;
+}
+
+.cadet-result {
+  margin-top: 18px;
+  animation: cadet-up 0.5s ease both;
+}
+
+.cadet-result + .cadet-result {
+  padding-top: 18px;
+  border-top: 2px solid var(--cadet-line);
+}
+
+@keyframes cadet-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.cadet-who {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.cadet-who b {
+  display: block;
+  font:
+    400 30px/1.1 'Secular One',
+    Heebo,
+    sans-serif;
+}
+
+.cadet-who span {
+  color: var(--cadet-mute);
+  font-size: 15px;
+}
+
+.cadet-dial {
+  position: relative;
+  width: min(300px, 78vw);
+  aspect-ratio: 1;
+  margin: 8px auto 4px;
+}
+
+.cadet-dial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cadet-ring {
+  transition: stroke-dashoffset 1.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cadet-dial-middle {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 4.5em;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  border-top: 1px solid var(--line);
+  place-content: center;
+  text-align: center;
 }
 
-.cadet-row:first-child {
-  border-top: 0;
-}
-
-.cadet-row-name {
-  overflow-wrap: anywhere;
-}
-
-.cadet-row-time {
-  font-weight: 600;
+.cadet-dial-time {
+  direction: ltr;
+  font:
+    400 clamp(46px, 14vw, 64px) / 1 'Secular One',
+    Heebo,
+    sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
-.cadet-row-score {
+.cadet-dial-label {
+  margin-top: 4px;
+  color: var(--cadet-mute);
   font-size: 14px;
-  color: var(--secondary-text);
-  text-align: end;
+}
+
+.cadet-pill {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--cadet-accent);
+  color: var(--cadet-input);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.cadet-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cadet-facts > div {
+  padding: 12px 8px;
+  border-radius: 14px;
+  background: var(--cadet-fact);
+  text-align: center;
+}
+
+.cadet-facts b {
+  display: block;
+  font:
+    400 26px/1.1 'Secular One',
+    Heebo,
+    sans-serif;
+  white-space: nowrap;
+}
+
+.cadet-facts span {
+  font-size: 13px;
+  color: var(--cadet-mute);
+}
+
+.cadet-note {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--cadet-mute);
+  text-align: center;
+}
+
+.cadet-again {
+  display: block;
+  margin: 16px auto 0;
+  background: transparent;
+  color: var(--cadet-ink);
+  border: 2px solid var(--cadet-line);
+}
+
+.cadet-footer {
+  margin-top: 20px;
+  color: var(--cadet-on-field);
+  opacity: 0.7;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cadet-result {
+    animation: none;
+  }
+
+  .cadet-ring {
+    transition: none;
+  }
 }

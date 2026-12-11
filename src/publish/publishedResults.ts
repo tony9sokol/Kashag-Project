@@ -1,24 +1,33 @@
-import type { TestData } from '../db/schema'
+import type { Gender, TestData } from '../db/schema'
 import { getFirstStartTime } from '../db/timerSelectors'
+import { rulesOfTest } from '../scoring/rules/rulesOfTest'
 import { buildSoldierReports } from '../scoring/soldierReports'
+import { entryIdFor, lockForName, normalizeNameForLookup, unlockWithName } from './nameLock'
 
-// What cadets see. Only what they need: no notes, marks, battalion, role, or times that
-// are still to be checked.
-export interface PublishedRow {
+// One cadet's result, as their own page shows it. Only what they need: no notes, marks,
+// battalion, role, or times that are still to be checked.
+export interface CadetResult {
   name: string
   team: string
   company: string
+  gender: Gender
   runSeconds: number
   score: number | null
   isWalking: boolean
+  // Place among the cadets of the same gender who ran (not walking), and how many ran.
+  rank: number | null
+  rankedCount: number
+  passUpToSeconds: number
 }
 
+// The cadets' copy of a test: its name and dates, and one locked entry per name.
 export interface PublishedTest {
   id: string
   name: string
   testDate: number
   publishedUntil: number
-  rows: PublishedRow[]
+  resultCount: number
+  entries: Record<string, string>
 }
 
 export const PUBLISH_DURATION_MILLISECONDS = 48 * 60 * 60 * 1000
@@ -27,22 +36,62 @@ export function isPublished(test: { publishedUntil?: number | null }, now: numbe
   return typeof test.publishedUntil === 'number' && test.publishedUntil > now
 }
 
-export function buildPublishedTest(testData: TestData): PublishedTest {
-  const rows = buildSoldierReports(testData)
-    .filter((report) => report.runSeconds !== null && report.score.status !== 'toReview')
-    .map((report) => ({
+export function buildCadetResults(testData: TestData): CadetResult[] {
+  const rules = rulesOfTest(testData.test)
+  const timed = buildSoldierReports(testData).filter(
+    (report) => report.runSeconds !== null && report.score.status !== 'toReview',
+  )
+  const ranked = (gender: Gender) =>
+    timed
+      .filter((report) => report.soldier.gender === gender && report.score.grade !== 'walking')
+      .sort((first, second) => first.runSeconds! - second.runSeconds!)
+  const rankings = { M: ranked('M'), F: ranked('F') }
+  return timed.map((report) => {
+    const isWalking = report.score.grade === 'walking'
+    const sameGender = rankings[report.soldier.gender]
+    return {
       name: report.soldier.name,
       team: report.teamName,
       company: report.company,
+      gender: report.soldier.gender,
       runSeconds: report.runSeconds!,
       score: report.score.runScore,
-      isWalking: report.score.grade === 'walking',
-    }))
+      isWalking,
+      rank: isWalking ? null : sameGender.findIndex((other) => other.runSeconds! >= report.runSeconds!) + 1,
+      rankedCount: sameGender.length,
+      passUpToSeconds: rules.thresholdsByGender[report.soldier.gender].passUpToSeconds,
+    }
+  })
+}
+
+export function describePublishedTest(testData: TestData): Omit<PublishedTest, 'resultCount' | 'entries'> {
   return {
     id: testData.test.id,
     name: testData.test.name,
     testDate: getFirstStartTime(testData.waves) ?? testData.test.createdAt,
     publishedUntil: testData.test.publishedUntil ?? 0,
-    rows,
   }
+}
+
+export async function lockPublishedTest(
+  description: Omit<PublishedTest, 'resultCount' | 'entries'>,
+  results: CadetResult[],
+): Promise<PublishedTest> {
+  // Two cadets with the same name share one entry and both appear when it is opened.
+  const byName = new Map<string, CadetResult[]>()
+  for (const result of results) {
+    const normalized = normalizeNameForLookup(result.name)
+    byName.set(normalized, [...(byName.get(normalized) ?? []), result])
+  }
+  const entries: Record<string, string> = {}
+  for (const [normalized, sameName] of byName)
+    entries[await entryIdFor(description.id, normalized)] = await lockForName(description.id, normalized, sameName)
+  return { ...description, resultCount: results.length, entries }
+}
+
+export async function findCadetResults(test: PublishedTest, typedName: string): Promise<CadetResult[] | null> {
+  const normalized = normalizeNameForLookup(typedName)
+  if (!normalized) return null
+  const locked = test.entries?.[await entryIdFor(test.id, normalized)]
+  return locked ? unlockWithName<CadetResult[]>(test.id, normalized, locked) : null
 }

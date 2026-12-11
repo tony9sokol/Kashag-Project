@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { EmptyState } from '../../components/EmptyState'
 import { MAXIMUM_WAVES, type Team, type TestData } from '../../db/schema'
 import { START_GROUP_IDS } from '../../db/soldierValidation'
 import { COUNTDOWN_SECONDS, startWave } from '../../db/timerRepository'
-import { getActiveWaves, getStartedMarkGroups, getStartedTeamIds } from '../../db/timerSelectors'
+import { findOpenWave, getActiveWaves, getStartedMarkGroups, getStartedTeamIds } from '../../db/timerSelectors'
 import { listCompanies } from '../teamGrouping'
 import { ChoiceChipRow } from './ChoiceChipRow'
 import { buildWaveLabel, findMarkLabel } from './waveSelection'
@@ -34,7 +33,7 @@ export function WavePicker({ testData }: { testData: TestData }) {
     setSelectedMarks([])
   }
 
-  if (testData.teams.length === 0) return <EmptyState message='אין עדיין רשימת חיילים. מעלים קובץ במסך "הגדרות".' />
+  if (testData.teams.length === 0) return <StartWithoutList testData={testData} />
   if (waitingCompanies.length + waitingMarks.length === 0) return null
   return (
     <div className="card">
@@ -75,11 +74,13 @@ export function WavePicker({ testData }: { testData: TestData }) {
 const EVERYONE_LABEL = 'כולם'
 
 function findWaitingTeams(testData: TestData): Team[] {
+  if (findOpenWave(testData.waves)) return []
   const startedTeamIds = getStartedTeamIds(testData.waves)
   return testData.teams.filter((team) => !startedTeamIds.has(team.id))
 }
 
 function findWaitingMarks(testData: TestData): string[] {
+  if (findOpenWave(testData.waves)) return []
   const startedMarks = getStartedMarkGroups(testData.waves)
   return START_GROUP_IDS.filter((startGroupId) => !startedMarks.has(startGroupId))
 }
@@ -87,4 +88,24 @@ function findWaitingMarks(testData: TestData): string[] {
 function describeStartButton(hasSelection: boolean, waveLabel: string, hasReachedWaveLimit: boolean): string {
   if (hasReachedWaveLimit) return `הגעתם ל-${MAXIMUM_WAVES} הזנקות`
   return hasSelection ? `הזנקה: ${waveLabel}` : 'בוחרים פלוגה להזנקה'
+}
+
+// No list yet: one start for everyone. Names are added on the finish numbers afterwards.
+function StartWithoutList({ testData }: { testData: TestData }) {
+  if (findOpenWave(testData.waves)) return null
+  return (
+    <div className="card">
+      <p className="section-hint">
+        אין רשימה? אפשר להזניק את כולם עכשיו ולהוסיף את השמות במסך "שמות" אחרי שמגיעים. אחרי הלחיצה יש{' '}
+        {COUNTDOWN_SECONDS} שניות ספירה לאחור.
+      </p>
+      <button
+        type="button"
+        className="wide-button start-button"
+        onClick={() => void startWave(testData.test, { teamIds: [], markGroups: [], label: EVERYONE_LABEL })}
+      >
+        הזנקה: כולם
+      </button>
+    </div>
+  )
 }

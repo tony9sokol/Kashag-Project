@@ -62,7 +62,14 @@ export function findWaveOfSoldier(waves: StartWave[], soldier: Soldier): StartWa
     const wave = findWaveOfStartGroup(waves, startGroupId)
     if (wave) return wave
   }
-  return findWaveOfTeam(waves, soldier.teamId)
+  return findWaveOfTeam(waves, soldier.teamId) ?? findOpenWave(waves)
+}
+
+// A start made before there was any list: everyone ran in it, whatever team they get later.
+export function findOpenWave(waves: StartWave[]): StartWave | null {
+  return (
+    waves.find((wave) => wave.cancelledAt === null && wave.teamIds.length === 0 && wave.markGroups.length === 0) ?? null
+  )
 }
 
 function findStartGroupsOfSoldier(soldier: Soldier): string[] {

@@ -2,7 +2,13 @@ import { liveQuery } from 'dexie'
 import type { RunTimerDatabase } from '../db/database'
 import { loadTestData } from '../db/hooks'
 import type { TestData } from '../db/schema'
-import { buildPublishedTest, isPublished, type PublishedTest } from './publishedResults'
+import {
+  buildCadetResults,
+  describePublishedTest,
+  isPublished,
+  lockPublishedTest,
+  type PublishedTest,
+} from './publishedResults'
 
 export interface PublishedResultsWriter {
   put(test: PublishedTest): void
@@ -31,11 +37,15 @@ export function startPublishing(
     for (const testData of latest) {
       if (!isPublished(testData.test, currentTime)) continue
       shownIds.add(testData.test.id)
-      const published = buildPublishedTest(testData)
-      const content = JSON.stringify(published)
-      if (written.get(published.id) === content) continue
-      written.set(published.id, content)
-      writer.put(published)
+      const description = describePublishedTest(testData)
+      const results = buildCadetResults(testData)
+      // Compared before locking: locking gives new bytes every time even for the same results.
+      const content = JSON.stringify({ description, results })
+      if (written.get(description.id) === content) continue
+      written.set(description.id, content)
+      void lockPublishedTest(description, results).then((published) => {
+        if (written.get(description.id) === content) writer.put(published)
+      })
     }
     // Includes tests seen for the first time that are not shown, so a copy left behind
     // (expired while every phone was closed) is cleaned up.

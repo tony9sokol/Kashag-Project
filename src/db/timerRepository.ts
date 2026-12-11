@@ -14,10 +14,12 @@ export interface WaveSelection {
 }
 
 export async function startWave(test: Test, selection: WaveSelection): Promise<boolean> {
-  return database.transaction('rw', database.tests, database.startWaves, async () => {
+  return database.transaction('rw', database.tests, database.startWaves, database.teams, async () => {
     const activeWaves = getActiveWaves(await database.startWaves.where('testId').equals(test.id).toArray())
-    if (activeWaves.length >= MAXIMUM_WAVES || selection.teamIds.length + selection.markGroups.length === 0)
-      return false
+    if (activeWaves.length >= MAXIMUM_WAVES) return false
+    // An empty selection is allowed only with no list yet: everyone runs, names come after.
+    const isEmpty = selection.teamIds.length + selection.markGroups.length === 0
+    if (isEmpty && (await database.teams.where('testId').equals(test.id).count()) > 0) return false
     await database.startWaves.add({
       id: createId(),
       testId: test.id,

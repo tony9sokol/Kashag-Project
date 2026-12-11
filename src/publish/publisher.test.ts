@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RunTimerDatabase } from '../db/database'
 import type { Finish, Soldier, StartWave, Test } from '../db/schema'
 import { startPublishing, type PublishedResultsWriter } from './publisher'
-import { PUBLISH_DURATION_MILLISECONDS } from './publishedResults'
+import { findCadetResults, PUBLISH_DURATION_MILLISECONDS, type PublishedTest } from './publishedResults'
 import { buildResultsUrl, deriveResultsToken, readResultsTokenFromPath } from './resultsLink'
 
 const NOW = 1_800_000_000_000
@@ -48,6 +48,14 @@ function finish(bib: number, seconds: number): Finish {
   return { id: `f${bib}`, testId: test.id, bib, finishedAt: START + seconds * 1000, deviceId: 'd', deletedAt: null }
 }
 
+const KNOWN_NAMES = ['דנה כהן', 'אורי לוי', 'נועה ברק', 'דנה כהן-לוי']
+
+// Who can be found in a published copy, by trying the names a cadet might type.
+async function namesIn(published: PublishedTest): Promise<string[]> {
+  const found = await Promise.all(KNOWN_NAMES.map((name) => findCadetResults(published, name)))
+  return found.flatMap((results) => results ?? []).map((result) => result.name)
+}
+
 let databases: RunTimerDatabase[] = []
 let stops: Array<() => void> = []
 
@@ -82,9 +90,12 @@ describe('startPublishing', () => {
     await vi.waitFor(() => expect(writer.put).toHaveBeenCalledOnce())
     const [published] = writer.put.mock.calls[0]
     expect(published).toMatchObject({ id: test.id, name: 'כש"ג אמצע', testDate: START })
-    expect(published.rows).toEqual([
-      { name: 'דנה כהן', team: '11', company: 'א', runSeconds: 900, score: expect.any(Number), isWalking: false },
+    expect(await findCadetResults(published, 'כהן דנה')).toEqual([
+      expect.objectContaining({ name: 'דנה כהן', team: '11', company: 'א', runSeconds: 900, rank: 1, rankedCount: 1 }),
     ])
+    expect(await namesIn(published)).toEqual(['דנה כהן'])
+    // No names in the copy itself: each result opens only with the full name.
+    expect(JSON.stringify(published)).not.toContain('דנה')
     expect(JSON.stringify(published)).not.toContain('פקטור')
     expect(JSON.stringify(published)).not.toContain('אלון')
   })
@@ -96,14 +107,12 @@ describe('startPublishing', () => {
     await database.soldiers.update('s1', { notes: 'פקטור 4' })
     await database.soldiers.update('s2', { bib: 2 })
     await database.finishes.add(finish(2, 950))
-    await vi.waitFor(() => expect(writer.put.mock.calls.at(-1)?.[0].rows).toHaveLength(2))
+    await vi.waitFor(() => expect(writer.put.mock.calls.at(-1)?.[0].resultCount).toBe(2))
     const callsBefore = writer.put.mock.calls.length
     // A change cadets cannot see writes nothing; the next visible change writes exactly once.
     await database.soldiers.update('s1', { notes: 'פקטור 5' })
     await database.soldiers.update('s1', { name: 'דנה כהן-לוי' })
-    await vi.waitFor(() =>
-      expect(writer.put.mock.calls.at(-1)?.[0].rows.map((row: { name: string }) => row.name)).toContain('דנה כהן-לוי'),
-    )
+    await vi.waitFor(async () => expect(await namesIn(writer.put.mock.calls.at(-1)?.[0])).toContain('דנה כהן-לוי'))
     expect(writer.put.mock.calls.length).toBe(callsBefore + 1)
   })
 
@@ -139,7 +148,7 @@ describe('startPublishing', () => {
     await database.finishes.add(finish(3, 1000))
     await vi.waitFor(() => expect(writer.put).toHaveBeenCalled())
     await vi.advanceTimersByTimeAsync(50)
-    expect(writer.put.mock.calls.at(-1)?.[0].rows.map((row: { name: string }) => row.name)).toEqual(['דנה כהן'])
+    expect(await namesIn(writer.put.mock.calls.at(-1)?.[0])).toEqual(['דנה כהן'])
   })
 })
 

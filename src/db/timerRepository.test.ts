@@ -11,7 +11,7 @@ import {
   startWave,
   undoLastFinish,
 } from './timerRepository'
-import { getLiveFinishes } from './timerSelectors'
+import { findWaveOfSoldier, getLiveFinishes } from './timerSelectors'
 import { database } from './database'
 
 const START_TIME = new Date(2026, 11, 1, 8, 0, 0).getTime()
@@ -102,5 +102,34 @@ describe('timerRepository', () => {
     expect((await database.soldiers.get(firstId))?.bib).toBe(1)
     await startNewMeasurement(testId)
     expect((await database.soldiers.get(firstId))?.bib).toBeNull()
+  })
+
+  it('starts everyone at once when there is no list yet, and refuses an empty start once there is one', async () => {
+    const { testId } = await createTestWithTeams({})
+    const test = await database.tests.get(testId)
+    if (!test) throw new Error('Missing test')
+    expect(await startWave(test, { teamIds: [], markGroups: [], label: 'כולם' })).toBe(true)
+    vi.setSystemTime(START_TIME + COUNTDOWN_SECONDS * 1000)
+    expect(await recordFinish(testId)).toBe(1)
+
+    // Someone added later from the settings still belongs to that start.
+    await database.teams.add({ id: 'late-team', testId, name: '11', company: 'א' })
+    const data = await loadTestData(testId)
+    const soldier = {
+      id: 's',
+      testId,
+      bib: 1,
+      name: 'דנה',
+      teamId: 'late-team',
+      gender: 'F' as const,
+      isPraying: false,
+      limitedFitnessLevel: null,
+      updatedAt: 0,
+    }
+    expect(findWaveOfSoldier(data!.waves, soldier)?.label).toBe('כולם')
+
+    const { testId: listedTestId } = await createTestWithTeams({ א: ['11'] })
+    const listedTest = await database.tests.get(listedTestId)
+    expect(await startWave(listedTest!, { teamIds: [], markGroups: [], label: 'כולם' })).toBe(false)
   })
 })
