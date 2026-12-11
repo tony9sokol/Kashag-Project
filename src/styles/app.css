@@ -1375,6 +1375,18 @@ select {
   }
 }
 
+/* Armed (tap again to confirm): red with white text, whatever the button's own colour. */
+.chip.armed,
+.control-button.armed,
+.control-button.danger.armed,
+.small-button.armed,
+.small-button.danger.armed,
+.toast.error {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
 /* Cadets' results page: a stopwatch dial, in the same black-and-sand look as the app,
    shown only to whoever types their own name. */
 .cadet-page {
