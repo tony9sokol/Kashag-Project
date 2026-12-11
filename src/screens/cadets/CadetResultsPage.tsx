@@ -1,4 +1,3 @@
-import '@fontsource/secular-one'
 import { useEffect, useState, type FormEvent } from 'react'
 import { formatDayMonthYear } from '../../lib/timeFormatting'
 import { findCadetResults, isPublished, type CadetResult, type PublishedTest } from '../../publish/publishedResults'

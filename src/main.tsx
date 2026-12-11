@@ -1,6 +1,9 @@
-import '@fontsource/heebo/hebrew-400.css'
-import '@fontsource/heebo/hebrew-500.css'
-import '@fontsource/heebo/hebrew-700.css'
+// Both subsets: the Hebrew one has no digits, and the app is mostly times and numbers.
+import '@fontsource/heebo/200.css'
+import '@fontsource/heebo/400.css'
+import '@fontsource/heebo/500.css'
+import '@fontsource/heebo/700.css'
+import '@fontsource/heebo/800.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'

@@ -37,7 +37,7 @@ async function startWave(company: string, pressTime: number) {
   vi.setSystemTime(pressTime)
   fireEvent.click(await screen.findByRole('button', { name: company }))
   fireEvent.click(screen.getByRole('button', { name: `הזנקה: ${company}` }))
-  expect(await screen.findByRole('timer')).toHaveTextContent('10')
+  expect(await screen.findByRole('timer', { name: 'ספירה לאחור להזנקה' })).toHaveTextContent('10')
 }
 
 async function runTwoWaves() {
@@ -160,7 +160,7 @@ describe('test day flow', () => {
     expect(screen.getByRole('button', { name: 'א' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'ב' })).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(screen.getByRole('button', { name: 'הזנקה: כולם' }))
-    expect(await screen.findByRole('timer')).toHaveTextContent('10')
+    expect(await screen.findByRole('timer', { name: 'ספירה לאחור להזנקה' })).toHaveTextContent('10')
 
     const waves = await database.startWaves.toArray()
     expect(waves).toHaveLength(1)

@@ -1,48 +1,31 @@
 :root {
+  color-scheme: dark;
   --phone-width: 430px;
-  --background: #f2f2f7;
-  --card: #fff;
-  --line: #e5e5ea;
-  --text: #1c1c1e;
-  --secondary-text: #8e8e93;
-  --fill: #e9e9ee;
-  --blue: #007aff;
-  --green: #34c759;
-  --green-text: #248a3d;
-  --green-background: #e4f6e9;
-  --red: #ff3b30;
-  --warning: #b25000;
-  --pass-background: #c6efce;
-  --excellent-background: #63be7b;
-  --threshold-pass-background: #ffeb9c;
-  --walking-background: #bdd7ee;
-  --fail-background: #ffc7ce;
-  --missing-background: #e9e9ee;
-  --review-background: #fff3cd;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #000;
-    --card: #1c1c1e;
-    --line: #38383a;
-    --text: #fff;
-    --secondary-text: #98989f;
-    --fill: #2c2c2e;
-    --blue: #0a84ff;
-    --green: #30d158;
-    --green-text: #30d158;
-    --green-background: #12301b;
-    --red: #ff453a;
-    --warning: #ffb340;
-    --pass-background: #1f4d2a;
-    --excellent-background: #2f7a43;
-    --threshold-pass-background: #5c4f12;
-    --walking-background: #1f3b57;
-    --fail-background: #5c1f24;
-    --missing-background: #2c2c2e;
-    --review-background: #5a4a12;
-  }
+  /* Black and quiet: one surface colour, hairlines instead of shadows, white for the main
+     action, colour only where it means something (running, danger, grades). */
+  --background: #0a0a0a;
+  --card: #121212;
+  --raised: #1a1a1a;
+  --line: #262624;
+  --text: #f2efe8;
+  --secondary-text: #8f8b82;
+  --fill: #1c1c1b;
+  --blue: #f2efe8;
+  --on-accent: #0a0a0a;
+  /* Sand: the one accent, shared with the cadets' page. */
+  --signal: #d4bf8e;
+  --green: #f2efe8;
+  --green-text: #4ade80;
+  --green-background: #0f2417;
+  --red: #ff4d4f;
+  --warning: #f5b544;
+  --pass-background: #133120;
+  --excellent-background: #1f5a35;
+  --threshold-pass-background: #43390f;
+  --walking-background: #172c44;
+  --fail-background: #4a171b;
+  --missing-background: #1b1b1f;
+  --review-background: #3d3410;
 }
 
 * {
@@ -166,7 +149,7 @@ h1 {
 
 .chip.selected {
   background: var(--blue);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .chip.started {
@@ -193,7 +176,7 @@ h1 {
   font-size: 17px;
   font-weight: 600;
   padding: 14px;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--blue);
 }
 
@@ -247,14 +230,13 @@ h1 {
   border: 0;
   border-radius: 28px;
   background: var(--green);
-  color: #fff;
+  color: var(--on-accent);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   margin-bottom: 12px;
-  box-shadow: 0 8px 20px rgba(52, 199, 89, 0.28);
   transition:
     transform 0.08s ease,
     filter 0.08s ease;
@@ -412,7 +394,7 @@ h1 {
   border: 0;
   border-radius: 12px;
   background: var(--blue);
-  color: #fff;
+  color: var(--on-accent);
   padding: 10px 14px;
 }
 
@@ -552,7 +534,7 @@ h2.section-title {
 
 .small-button.primary {
   background: var(--blue);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .small-button.danger {
@@ -1173,43 +1155,245 @@ details[open] > summary::after {
   margin: 0 4px 12px;
 }
 
-/* Cadets' results page: a stopwatch on a finish-line card, olive field and sand card,
-   shown only to whoever types their own name. Kept from the first results page. */
+/* Theme details: the black look, on top of the base rules above. */
+body {
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.1px;
+}
+
+h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.card,
+.finish-list,
+.filter-row,
+.bottom-navigation,
+.suggestion-list {
+  border: 1px solid var(--line);
+}
+
+.card {
+  border-radius: 20px;
+  padding: 14px;
+}
+
+.finish-list {
+  border-radius: 20px;
+}
+
+.link-button {
+  color: var(--secondary-text);
+  font-size: 14px;
+}
+
+.test-header .link-button::before {
+  content: '→ ';
+}
+
+.wide-button {
+  border-radius: 16px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.wide-button.secondary,
+.control-button {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.control-button.danger,
+.small-button.danger {
+  color: var(--red);
+}
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.chip.selected {
+  border-color: var(--blue);
+}
+
+.chip.started {
+  border-color: transparent;
+  background: rgba(212, 191, 142, 0.1);
+  color: var(--signal);
+}
+
+.chip.started::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px rgba(212, 191, 142, 0.18);
+}
+
+.countdown-number {
+  font-size: 128px;
+  font-weight: 200;
+  letter-spacing: -4px;
+  color: var(--signal);
+}
+
+.countdown-cancel {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.master-clock {
+  text-align: center;
+  padding: 8px 0 18px;
+}
+
+.master-clock-time {
+  direction: ltr;
+  font-size: 84px;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.master-clock-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--secondary-text);
+  font-size: 13px;
+  letter-spacing: 0.4px;
+}
+
+.master-clock-label::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  animation: clock-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes clock-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.finish-button {
+  min-height: 168px;
+  border-radius: 28px;
+  background: var(--text);
+  color: var(--on-accent);
+}
+
+.finish-button b {
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.finish-button small {
+  font-weight: 500;
+  opacity: 0.6;
+}
+
+.finish-button:disabled {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--secondary-text);
+}
+
+.finish-row b {
+  font-weight: 700;
+}
+
+.finish-name.unassigned {
+  color: var(--secondary-text);
+}
+
+.finish-name.unassigned::after {
+  content: ' ←';
+}
+
+.bottom-navigation {
+  background: rgba(10, 10, 10, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-width: 1px 0 0;
+}
+
+.navigation-link {
+  position: relative;
+  font-weight: 500;
+}
+
+.navigation-link.active {
+  background: none;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.navigation-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  inset-inline: 0;
+  width: 4px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.toast {
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--signal);
+}
+
+@media (min-width: 431px) {
+  html,
+  body {
+    background: var(--background);
+  }
+}
+
+/* Cadets' results page: a stopwatch dial, in the same black-and-sand look as the app,
+   shown only to whoever types their own name. */
 .cadet-page {
-  --cadet-field: #3d4a26;
-  --cadet-card: #f3eedf;
-  --cadet-ink: #1d2312;
-  --cadet-mute: #5d6447;
-  --cadet-accent: #4f7d12;
-  --cadet-line: #d8d0b8;
-  --cadet-fact: #e7e0cb;
-  --cadet-input: #fff;
-  --cadet-on-field: #f3eedf;
-  --cadet-error: #a3261b;
+  --cadet-field: #0a0a0a;
+  --cadet-card: #121212;
+  --cadet-ink: #f2efe8;
+  --cadet-mute: #8f8b82;
+  --cadet-accent: #d4bf8e;
+  --cadet-line: #262624;
+  --cadet-fact: #1a1a1a;
+  --cadet-input: #0a0a0a;
+  --cadet-on-field: #f2efe8;
+  --cadet-error: #ff6b6b;
   position: fixed;
   inset: 0;
   overflow-y: auto;
-  background-color: var(--cadet-field);
-  background-image: repeating-linear-gradient(-45deg, transparent 0 22px, rgba(255, 255, 255, 0.025) 22px 44px);
+  background: radial-gradient(120% 60% at 50% -10%, rgba(212, 191, 142, 0.1), transparent 60%), var(--cadet-field);
   color: var(--cadet-ink);
   font:
     16px/1.55 Heebo,
     system-ui,
     sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  .cadet-page {
-    --cadet-field: #151a0d;
-    --cadet-card: #232a17;
-    --cadet-ink: #eef0e4;
-    --cadet-mute: #a9b090;
-    --cadet-accent: #b5e14a;
-    --cadet-line: #39432a;
-    --cadet-fact: #2c3420;
-    --cadet-input: #1a1f11;
-    --cadet-error: #ff8f7f;
-  }
 }
 
 .cadet-wrap {
@@ -1233,9 +1417,9 @@ details[open] > summary::after {
 .cadet-header h1 {
   margin: 6px 0 0;
   font:
-    400 clamp(32px, 8vw, 46px) / 1.05 'Secular One',
-    Heebo,
+    800 clamp(30px, 8vw, 42px) / 1.1 Heebo,
     sans-serif;
+  letter-spacing: -0.8px;
   text-wrap: balance;
 }
 
@@ -1248,9 +1432,9 @@ details[open] > summary::after {
 .cadet-card {
   background: var(--cadet-card);
   color: var(--cadet-ink);
+  border: 1px solid var(--cadet-line);
   border-radius: 22px;
   padding: 22px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
 }
 
 .cadet-empty {
@@ -1259,9 +1443,9 @@ details[open] > summary::after {
 
 .cadet-empty b {
   font:
-    400 24px/1.2 'Secular One',
-    Heebo,
+    700 24px/1.2 Heebo,
     sans-serif;
+  letter-spacing: -0.4px;
 }
 
 .cadet-empty p {
@@ -1288,9 +1472,9 @@ details[open] > summary::after {
 
 .cadet-choice b {
   font:
-    400 22px/1.2 'Secular One',
-    Heebo,
+    700 22px/1.2 Heebo,
     sans-serif;
+  letter-spacing: -0.4px;
 }
 
 .cadet-choice span {
@@ -1378,9 +1562,9 @@ details[open] > summary::after {
 .cadet-who b {
   display: block;
   font:
-    400 30px/1.1 'Secular One',
-    Heebo,
+    700 30px/1.1 Heebo,
     sans-serif;
+  letter-spacing: -0.4px;
 }
 
 .cadet-who span {
@@ -1416,9 +1600,9 @@ details[open] > summary::after {
 .cadet-dial-time {
   direction: ltr;
   font:
-    400 clamp(46px, 14vw, 64px) / 1 'Secular One',
-    Heebo,
+    200 clamp(52px, 15vw, 70px) / 1 Heebo,
     sans-serif;
+  letter-spacing: -2px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1434,7 +1618,7 @@ details[open] > summary::after {
   padding: 4px 12px;
   border-radius: 99px;
   background: var(--cadet-accent);
-  color: var(--cadet-input);
+  color: #0a0a0a;
   font-weight: 700;
   font-size: 14px;
 }
@@ -1456,9 +1640,9 @@ details[open] > summary::after {
 .cadet-facts b {
   display: block;
   font:
-    400 26px/1.1 'Secular One',
-    Heebo,
+    700 26px/1.1 Heebo,
     sans-serif;
+  letter-spacing: -0.4px;
   white-space: nowrap;
 }
 

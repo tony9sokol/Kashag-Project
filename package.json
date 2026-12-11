@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@fontsource/heebo": "^5.3.0",
-    "@fontsource/secular-one": "^5.3.1",
     "@hookform/resolvers": "^7.0.10",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
