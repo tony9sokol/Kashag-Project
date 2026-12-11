@@ -31,7 +31,7 @@ export function MeasurementSummary({ testData, isReadOnly }: MeasurementSummaryP
       {resultsLink && !isReadOnly && !isShown && !isLater && (
         <div className="card show-cadets-prompt">
           <b>להציג את התוצאות לצוערים עכשיו?</b>
-          <span className="hint-text">הן יופיעו להם ל-48 שעות. אפשר לכבות בכל רגע במסך התוצאות.</span>
+          <span className="hint-text">הן יופיעו להם בבה״ד 360 ל-48 שעות. אפשר לכבות בכל רגע במסך התוצאות.</span>
           <div className="export-buttons">
             <button type="button" className="wide-button" onClick={() => void setShownToCadets(testData.test.id, true)}>
               להציג

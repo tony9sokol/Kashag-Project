@@ -1161,17 +1161,6 @@ details[open] > summary::after {
   margin: 0;
 }
 
-.link-row {
-  display: flex;
-  gap: 8px;
-}
-
-.link-field {
-  flex: 1;
-  font-size: 13px;
-  color: var(--secondary-text);
-}
-
 .show-cadets-prompt {
   display: flex;
   flex-direction: column;

@@ -21,7 +21,7 @@ export function ResultsScreen() {
 
   return (
     <section aria-label="תוצאות">
-      {resultsLink && <CadetResultsCard test={testData.test} link={resultsLink} isReadOnly={isReadOnly} />}
+      {resultsLink && <CadetResultsCard test={testData.test} isReadOnly={isReadOnly} />}
       <div className="export-buttons">
         <ExportButton testData={testData} label="ייצוא לאקסל" exportFile={exportResults} isPrimary />
         <ExportButton testData={testData} label="ייצוא אקסל פשוט" exportFile={exportSimpleResults} />

@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import { useToast } from '../../components/toast/toastContext'
 import type { Test } from '../../db/schema'
 import { setShownToCadets } from '../../db/testsRepository'
 import { formatShownUntil } from '../../publish/formatShownUntil'
@@ -8,25 +6,14 @@ import { useCurrentTime } from '../../lib/useCurrentTime'
 
 interface CadetResultsCardProps {
   test: Test
-  link: string
   isReadOnly: boolean
 }
 
-export function CadetResultsCard({ test, link, isReadOnly }: CadetResultsCardProps) {
-  const showToast = useToast()
+// The cadets reach the results from a button on בה״ד 360, so the link itself is not shown
+// in the app: the team only decides whether this test is shown.
+export function CadetResultsCard({ test, isReadOnly }: CadetResultsCardProps) {
   const currentTime = useCurrentTime(30_000)
   const isShown = isPublished(test, currentTime)
-  const [isCopied, setIsCopied] = useState(false)
-
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(link)
-      setIsCopied(true)
-      window.setTimeout(() => setIsCopied(false), 2000)
-    } catch {
-      showToast('לא הצלחנו להעתיק. מסמנים את הקישור ומעתיקים ידנית.', 'error')
-    }
-  }
 
   return (
     <div className={`card cadet-results-card ${isShown ? 'is-shown' : ''}`.trim()}>
@@ -34,7 +21,7 @@ export function CadetResultsCard({ test, link, isReadOnly }: CadetResultsCardPro
         <span>
           <b>הצגה לצוערים</b>
           <span className="hint-text">
-            {isShown ? `מוצג עד ${formatShownUntil(test.publishedUntil!)}` : 'הצוערים רואים "התוצאות לא מוצגות כרגע"'}
+            {isShown ? `מוצג בבה״ד 360 עד ${formatShownUntil(test.publishedUntil!)}` : 'לא מוצג לצוערים'}
           </span>
         </span>
         <input
@@ -46,15 +33,7 @@ export function CadetResultsCard({ test, link, isReadOnly }: CadetResultsCardPro
           onChange={(event) => void setShownToCadets(test.id, event.target.checked)}
         />
       </label>
-      <p className="hint-text">
-        מוצגים רק שם, צוות, זמן וציון, ל-48 שעות. זמנים שמחכים לבדיקה והערות לא מוצגים. הקישור זהה לכל המבחנים.
-      </p>
-      <div className="link-row">
-        <input className="link-field" value={link} readOnly aria-label="קישור לצוערים" dir="ltr" />
-        <button type="button" className="small-button" onClick={() => void copyLink()}>
-          {isCopied ? 'הועתק ✓' : 'העתקה'}
-        </button>
-      </div>
+      <p className="hint-text">מוצגים רק שם, צוות, זמן וציון, ל-48 שעות. זמנים שמחכים לבדיקה והערות לא מוצגים.</p>
     </div>
   )
 }
