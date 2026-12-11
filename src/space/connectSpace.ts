@@ -16,11 +16,38 @@ export function connectSpace(spaceCode: string): void {
       ])
       await ensureSignedIn()
       startSync(database, createFirestoreRemote(getFirebase().firestore, spaceCode), () => setSyncStatus('ready'))
+      void connectResults()
     } catch (error) {
       console.error('Could not connect to the team, retrying when back online', error)
       window.addEventListener('online', () => void connect(), { once: true })
     }
   }
+
+  // Showing results to cadets needs the phone registered as a team phone first. It is
+  // separate from the sync, so a failure here never stops timing or naming.
+  async function connectResults() {
+    try {
+      const [
+        { getFirebase },
+        { prepareResultsSpace, createFirestoreResultsWriter },
+        { startPublishing },
+        { deriveResultsToken },
+      ] = await Promise.all([
+        import('../sync/firebase'),
+        import('../publish/firestoreResults'),
+        import('../publish/publisher'),
+        import('../publish/resultsLink'),
+      ])
+      const { auth, firestore } = getFirebase()
+      const token = await deriveResultsToken(spaceCode)
+      await prepareResultsSpace(firestore, spaceCode, auth.currentUser!.uid, token)
+      startPublishing(database, createFirestoreResultsWriter(firestore, token))
+    } catch (error) {
+      console.error('Could not prepare the cadets results, retrying when back online', error)
+      window.addEventListener('online', () => void connectResults(), { once: true })
+    }
+  }
+
   void connect()
 }
 

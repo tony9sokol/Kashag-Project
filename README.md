@@ -8,12 +8,12 @@ A phone-first, offline React + TypeScript PWA for running a fitness test: regist
 
 ### Screens
 
-| Screen | Path | What it does |
-|---|---|---|
-| Tests | `/` | Create a test, see open and closed tests, close a test. Closed tests are read-only. |
-| Timer | `/tests/:testId/timer` | Pick companies and start groups (כ"מ 1, מתפלל/ת) for a wave and start it; teams are not shown and start with their company: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button records the next number and the time, and the finish list shows each number with its name and time. Undo last, cancel a wave, end measurement and new measurement use a two-tap confirm. Keeps the screen awake. |
-| Names | `/tests/:testId/names` | Every finish number in order. Tapping a number gives it a soldier (name search, only soldiers whose group has started), and the row then shows that soldier's run time from their own wave start. Shows how many numbers have a name. |
-| Results | `/tests/:testId/results` | Row per soldier with number, run time, score and status, coloured by grade. Excel export. |
+| Screen   | Path                      | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| -------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tests    | `/`                       | Create a test, see open and closed tests, close a test. Closed tests are read-only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Timer    | `/tests/:testId/timer`    | Pick companies and start groups (כ"מ 1, מתפלל/ת) for a wave and start it; teams are not shown and start with their company: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button records the next number and the time, and the finish list shows each number with its name and time. Undo last, cancel a wave, end measurement and new measurement use a two-tap confirm. Keeps the screen awake.                                                                                                                         |
+| Names    | `/tests/:testId/names`    | Every finish number in order. Tapping a number gives it a soldier (name search, only soldiers whose group has started), and the row then shows that soldier's run time from their own wave start. Shows how many numbers have a name.                                                                                                                                                                                                                                                                                                                                        |
+| Results  | `/tests/:testId/results`  | Row per soldier with number, run time, score and status, coloured by grade. Excel export.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Settings | `/tests/:testId/settings` | The soldier list. The list, and with it the teams and companies, comes only from an Excel or CSV file (downloadable template): uploading a file shows a preview with row errors and how many soldiers are new, stay or will be removed, and replacing takes two taps. A file with errors cannot be applied. Soldiers who stay keep their finish number. Teams are created from the file, take the company written there, and are removed when no longer in the file unless they already started a wave. There is no adding or removing soldiers, teams or companies by hand. |
 
 ### Excel export
@@ -41,6 +41,12 @@ Setting up Firebase (once):
 5. Firestore → Data → Start collection `spaces` → Document ID = the team code in lowercase (for example `kashag-a-2026`) → add any field, such as `name: פלוגה א` → Save. To change the code, create a document with the new code and delete the old one.
 6. Add the four values as `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` and `VITE_FIREBASE_APP_ID` in Vercel → Settings → Environment Variables, and in `.env.local` for local development (see `.env.example`). Redeploy.
 
+### Results for cadets
+
+A test's results screen has a הצגה לצוערים switch, and ending the timer asks once whether to show the results now. While it is on (48 hours, then it turns off by itself) the cadets see the test at one fixed link per team, `/r/{token}`, with no login: a name search and the list by company, with name, team, time and score only. Times still to be checked, notes, marks, battalion and role are left out. With several tests switched on, the cadets pick one. The link is meant to sit behind the בה״ד 360 login as a button.
+
+How it works (`src/publish`): every team phone keeps a clean copy of each shown test in `results/{token}/tests/{testId}` and removes it when the test is switched off, expires or is deleted. The token is derived one way from the team code, so every phone of the team gets the same link and the link does not reveal the code; to change the link, change the team code. On login each phone records itself in `spaces/{code}/members/{uid}`, and `firestore.rules` lets only those phones write the copy, while anyone with the link can read it. After changing `firestore.rules`, publish it again in the Firebase console.
+
 ### Commands
 
 ```
@@ -65,6 +71,7 @@ src/
   import/       roster file parser, validation and template
   sync/         Firebase setup and two-way sync between the local database and Firestore
   space/        team-code login, logout and connecting to the team
+  publish/      results for cadets: the clean copy, the link, and keeping it in step
   lib/          time formatting, device feedback, wake lock, storage, share and download
   testing/      test fixtures
 docs/original-app-summary.md   summary of the Apps Script project this app replaces

@@ -2,6 +2,11 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isMemberOf(spaceCode) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/spaces/$(spaceCode)/members/$(request.auth.uid));
+    }
+
     // A team exists only if its document was created in the Firebase console.
     // The document id is the team code, so knowing the code is what gives access.
     match /spaces/{spaceCode} {
@@ -13,6 +18,29 @@ service cloud.firestore {
         allow read, write: if request.auth != null
           && table in ['tests', 'teams', 'soldiers', 'startWaves', 'finishes']
           && exists(/databases/$(database)/documents/spaces/$(spaceCode));
+      }
+
+      // A phone that logged in with the code records itself here, so the results rules
+      // below can tell team phones from cadets.
+      match /members/{uid} {
+        allow create, update: if request.auth != null
+          && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/spaces/$(spaceCode));
+      }
+    }
+
+    // The cadets' results. The link token is derived from the team code but does not
+    // reveal it. results/{token} holds the team code and is never readable by phones:
+    // the rules read it to check that a writer is a team phone.
+    match /results/{token} {
+      allow create: if token.size() == 32 && isMemberOf(request.resource.data.spaceCode);
+      allow update: if request.resource.data.spaceCode == resource.data.spaceCode
+        && isMemberOf(resource.data.spaceCode);
+
+      match /tests/{testId} {
+        // Anyone with the link can read; only team phones can change what is shown.
+        allow read: if true;
+        allow write: if isMemberOf(get(/databases/$(database)/documents/results/$(token)).data.spaceCode);
       }
     }
   }

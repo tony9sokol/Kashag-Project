@@ -1,3 +1,4 @@
+import { PUBLISH_DURATION_MILLISECONDS } from '../publish/publishedResults'
 import { createId, database } from './database'
 import { ALON_RULES } from '../scoring/rules/alonRules'
 import type { Test, TestKind } from './schema'
@@ -42,4 +43,9 @@ function buildNewTest(input: NewTestInput): Test {
     timerDeviceId: null,
     timerEndedAt: null,
   }
+}
+
+// Shows the test's results to cadets for 48 hours, or stops showing them.
+export async function setShownToCadets(testId: string, isShown: boolean): Promise<void> {
+  await database.tests.update(testId, { publishedUntil: isShown ? Date.now() + PUBLISH_DURATION_MILLISECONDS : null })
 }

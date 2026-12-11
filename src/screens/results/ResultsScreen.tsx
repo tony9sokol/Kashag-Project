@@ -3,14 +3,17 @@ import { useTestContext } from '../../app/testContext'
 import { EmptyState } from '../../components/EmptyState'
 import { exportResults } from '../../export/exportResults'
 import { exportSimpleResults } from '../../export/simpleExport'
+import { useResultsLink } from '../../publish/useResultsLink'
 import { buildSoldierReports } from '../../scoring/soldierReports'
 import { CompanyFilter } from '../CompanyFilter'
 import { ALL_COMPANIES } from '../teamGrouping'
+import { CadetResultsCard } from './CadetResultsCard'
 import { ExportButton } from './ExportButton'
 import { ResultsTable } from './ResultsTable'
 
 export function ResultsScreen() {
-  const { testData } = useTestContext()
+  const { testData, isReadOnly } = useTestContext()
+  const resultsLink = useResultsLink()
   const [company, setCompany] = useState(ALL_COMPANIES)
   const reports = buildSoldierReports(testData).filter(
     (report) => company === ALL_COMPANIES || report.company === company,
@@ -18,6 +21,7 @@ export function ResultsScreen() {
 
   return (
     <section aria-label="תוצאות">
+      {resultsLink && <CadetResultsCard test={testData.test} link={resultsLink} isReadOnly={isReadOnly} />}
       <div className="export-buttons">
         <ExportButton testData={testData} label="ייצוא לאקסל" exportFile={exportResults} isPrimary />
         <ExportButton testData={testData} label="ייצוא אקסל פשוט" exportFile={exportSimpleResults} />

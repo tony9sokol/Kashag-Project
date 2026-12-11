@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { database } from './database'
+import { database, type RunTimerDatabase } from './database'
 import type { StartWave, Test, TestData } from './schema'
 
 export function useTests(): Test[] | undefined {
@@ -10,14 +10,14 @@ export function useTestData(testId: string): TestData | null | undefined {
   return useLiveQuery(() => loadTestData(testId), [testId])
 }
 
-export async function loadTestData(testId: string): Promise<TestData | null> {
-  const test = await database.tests.get(testId)
+export async function loadTestData(testId: string, from: RunTimerDatabase = database): Promise<TestData | null> {
+  const test = await from.tests.get(testId)
   if (!test) return null
   const [teams, soldiers, waves, finishes] = await Promise.all([
-    database.teams.where('testId').equals(testId).toArray(),
-    database.soldiers.where('testId').equals(testId).toArray(),
-    database.startWaves.where('testId').equals(testId).toArray(),
-    database.finishes.where('testId').equals(testId).toArray(),
+    from.teams.where('testId').equals(testId).toArray(),
+    from.soldiers.where('testId').equals(testId).toArray(),
+    from.startWaves.where('testId').equals(testId).toArray(),
+    from.finishes.where('testId').equals(testId).toArray(),
   ])
   return { test, teams, soldiers, waves: waves.map(withMarkGroups), finishes }
 }

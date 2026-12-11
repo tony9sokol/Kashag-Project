@@ -7,6 +7,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { appRoutes } from './app/routes'
 import { ToastProvider } from './components/toast/ToastProvider'
 import { requestPersistentStorage } from './lib/persistentStorage'
+import { readResultsTokenFromPath } from './publish/resultsLink'
+import { CadetResultsPage } from './screens/cadets/CadetResultsPage'
 import { checkSpaceExists, connectSpace } from './space/connectSpace'
 import { LoginScreen } from './space/LoginScreen'
 import { readSpaceCode, saveSpaceCode } from './space/spaceCode'
@@ -28,14 +30,19 @@ window.addEventListener('vite:preloadError', (event) => {
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Missing root element')
 
-void requestPersistentStorage()
+// A cadet opening the results link sees only that page: no team login, no local database.
+const cadetResultsToken = readResultsTokenFromPath(window.location.pathname)
 
-const spaceCode = isFirebaseConfigured() ? readSpaceCode() : null
+if (!cadetResultsToken) void requestPersistentStorage()
+
+const spaceCode = isFirebaseConfigured() && !cadetResultsToken ? readSpaceCode() : null
 if (spaceCode) connectSpace(spaceCode)
 
 createRoot(rootElement).render(
   <StrictMode>
-    {isFirebaseConfigured() && !spaceCode ? (
+    {cadetResultsToken ? (
+      <CadetResultsPage token={cadetResultsToken} />
+    ) : isFirebaseConfigured() && !spaceCode ? (
       <LoginScreen
         checkSpace={checkSpaceExists}
         onLogin={(code) => {

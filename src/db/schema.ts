@@ -17,6 +17,8 @@ export interface Test {
   createdAt: number
   timerDeviceId: string | null
   timerEndedAt: number | null
+  // While this time is in the future the results are shown to the cadets (see src/publish).
+  publishedUntil?: number | null
 }
 
 export interface Team {
