@@ -1290,8 +1290,11 @@ h1 {
 .finish-button {
   min-height: 168px;
   border-radius: 28px;
-  background: var(--text);
+  background: linear-gradient(180deg, #dcc89a, #c9b07a);
   color: var(--on-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 30px rgba(212, 191, 142, 0.14);
 }
 
 .finish-button b {
