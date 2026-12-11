@@ -188,12 +188,13 @@ describe('test day flow', () => {
     expect(addButton).toBeDisabled()
     fireEvent.click(within(form).getByRole('radio', { name: 'ב' }))
     fireEvent.change(within(form).getByLabelText('גדוד (לא חובה)'), { target: { value: 'רימון' } })
+    fireEvent.change(within(form).getByLabelText('הערות (לא חובה)'), { target: { value: 'פקטור 2' } })
     fireEvent.click(addButton)
 
     expect(await screen.findByText('רונית שחר נוסף/ה וקיבל/ה את מספר 1')).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'מספר 1 רונית שחר' })).toBeInTheDocument()
     const runner = (await database.soldiers.toArray()).find((soldier) => soldier.name === 'רונית שחר')
-    expect(runner).toMatchObject({ bib: 1, gender: 'F', battalion: 'רימון' })
+    expect(runner).toMatchObject({ bib: 1, gender: 'F', battalion: 'רימון', notes: 'פקטור 2' })
 
     await openTab('תוצאות')
     expect(await screen.findByText('רונית שחר')).toBeInTheDocument()

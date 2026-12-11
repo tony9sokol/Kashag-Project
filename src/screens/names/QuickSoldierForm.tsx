@@ -22,6 +22,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
   const [startWaveId, setStartWaveId] = useState<string | null>(waves.length === 1 ? waves[0].id : null)
   const [battalion, setBattalion] = useState<Battalion | null>(null)
   const [roleType, setRoleType] = useState<RoleType | null>(null)
+  const [notes, setNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -29,7 +30,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
     event.preventDefault()
     if (!gender || !startWaveId) return
     setIsSaving(true)
-    const result = await addQuickSoldier(testData.test.id, { name, gender, startWaveId, battalion, roleType })
+    const result = await addQuickSoldier(testData.test.id, { name, gender, startWaveId, battalion, roleType, notes })
     if (!result.soldier) {
       setIsSaving(false)
       setError(result.error)
@@ -106,6 +107,11 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
           </select>
         </label>
       </div>
+
+      <label className="form-field">
+        <span>הערות (לא חובה)</span>
+        <textarea value={notes} rows={2} placeholder="למשל פקטור" onChange={(event) => setNotes(event.target.value)} />
+      </label>
 
       {error && (
         <p className="field-error" role="alert">

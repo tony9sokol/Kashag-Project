@@ -36,6 +36,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
   const [limitedFitnessLevel, setLimitedFitnessLevel] = useState<LimitedFitnessLevel | null>(null)
   const [battalion, setBattalion] = useState<Battalion | null>(null)
   const [roleType, setRoleType] = useState<RoleType | null>(null)
+  const [notes, setNotes] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const nameInputRef = useRef<HTMLInputElement>(null)
@@ -66,6 +67,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
       limitedFitnessLevel,
       battalion,
       roleType,
+      notes,
     })
     setIsSaving(false)
     if (!result.soldier) {
@@ -79,6 +81,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
     setName('')
     setGender(null)
     setRoleType(null)
+    setNotes('')
     setIsPraying(false)
     setLimitedFitnessLevel(null)
     nameInputRef.current?.focus()
@@ -208,6 +211,11 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
           </select>
         </label>
       </div>
+
+      <label className="form-field">
+        <span>הערות (לא חובה)</span>
+        <textarea value={notes} rows={2} placeholder="למשל פקטור" onChange={(event) => setNotes(event.target.value)} />
+      </label>
 
       <label className="switch-row">
         <span>מתפלל/ת</span>

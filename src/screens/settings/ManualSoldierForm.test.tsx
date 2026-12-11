@@ -62,12 +62,15 @@ describe('ManualSoldierForm', () => {
     fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
     fireEvent.change(within(form).getByLabelText('גדוד (לא חובה)'), { target: { value: 'הדס' } })
     fireEvent.change(within(form).getByLabelText('סוג תפקיד (לא חובה)'), { target: { value: 'שריון+הנדסה' } })
+    fireEvent.change(within(form).getByLabelText('הערות (לא חובה)'), { target: { value: 'פקטור 3' } })
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
 
     const roster = await screen.findByRole('list', { name: 'רשומים' })
     expect(await within(roster).findByText(/גדוד הדס · שריון\+הנדסה/)).toBeInTheDocument()
+    expect(within(roster).getByText('פקטור 3')).toBeInTheDocument()
     const [soldier] = await database.soldiers.where('testId').equals(testId).toArray()
-    expect(soldier).toMatchObject({ battalion: 'הדס', roleType: 'שריון+הנדסה' })
+    expect(soldier).toMatchObject({ battalion: 'הדס', roleType: 'שריון+הנדסה', notes: 'פקטור 3' })
+    expect(within(form).getByLabelText('הערות (לא חובה)')).toHaveValue('')
     // The battalion stays for the next soldier, the role starts empty again.
     expect(within(form).getByLabelText('גדוד (לא חובה)')).toHaveValue('הדס')
     expect(within(form).getByLabelText('סוג תפקיד (לא חובה)')).toHaveValue('')

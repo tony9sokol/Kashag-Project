@@ -15,9 +15,16 @@ interface SimpleColumn {
   width: number
   valueOf: (report: TimedReport) => string | number
   isTime?: boolean
+  // Text columns read from the right; short values are centered.
+  isText?: boolean
 }
 
-const NAME_COLUMN: SimpleColumn = { header: 'שם מלא', width: 26, valueOf: (report) => report.soldier.name }
+const NAME_COLUMN: SimpleColumn = {
+  header: 'שם מלא',
+  width: 26,
+  valueOf: (report) => report.soldier.name,
+  isText: true,
+}
 const TEAM_COLUMN: SimpleColumn = { header: 'צוות', width: 9, valueOf: (report) => report.teamName }
 const COMPANY_COLUMN: SimpleColumn = { header: 'פלוגה', width: 9, valueOf: (report) => report.company }
 const BATTALION_COLUMN: SimpleColumn = {
@@ -26,6 +33,12 @@ const BATTALION_COLUMN: SimpleColumn = {
   valueOf: (report) => report.soldier.battalion ?? '',
 }
 const ROLE_COLUMN: SimpleColumn = { header: 'סוג תפקיד', width: 14, valueOf: (report) => report.soldier.roleType ?? '' }
+const NOTES_COLUMN: SimpleColumn = {
+  header: 'הערות',
+  width: 32,
+  valueOf: (report) => report.soldier.notes ?? '',
+  isText: true,
+}
 const TIME_COLUMN: SimpleColumn = {
   header: 'זמן',
   width: 11,
@@ -78,16 +91,17 @@ export function fillSimpleWorkbook(workbook: Workbook, testData: TestData, testD
   reports.forEach((report, index) => addReportRow(sheet, columns, report, HEADER_ROW + 1 + index))
   columns.forEach((column, index) => (sheet.getColumn(index + 1).width = column.width))
   sheet.getRow(HEADER_ROW).eachCell((cell, column) => {
-    cell.alignment = { horizontal: column === 1 ? 'right' : 'center', vertical: 'middle' }
+    cell.alignment = { horizontal: columns[column - 1]?.isText ? 'right' : 'center', vertical: 'middle' }
   })
   if (reports.length > 0)
     sheet.autoFilter = { from: { row: HEADER_ROW, column: 1 }, to: { row: HEADER_ROW, column: columns.length } }
 }
 
-// Battalion and role are optional, so their columns appear only when someone has them.
+// Battalion, role and notes are optional, so their columns appear only when someone has them.
 function chooseColumns(reports: TimedReport[]): SimpleColumn[] {
   const hasBattalion = reports.some((report) => report.soldier.battalion)
   const hasRole = reports.some((report) => report.soldier.roleType)
+  const hasNotes = reports.some((report) => report.soldier.notes)
   return [
     NAME_COLUMN,
     TEAM_COLUMN,
@@ -95,6 +109,8 @@ function chooseColumns(reports: TimedReport[]): SimpleColumn[] {
     ...(hasBattalion ? [BATTALION_COLUMN] : []),
     ...(hasRole ? [ROLE_COLUMN] : []),
     TIME_COLUMN,
+    // Notes last: they can be long, and the time stays next to the name's details.
+    ...(hasNotes ? [NOTES_COLUMN] : []),
   ]
 }
 
@@ -120,9 +136,9 @@ function addReportRow(sheet: Worksheet, columns: SimpleColumn[], report: TimedRe
     if (column > columns.length) return
     const isTime = columns[column - 1].isTime === true
     cell.font = { name: 'Arial', size: 12, bold: isTime }
-    cell.alignment = { horizontal: column === 1 ? 'right' : 'center', vertical: 'middle' }
+    cell.alignment = { horizontal: columns[column - 1].isText ? 'right' : 'center', vertical: 'middle' }
     cell.border = { bottom: { style: 'thin', color: { argb: LINE_COLOR } } }
     if ((rowNumber - HEADER_ROW) % 2 === 0) fillCell(cell, STRIPE_COLOR)
   })
-  row.getCell(columns.length).numFmt = DURATION_FORMAT
+  row.getCell(columns.findIndex((column) => column.isTime) + 1).numFmt = DURATION_FORMAT
 }

@@ -12,6 +12,7 @@ const dana: ManualSoldierInput = {
   limitedFitnessLevel: null,
   battalion: null,
   roleType: null,
+  notes: '',
 }
 
 async function newTest(): Promise<string> {
@@ -74,7 +75,14 @@ describe('battalion and role', () => {
 })
 
 describe('addQuickSoldier', () => {
-  const runner = { name: 'רונית שחר', gender: 'F' as const, startWaveId: 'wave-2', battalion: null, roleType: null }
+  const runner = {
+    name: 'רונית שחר',
+    gender: 'F' as const,
+    startWaveId: 'wave-2',
+    battalion: null,
+    roleType: null,
+    notes: '',
+  }
 
   it('puts runners who are not on the list in one shared team with their wave', async () => {
     const testId = await newTest()
@@ -92,6 +100,29 @@ describe('addQuickSoldier', () => {
     expect((await addQuickSoldier(testId, { ...runner, name: 'דנה כהן' })).error).toBe(
       'דנה כהן כבר ברשימה. בוחרים מההצעות.',
     )
+  })
+})
+
+describe('notes', () => {
+  it('saves notes trimmed, and no notes as empty', async () => {
+    const testId = await newTest()
+    const withNotes = await addSoldierManually(testId, { ...dana, notes: '  פקטור 3 ' })
+    const without = await addSoldierManually(testId, { ...dana, name: 'אורי לוי', notes: '   ' })
+    expect(withNotes.soldier?.notes).toBe('פקטור 3')
+    expect(without.soldier?.notes).toBeNull()
+  })
+
+  it('saves notes of a runner added on a finish number', async () => {
+    const testId = await newTest()
+    const { soldier } = await addQuickSoldier(testId, {
+      name: 'רונית שחר',
+      gender: 'F',
+      startWaveId: 'wave-1',
+      battalion: null,
+      roleType: null,
+      notes: 'פקטור 2',
+    })
+    expect(soldier?.notes).toBe('פקטור 2')
   })
 })
 

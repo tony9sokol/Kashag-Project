@@ -1005,8 +1005,15 @@ details[open] > summary::after {
 }
 
 .manual-soldier-form input,
-.manual-soldier-form select {
+.manual-soldier-form select,
+.manual-soldier-form textarea {
   background-color: var(--card);
+}
+
+.manual-soldier-form textarea {
+  resize: vertical;
+  font-size: 16px;
+  line-height: 1.4;
 }
 
 .manual-soldier-form input:disabled {
@@ -1091,6 +1098,15 @@ details[open] > summary::after {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* A note gets its own line under the name, so it never crowds the name or the team. */
+.roster-notes {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--secondary-text);
+  overflow-wrap: anywhere;
 }
 
 .add-new-button {

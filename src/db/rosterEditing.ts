@@ -12,6 +12,7 @@ export interface ManualSoldierInput {
   limitedFitnessLevel: LimitedFitnessLevel | null
   battalion: Battalion | null
   roleType: RoleType | null
+  notes: string
 }
 
 export type AddSoldierResult = { soldier: Soldier; error?: never } | { soldier?: never; error: string }
@@ -50,11 +51,17 @@ export async function addSoldierManually(testId: string, input: ManualSoldierInp
       limitedFitnessLevel: input.limitedFitnessLevel,
       battalion: input.battalion,
       roleType: input.roleType,
+      notes: cleanNotes(input.notes),
       updatedAt: Date.now(),
     }
     await database.soldiers.add(soldier)
     return { soldier }
   })
+}
+
+function cleanNotes(notes: string): string | null {
+  const trimmed = notes.trim()
+  return trimmed === '' ? null : trimmed
 }
 
 export const QUICK_TEAM_NAME = 'ללא צוות'
@@ -66,6 +73,7 @@ export interface QuickSoldierInput {
   startWaveId: string
   battalion: Battalion | null
   roleType: RoleType | null
+  notes: string
 }
 
 // A runner who is not on the list, added straight from a finish number: no team, the wave
@@ -97,6 +105,7 @@ export async function addQuickSoldier(testId: string, input: QuickSoldierInput):
       limitedFitnessLevel: null,
       battalion: input.battalion,
       roleType: input.roleType,
+      notes: cleanNotes(input.notes),
       startWaveId: input.startWaveId,
       updatedAt: Date.now(),
     }

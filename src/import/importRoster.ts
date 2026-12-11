@@ -67,6 +67,7 @@ function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: 
     battalion: existing?.battalion ?? null,
     roleType: existing?.roleType ?? null,
     startWaveId: existing?.startWaveId ?? null,
+    notes: existing?.notes ?? null,
     updatedAt: Date.now(),
   }
 }

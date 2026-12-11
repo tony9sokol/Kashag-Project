@@ -124,6 +124,15 @@ describe('simple export', () => {
     expect(sheet.getCell('F5').numFmt).toBe('[mm]:ss')
   })
 
+  it('adds a notes column after the time only when someone has notes', () => {
+    const testData = buildTestData()
+    testData.soldiers[1] = { ...testData.soldiers[1], notes: 'פקטור 3' }
+    const sheet = workbookOf(testData)
+    expect(sheet.getRow(4).values).toEqual([undefined, 'שם מלא', 'צוות', 'פלוגה', 'זמן', 'הערות'])
+    expect(sheet.getCell('E5').value).toBe('פקטור 3')
+    expect(sheet.getCell('D5').numFmt).toBe('[mm]:ss')
+  })
+
   it('still makes a tidy file before anyone has a time', () => {
     const testData = { ...buildTestData(), finishes: [] }
     const sheet = workbookOf(testData)
