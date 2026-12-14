@@ -1,5 +1,5 @@
 import type { Soldier, Test } from '../db/schema'
-import { rulesOfTest } from './rules/rulesOfTest'
+import { rulesOfSoldier } from './rules/rulesOfSoldier'
 
 export type PushUpsStatus = 'missing' | 'exempt' | 'passed' | 'failed'
 
@@ -8,7 +8,25 @@ export const MAXIMUM_PUSH_UPS = 150
 export function pushUpsStatus(test: Test, soldier: Soldier): PushUpsStatus {
   if (soldier.isPushUpsExempt) return 'exempt'
   if (soldier.pushUps === null || soldier.pushUps === undefined) return 'missing'
-  return soldier.pushUps >= rulesOfTest(test).pushUpsPassFromByGender[soldier.gender] ? 'passed' : 'failed'
+  return soldier.pushUps >= rulesOfSoldier(test, soldier).pushUpsPassFromByGender[soldier.gender] ? 'passed' : 'failed'
+}
+
+// The push-up score from the soldier's table, or null with no count or no table yet.
+export function pushUpsScore(test: Test, soldier: Soldier): number | null {
+  if (soldier.isPushUpsExempt || soldier.pushUps === null || soldier.pushUps === undefined) return null
+  const steps = rulesOfSoldier(test, soldier).pushUpsScoreStepsByGender[soldier.gender]
+  if (!steps) return null
+  return steps.find((step) => soldier.pushUps! >= step.fromReps)?.score ?? 0
+}
+
+// 70% run and 30% push-ups, rounded. Exempt from push-ups: the run score alone.
+export function finalScore(test: Test, soldier: Soldier, runScore: number | null): number | null {
+  if (runScore === null) return null
+  if (soldier.isPushUpsExempt) return runScore
+  const strength = pushUpsScore(test, soldier)
+  if (strength === null) return null
+  const rules = rulesOfSoldier(test, soldier)
+  return Math.round(runScore * rules.runWeight + strength * rules.pushUpsWeight)
 }
 
 // Reads what was typed: a whole number from 0 up, or nothing to clear it.

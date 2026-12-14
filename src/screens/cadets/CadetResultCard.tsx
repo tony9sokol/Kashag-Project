@@ -77,7 +77,27 @@ export function CadetResultCard({ result }: { result: CadetResult }) {
           <span>מתחת לסף</span>
         </div>
       </div>
-      <p className="cadet-note">הציון לפי טבלת ההישג לריצה בלבד</p>
+      {result.pushUps && (
+        <div className="cadet-facts">
+          <div>
+            <b>{result.pushUps.reps ?? 'פטור'}</b>
+            <span>שכיבות סמיכה</span>
+          </div>
+          <div>
+            <b>{result.pushUps.score ?? '—'}</b>
+            <span>ציון כוח</span>
+          </div>
+          <div className="is-final">
+            <b>{result.pushUps.finalScore ?? '—'}</b>
+            <span>ציון סופי</span>
+          </div>
+        </div>
+      )}
+      <p className="cadet-note">
+        {result.pushUps?.finalScore != null
+          ? 'ציון סופי: 70% ריצה ו־30% שכיבות סמיכה'
+          : 'הציון לפי טבלת ההישג לריצה בלבד'}
+      </p>
     </div>
   )
 }

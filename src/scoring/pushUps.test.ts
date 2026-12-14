@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Soldier, Test } from '../db/schema'
-import { parsePushUps, pushUpsStatus } from './pushUps'
+import { finalScore, parsePushUps, pushUpsScore, pushUpsStatus } from './pushUps'
 
 const TEST = { id: 't', name: 'כש"ג', createdAt: 0 } as Test
 
@@ -40,5 +40,33 @@ describe('parsePushUps', () => {
     expect(parsePushUps('')).toBeNull()
     expect(parsePushUps('2.5')).toBe('invalid')
     expect(parsePushUps('999')).toBe('invalid')
+  })
+})
+
+describe('pushUpsScore', () => {
+  it('follows the staff table', () => {
+    const scores = [0, 10, 11, 12, 13, 15, 16, 19, 20, 22, 25, 26, 28, 30, 32, 35, 36, 50].map((reps) =>
+      pushUpsScore(TEST, soldier({ pushUps: reps })),
+    )
+    expect(scores).toEqual([0, 0, 40, 50, 55, 55, 60, 65, 70, 75, 75, 80, 85, 90, 95, 95, 100, 100])
+  })
+
+  it('has no score without a count, when exempt, or with no table for women yet', () => {
+    expect(pushUpsScore(TEST, soldier({}))).toBeNull()
+    expect(pushUpsScore(TEST, soldier({ pushUps: 20, isPushUpsExempt: true }))).toBeNull()
+    expect(pushUpsScore(TEST, soldier({ gender: 'F', pushUps: 20 }))).toBeNull()
+  })
+})
+
+describe('finalScore', () => {
+  it('weighs the run 70% and push-ups 30%, rounded', () => {
+    expect(finalScore(TEST, soldier({ pushUps: 20 }), 85)).toBe(81)
+    expect(finalScore(TEST, soldier({ pushUps: 36 }), 100)).toBe(100)
+  })
+
+  it('waits for both parts, and uses the run alone when exempt', () => {
+    expect(finalScore(TEST, soldier({}), 85)).toBeNull()
+    expect(finalScore(TEST, soldier({ pushUps: 20 }), null)).toBeNull()
+    expect(finalScore(TEST, soldier({ isPushUpsExempt: true }), 85)).toBe(85)
   })
 })

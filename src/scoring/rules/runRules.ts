@@ -11,6 +11,12 @@ export interface RunScoreStep {
   score: number
 }
 
+// From this many push-ups up, this score. Steps go from the most reps down.
+export interface PushUpsScoreStep {
+  fromReps: number
+  score: number
+}
+
 export interface StartGroup {
   id: string
   label: string
@@ -27,6 +33,11 @@ export interface RunRules {
   walkingPassUpToSeconds: number
   // Fewest push-ups that pass, by gender.
   pushUpsPassFromByGender: Record<Gender, number>
+  // Push-up score tables; a gender with no table gets no push-up score yet.
+  pushUpsScoreStepsByGender: Partial<Record<Gender, PushUpsScoreStep[]>>
+  // Weights of the final score.
+  runWeight: number
+  pushUpsWeight: number
 }
 
 export function clockToSeconds(clockText: string): number {

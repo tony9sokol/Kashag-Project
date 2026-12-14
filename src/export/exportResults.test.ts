@@ -145,6 +145,26 @@ describe('buildResultsFile', () => {
     expect(statusCell.fill).toMatchObject({ type: 'pattern', pattern: 'solid' })
   })
 
+  it('fills push-ups, their score, and the weighted final score', async () => {
+    const soldiers = testData.soldiers.map((soldier, index) => (index === 0 ? { ...soldier, pushUps: 20 } : soldier))
+    const workbook = await readWorkbook({ ...testData, soldiers })
+    const sheet = workbook.getWorksheet('תוצאות')!
+    const headers = (sheet.getRow(1).values as string[]).slice(1)
+    const row = [...Array(sheet.rowCount).keys()]
+      .map((index) => sheet.getRow(index + 1))
+      .find((candidate) => String(candidate.getCell(2).value) === soldiers[0].name)!
+    const cell = (header: string) => row.getCell(headers.indexOf(header) + 1).value
+    expect(cell('שכיבות סמיכה')).toBe(20)
+    const runScore = cell('ציון ריצה') as number
+    const strength = soldiers[0].gender === 'M' ? 70 : null
+    expect(cell('ציון שכיבות')).toBe(strength)
+    expect(cell('ציון סופי')).toBe(strength === null ? null : Math.round(runScore * 0.7 + strength * 0.3))
+    const tables = workbook.getWorksheet('טבלאות הישג')!
+    expect(tables.getCell('I3').value).toBe(0)
+    expect(tables.getCell('J14').value).toBe(40)
+    expect(tables.getCell('I39').value).toBe('36+')
+  })
+
   it('uses effective thresholds and separates missing times from review and failure in company blocks', async () => {
     const workbook = await readWorkbook(scoringScenarios())
     const company = workbook.getWorksheet('א')!

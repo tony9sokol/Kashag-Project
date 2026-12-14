@@ -64,6 +64,23 @@ export function addAchievementSheet(workbook: Workbook, test: Test): void {
       fallback.getCell(start + 2).value = SCORE_AFTER_LAST_STEP
     }
   }
+  // Push-ups: one row per count, as in the staff tables, from 0 up to full score.
+  for (const [gender, start] of [
+    ['M', 9],
+    ['F', 12],
+  ] as const) {
+    const steps = rules.pushUpsScoreStepsByGender[gender]
+    if (!steps) {
+      sheet.getRow(3).getCell(start).value = 'אין עדיין טבלה'
+      continue
+    }
+    const fullFrom = steps[0].fromReps
+    for (let reps = 0; reps <= fullFrom; reps++) {
+      const row = sheet.getRow(reps + 3)
+      row.getCell(start).value = reps === fullFrom ? `${reps}+` : reps
+      row.getCell(start + 1).value = steps.find((step) => reps >= step.fromReps)?.score ?? 0
+    }
+  }
   for (const column of [1, 2, 5, 6]) {
     sheet.getColumn(column).eachCell((cell) => {
       if (typeof cell.value === 'number') cell.numFmt = DURATION_FORMAT

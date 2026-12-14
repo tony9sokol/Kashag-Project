@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { setPushUps, setPushUpsExempt } from '../../db/pushUpsRepository'
 import type { Soldier, Test } from '../../db/schema'
-import { parsePushUps, pushUpsStatus } from '../../scoring/pushUps'
+import { parsePushUps, pushUpsScore, pushUpsStatus } from '../../scoring/pushUps'
 
 interface PushUpsRowProps {
   test: Test
@@ -18,6 +18,7 @@ export function PushUpsRow({ test, soldier, isReadOnly, inputRef, onSaved }: Pus
   const [draft, setDraft] = useState<string | null>(null)
   const [isInvalid, setIsInvalid] = useState(false)
   const status = pushUpsStatus(test, soldier)
+  const score = pushUpsScore(test, soldier)
   const shownText = draft ?? (saved === null ? '' : String(saved))
 
   async function save(): Promise<boolean> {
@@ -45,7 +46,10 @@ export function PushUpsRow({ test, soldier, isReadOnly, inputRef, onSaved }: Pus
     <li className={`strength-row is-${status}`}>
       <div className="strength-who">
         <b>{soldier.name}</b>
-        <span className="strength-status">{STATUS_LABELS[status]}</span>
+        <span className="strength-status">
+          {STATUS_LABELS[status]}
+          {score !== null && ` · ציון ${score}`}
+        </span>
       </div>
       {soldier.isPushUpsExempt ? (
         <button

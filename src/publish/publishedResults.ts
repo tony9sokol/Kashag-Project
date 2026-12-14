@@ -18,6 +18,8 @@ export interface CadetResult {
   rank: number | null
   rankedCount: number
   passUpToSeconds: number
+  // Push-ups, once counted: reps (null when exempt), their score, and the weighted final.
+  pushUps?: { reps: number | null; score: number | null; finalScore: number | null; isPassed: boolean }
 }
 
 // The cadets' copy of a test: its name and dates, and one locked entry per name.
@@ -60,6 +62,14 @@ export function buildCadetResults(testData: TestData): CadetResult[] {
       rank: isWalking ? null : sameGender.findIndex((other) => other.runSeconds! >= report.runSeconds!) + 1,
       rankedCount: sameGender.length,
       passUpToSeconds: rules.thresholdsByGender[report.soldier.gender].passUpToSeconds,
+      ...(report.pushUps !== 'missing' && {
+        pushUps: {
+          reps: report.pushUps === 'exempt' ? null : (report.soldier.pushUps ?? null),
+          score: report.pushUpsScore,
+          finalScore: report.finalScore,
+          isPassed: report.pushUps !== 'failed',
+        },
+      }),
     }
   })
 }

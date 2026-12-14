@@ -51,11 +51,11 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
       if (score.grade === 'excellent') fillByGrade(cell, score.grade)
     },
   },
-  { header: 'ציון שכיבות', valueOf: () => null },
+  { header: 'ציון שכיבות', valueOf: ({ pushUpsScore }) => pushUpsScore },
   {
     header: 'ציון סופי',
-    valueOf: ({ score }) =>
-      score.grade === 'walking' ? (score.status === 'passed' ? 'עבר הליכה' : 'לא עבר הליכה') : null,
+    valueOf: ({ score, finalScore }) =>
+      score.grade === 'walking' ? (score.status === 'passed' ? 'עבר הליכה' : 'לא עבר הליכה') : finalScore,
   },
   {
     header: 'סטטוס סופי',

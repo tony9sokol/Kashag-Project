@@ -155,6 +155,7 @@ export function addPhotoCompanySheet(
       row.getCell('R').value = report.pushUps === 'passed' ? 'V' : 'X'
       fillCell(row.getCell('R'), report.pushUps === 'passed' ? PASS : FAIL)
     }
+    row.getCell('S').value = report.finalScore
     const outcome = finalOutcome(report)
     if (outcome) {
       row.getCell('T').value = outcome === 'passed' ? 'V' : 'X'
@@ -229,7 +230,7 @@ export function addPhotoListSheet(
           null,
           soldier.name,
           GENDER_LABELS[soldier.gender],
-          ...(missing ? [timingIssue] : [resultTime(report), null, null]),
+          ...(missing ? [timingIssue] : [resultTime(report), report.pushUpsScore, report.finalScore]),
         ]
         values.forEach((value, offset) => {
           const cell = row.getCell(start + offset)

@@ -1787,6 +1787,19 @@ select {
   white-space: nowrap;
 }
 
+.cadet-facts + .cadet-facts {
+  margin-top: 10px;
+}
+
+.cadet-facts .is-final {
+  background: transparent;
+  border: 1px solid var(--cadet-accent);
+}
+
+.cadet-facts .is-final b {
+  color: var(--cadet-accent);
+}
+
 .cadet-facts span {
   font-size: 13px;
   color: var(--cadet-mute);

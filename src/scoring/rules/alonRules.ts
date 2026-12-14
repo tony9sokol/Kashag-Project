@@ -1,4 +1,4 @@
-import { buildSteps, clockToSeconds, type RunRules } from './runRules'
+import { buildSteps, clockToSeconds, type PushUpsScoreStep, type RunRules } from './runRules'
 
 const MALE_RUN_STEPS = buildSteps([
   ['12:30', 100],
@@ -110,6 +110,24 @@ const FEMALE_RUN_STEPS = buildSteps([
   ['50:00', 0],
 ])
 
+// "כפיפות ופשיטות מרפקים בסמיכה קדמית לא לוחם" from the staff (מטה) achievement tables:
+// up to 10 is 0, 11 is 40, then up in steps, 36 and more is 100.
+const STAFF_PUSH_UPS_STEPS: PushUpsScoreStep[] = [
+  { fromReps: 36, score: 100 },
+  { fromReps: 32, score: 95 },
+  { fromReps: 30, score: 90 },
+  { fromReps: 28, score: 85 },
+  { fromReps: 26, score: 80 },
+  { fromReps: 22, score: 75 },
+  { fromReps: 20, score: 70 },
+  { fromReps: 18, score: 65 },
+  { fromReps: 16, score: 60 },
+  { fromReps: 13, score: 55 },
+  { fromReps: 12, score: 50 },
+  { fromReps: 11, score: 40 },
+  { fromReps: 0, score: 0 },
+]
+
 export const ALON_RULES: RunRules = {
   thresholdsByGender: {
     M: {
@@ -135,4 +153,8 @@ export const ALON_RULES: RunRules = {
   walkingPassUpToSeconds: clockToSeconds('1:06:00'),
   // Pass marks from the company's fitness plan (בה"ד 1, גדוד אלון).
   pushUpsPassFromByGender: { M: 16, F: 6 },
+  // The women's push-up table is still to come.
+  pushUpsScoreStepsByGender: { M: STAFF_PUSH_UPS_STEPS },
+  runWeight: 0.7,
+  pushUpsWeight: 0.3,
 }
