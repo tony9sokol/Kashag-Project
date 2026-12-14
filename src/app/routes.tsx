@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { ResultsScreen } from '../screens/results/ResultsScreen'
+import { StrengthScreen } from '../screens/strength/StrengthScreen'
 import { NamesScreen } from '../screens/names/NamesScreen'
 import { SettingsScreen } from '../screens/settings/SettingsScreen'
 import { TestsScreen } from '../screens/tests/TestsScreen'
@@ -15,6 +16,7 @@ export const appRoutes: RouteObject[] = [
       { index: true, element: <Navigate to="timer" replace /> },
       { path: 'timer', element: <TimerScreen /> },
       { path: 'names', element: <NamesScreen /> },
+      { path: 'strength', element: <StrengthScreen /> },
       { path: 'results', element: <ResultsScreen /> },
       { path: 'settings', element: <SettingsScreen /> },
     ],

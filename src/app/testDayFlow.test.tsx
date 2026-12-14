@@ -213,4 +213,32 @@ describe('test day flow', () => {
     fireEvent.change(screen.getByLabelText('שם מלא'), { target: { value: 'דנה כה' } })
     expect(screen.queryByRole('button', { name: /הוספת "דנה כהן"/ })).toBeNull()
   })
+
+  it('records push-ups by team, moving to the next soldier on Enter', async () => {
+    renderApp()
+    await createTestWithRoster()
+    fireEvent.click(screen.getByRole('link', { name: 'כוח' }))
+    expect(await screen.findByText('0/2')).toBeInTheDocument()
+
+    const first = screen.getByLabelText('שכיבות סמיכה של דנה כהן')
+    first.focus()
+    fireEvent.change(first, { target: { value: '5' } })
+    fireEvent.keyDown(first, { key: 'Enter' })
+    const second = screen.getByLabelText('שכיבות סמיכה של אורי לוי')
+    await vi.waitFor(() => expect(second).toHaveFocus())
+    fireEvent.change(second, { target: { value: '20' } })
+    fireEvent.keyDown(second, { key: 'Enter' })
+
+    expect(await screen.findByText('2/2')).toBeInTheDocument()
+    expect(screen.getByText('מתחת לסף')).toBeInTheDocument()
+    expect(screen.getByText('עבר')).toBeInTheDocument()
+    const saved = await database.soldiers.toArray()
+    expect(Object.fromEntries(saved.map((soldier) => [soldier.name, soldier.pushUps]))).toEqual({
+      'דנה כהן': 5,
+      'אורי לוי': 20,
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /^א · 11$|^צוות 11$/ }))
+    expect(screen.queryByLabelText('שכיבות סמיכה של אורי לוי')).not.toBeInTheDocument()
+  })
 })

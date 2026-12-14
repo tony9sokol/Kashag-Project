@@ -44,6 +44,9 @@ export interface Soldier {
   notes?: string | null
   // Set for a soldier added on a finish number without a team: the wave they ran with.
   startWaveId?: string | null
+  // Push-ups, usually counted on another day: how many, or exempt from the strength part.
+  pushUps?: number | null
+  isPushUpsExempt?: boolean
   updatedAt: number
 }
 

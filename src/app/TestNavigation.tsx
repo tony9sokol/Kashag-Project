@@ -3,6 +3,7 @@ import { NavLink } from 'react-router'
 const TEST_SECTIONS = [
   { path: 'timer', label: 'טיימר' },
   { path: 'names', label: 'שמות' },
+  { path: 'strength', label: 'כוח' },
   { path: 'results', label: 'תוצאות' },
   { path: 'settings', label: 'הגדרות' },
 ]

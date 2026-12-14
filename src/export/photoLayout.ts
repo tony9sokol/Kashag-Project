@@ -4,7 +4,7 @@ import { getLiveFinishes } from '../db/timerSelectors'
 import { secondsToFractionOfDay, toTimeOfDayFraction } from '../lib/timeFormatting'
 import { rulesOfTest } from '../scoring/rules/rulesOfTest'
 import type { SoldierReport } from '../scoring/soldierReports'
-import { finalStatusLabel, GENDER_LABELS } from './resultsColumns'
+import { finalOutcome, finalStatusLabel, GENDER_LABELS } from './resultsColumns'
 import { applyPrintSetup, CLOCK_FORMAT, fillCell } from './sheetFormatting'
 
 const DURATION = '[hh]:mm:ss'
@@ -94,7 +94,7 @@ export function addPhotoCompanySheet(
       true,
     )
     sheet.getCell(row, 3).numFmt = DURATION
-    tableCell(sheet.getCell(row, 4), null, 'FFF8D8CA')
+    tableCell(sheet.getCell(row, 4), rules.pushUpsPassFromByGender[gender], 'FFF8D8CA', true)
   }
   for (const [start, end, label] of [
     [2, 9, 'פרטים אישיים'],
@@ -148,9 +148,17 @@ export function addPhotoCompanySheet(
       fillCell(row.getCell('O'), score.status === 'passed' ? PASS : FAIL)
     }
     if (score.grade === 'excellent') fillCell(row.getCell('N'), GOLD)
-    if (score.status === 'failed' || (score.grade === 'walking' && score.status === 'passed')) {
-      row.getCell('T').value = score.status === 'passed' ? 'V' : 'X'
-      fillCell(row.getCell('T'), score.status === 'passed' ? PASS : FAIL)
+    if (report.pushUps === 'exempt') row.getCell('P').value = 'V'
+    if (soldier.pushUps !== null && soldier.pushUps !== undefined && !soldier.isPushUpsExempt)
+      row.getCell('Q').value = soldier.pushUps
+    if (report.pushUps === 'passed' || report.pushUps === 'failed') {
+      row.getCell('R').value = report.pushUps === 'passed' ? 'V' : 'X'
+      fillCell(row.getCell('R'), report.pushUps === 'passed' ? PASS : FAIL)
+    }
+    const outcome = finalOutcome(report)
+    if (outcome) {
+      row.getCell('T').value = outcome === 'passed' ? 'V' : 'X'
+      fillCell(row.getCell('T'), outcome === 'passed' ? PASS : FAIL)
     } else {
       row.getCell('T').value = finalStatusLabel(report)
     }

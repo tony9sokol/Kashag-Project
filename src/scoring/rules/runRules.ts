@@ -25,6 +25,8 @@ export interface RunRules {
   walkingLimitedFitnessLevel: LimitedFitnessLevel
   walkingAboveSeconds: number
   walkingPassUpToSeconds: number
+  // Fewest push-ups that pass, by gender.
+  pushUpsPassFromByGender: Record<Gender, number>
 }
 
 export function clockToSeconds(clockText: string): number {

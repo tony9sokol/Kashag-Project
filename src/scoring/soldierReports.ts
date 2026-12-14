@@ -1,5 +1,6 @@
 import type { Finish, Soldier, StartWave, Team, TestData } from '../db/schema'
 import { findWaveOfSoldier, getLiveFinishes } from '../db/timerSelectors'
+import { pushUpsStatus, type PushUpsStatus } from './pushUps'
 import { scoreSoldier } from './scoreSoldier'
 import type { SoldierScore } from './types'
 
@@ -14,6 +15,7 @@ export interface SoldierReport {
   wave: StartWave | null
   timingIssue: string | null
   score: SoldierScore
+  pushUps: PushUpsStatus
 }
 
 export function buildSoldierReports(testData: TestData): SoldierReport[] {
@@ -52,6 +54,7 @@ function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | u
     runSeconds,
     wave,
     score,
+    pushUps: pushUpsStatus(testData.test, soldier),
     timingIssue: describeTimingIssue(soldier, finish, wave),
   }
 }

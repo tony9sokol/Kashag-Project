@@ -37,7 +37,13 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
       if (score.grade !== 'missing') fillByGrade(cell, score.grade)
     },
   },
-  { header: 'שכיבות סמיכה', valueOf: () => null },
+  {
+    header: 'שכיבות סמיכה',
+    valueOf: ({ soldier, pushUps }) => (pushUps === 'exempt' ? 'פטור' : (soldier.pushUps ?? null)),
+    style: (cell, { pushUps }) => {
+      if (pushUps === 'failed') fillCell(cell, 'FFF4A3AB')
+    },
+  },
   {
     header: 'ציון ריצה',
     valueOf: ({ score }) => score.runScore,
@@ -62,10 +68,22 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
   },
 ]
 
-export function finalStatusLabel({ score }: SoldierReport): string {
+// The run decides first; a runner who passed it still needs the push-ups (or an exemption).
+export function finalStatusLabel({ score, pushUps }: SoldierReport): string {
   if (score.status === 'missingResults') return 'ממתין לזמן'
-  if (score.grade !== 'walking' && score.status === 'passed') return 'ממתין לשכיבות'
+  if (score.grade !== 'walking' && score.status === 'passed') {
+    if (pushUps === 'missing') return 'ממתין לשכיבות'
+    if (pushUps === 'failed') return 'לא עבר שכיבות'
+  }
   return STATUS_LABELS[score.status]
+}
+
+// Passed both parts, failed one, or not decided yet.
+export function finalOutcome({ score, pushUps }: SoldierReport): 'passed' | 'failed' | null {
+  if (score.status === 'failed' || pushUps === 'failed') return 'failed'
+  if (score.status !== 'passed') return null
+  if (score.grade === 'walking') return 'passed'
+  return pushUps === 'passed' || pushUps === 'exempt' ? 'passed' : null
 }
 
 export const LIST_COLUMNS = RESULTS_COLUMNS.filter(({ header }) =>

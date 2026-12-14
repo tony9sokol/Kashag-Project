@@ -1375,6 +1375,132 @@ select {
   }
 }
 
+.strength-intro {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.strength-intro .section-hint {
+  margin: 0;
+}
+
+.strength-progress {
+  display: grid;
+  justify-items: center;
+  min-width: 64px;
+}
+
+.strength-progress b {
+  font-size: 30px;
+  font-weight: 200;
+  letter-spacing: -1px;
+  color: var(--signal);
+  direction: ltr;
+}
+
+.strength-progress span {
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+
+.strength-teams {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 12px 0;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.strength-teams .chip {
+  flex: none;
+}
+
+.strength-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.strength-row:last-child {
+  border-bottom: 0;
+}
+
+.strength-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.strength-who b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strength-status {
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.strength-row.is-passed .strength-status {
+  color: var(--signal);
+}
+
+.strength-row.is-failed .strength-status {
+  color: var(--red);
+}
+
+.strength-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.strength-entry input {
+  width: 72px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--text);
+  text-align: center;
+  font:
+    300 24px Heebo,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.strength-entry input:focus {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px rgba(212, 191, 142, 0.18);
+}
+
+.strength-row.is-passed .strength-entry input {
+  border-color: rgba(212, 191, 142, 0.45);
+}
+
+.strength-entry input.is-invalid,
+.strength-row.is-failed .strength-entry input {
+  border-color: var(--red);
+}
+
+.strength-exempt {
+  border: 0;
+  background: none;
+  color: var(--secondary-text);
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+
 /* Armed (tap again to confirm): red with white text, whatever the button's own colour. */
 .chip.armed,
 .control-button.armed,

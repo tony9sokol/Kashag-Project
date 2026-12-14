@@ -133,4 +133,6 @@ export const ALON_RULES: RunRules = {
   walkingLimitedFitnessLevel: 1,
   walkingAboveSeconds: clockToSeconds('50:00'),
   walkingPassUpToSeconds: clockToSeconds('1:06:00'),
+  // Pass marks from the company's fitness plan (בה"ד 1, גדוד אלון).
+  pushUpsPassFromByGender: { M: 16, F: 6 },
 }
