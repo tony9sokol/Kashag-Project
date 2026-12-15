@@ -230,7 +230,7 @@ describe('test day flow', () => {
     fireEvent.keyDown(second, { key: 'Enter' })
 
     expect(await screen.findByText('2/2')).toBeInTheDocument()
-    expect(screen.getByText('מתחת לסף')).toBeInTheDocument()
+    expect(screen.getByText('מתחת לסף · ציון 55')).toBeInTheDocument()
     expect(screen.getByText('עבר · ציון 70')).toBeInTheDocument()
     const saved = await database.soldiers.toArray()
     expect(Object.fromEntries(saved.map((soldier) => [soldier.name, soldier.pushUps]))).toEqual({

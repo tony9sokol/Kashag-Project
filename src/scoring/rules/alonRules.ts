@@ -128,6 +128,23 @@ const STAFF_PUSH_UPS_STEPS: PushUpsScoreStep[] = [
   { fromReps: 0, score: 0 },
 ]
 
+// "... לא לוחמת": up to 1 is 0, 2 is 40, then up in steps, 30 and more is 100.
+const STAFF_WOMEN_PUSH_UPS_STEPS: PushUpsScoreStep[] = [
+  { fromReps: 30, score: 100 },
+  { fromReps: 25, score: 95 },
+  { fromReps: 20, score: 90 },
+  { fromReps: 18, score: 85 },
+  { fromReps: 15, score: 80 },
+  { fromReps: 13, score: 75 },
+  { fromReps: 10, score: 70 },
+  { fromReps: 8, score: 65 },
+  { fromReps: 6, score: 60 },
+  { fromReps: 4, score: 55 },
+  { fromReps: 3, score: 50 },
+  { fromReps: 2, score: 40 },
+  { fromReps: 0, score: 0 },
+]
+
 export const ALON_RULES: RunRules = {
   thresholdsByGender: {
     M: {
@@ -153,8 +170,7 @@ export const ALON_RULES: RunRules = {
   walkingPassUpToSeconds: clockToSeconds('1:06:00'),
   // Pass marks from the company's fitness plan (בה"ד 1, גדוד אלון).
   pushUpsPassFromByGender: { M: 16, F: 6 },
-  // The women's push-up table is still to come.
-  pushUpsScoreStepsByGender: { M: STAFF_PUSH_UPS_STEPS },
+  pushUpsScoreStepsByGender: { M: STAFF_PUSH_UPS_STEPS, F: STAFF_WOMEN_PUSH_UPS_STEPS },
   runWeight: 0.7,
   pushUpsWeight: 0.3,
 }

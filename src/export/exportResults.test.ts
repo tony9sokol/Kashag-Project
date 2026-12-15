@@ -156,13 +156,15 @@ describe('buildResultsFile', () => {
     const cell = (header: string) => row.getCell(headers.indexOf(header) + 1).value
     expect(cell('שכיבות סמיכה')).toBe(20)
     const runScore = cell('ציון ריצה') as number
-    const strength = soldiers[0].gender === 'M' ? 70 : null
+    const strength = soldiers[0].gender === 'M' ? 70 : 90
     expect(cell('ציון שכיבות')).toBe(strength)
-    expect(cell('ציון סופי')).toBe(strength === null ? null : Math.round(runScore * 0.7 + strength * 0.3))
+    expect(cell('ציון סופי')).toBe(Math.round(runScore * 0.7 + strength * 0.3))
     const tables = workbook.getWorksheet('טבלאות הישג')!
     expect(tables.getCell('I3').value).toBe(0)
     expect(tables.getCell('J14').value).toBe(40)
     expect(tables.getCell('I39').value).toBe('36+')
+    expect(tables.getCell('M5').value).toBe(40)
+    expect(tables.getCell('L33').value).toBe('30+')
   })
 
   it('uses effective thresholds and separates missing times from review and failure in company blocks', async () => {

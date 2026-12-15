@@ -51,10 +51,16 @@ describe('pushUpsScore', () => {
     expect(scores).toEqual([0, 0, 40, 50, 55, 55, 60, 65, 70, 75, 75, 80, 85, 90, 95, 95, 100, 100])
   })
 
-  it('has no score without a count, when exempt, or with no table for women yet', () => {
+  it('follows the table for women', () => {
+    const scores = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 13, 15, 18, 20, 24, 25, 29, 30, 50].map((reps) =>
+      pushUpsScore(TEST, soldier({ gender: 'F', pushUps: reps })),
+    )
+    expect(scores).toEqual([0, 0, 40, 50, 55, 55, 60, 65, 70, 70, 75, 80, 85, 90, 90, 95, 95, 100, 100])
+  })
+
+  it('has no score without a count or when exempt', () => {
     expect(pushUpsScore(TEST, soldier({}))).toBeNull()
     expect(pushUpsScore(TEST, soldier({ pushUps: 20, isPushUpsExempt: true }))).toBeNull()
-    expect(pushUpsScore(TEST, soldier({ gender: 'F', pushUps: 20 }))).toBeNull()
   })
 })
 
