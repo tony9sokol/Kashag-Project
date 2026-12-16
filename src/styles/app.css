@@ -1885,6 +1885,18 @@ select {
   white-space: nowrap;
 }
 
+.cadet-events {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cadet-events b {
+  font-size: 22px;
+}
+
+.cadet-final-row {
+  grid-template-columns: 1fr;
+}
+
 .cadet-facts + .cadet-facts {
   margin-top: 10px;
 }

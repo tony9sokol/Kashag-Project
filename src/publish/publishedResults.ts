@@ -1,7 +1,9 @@
 import type { Gender, TestData } from '../db/schema'
 import { getFirstStartTime } from '../db/timerSelectors'
 import { rulesOfTest } from '../scoring/rules/rulesOfTest'
-import { buildSoldierReports } from '../scoring/soldierReports'
+import { formatSeconds } from '../lib/timeFormatting'
+import { combatEventLabel } from '../scoring/combat/scoreCombat'
+import { buildSoldierReports, type SoldierReport } from '../scoring/soldierReports'
 import { entryIdFor, lockForName, normalizeNameForLookup, unlockWithName } from './nameLock'
 
 // One cadet's result, as their own page shows it. Only what they need: no notes, marks,
@@ -18,6 +20,14 @@ export interface CadetResult {
   rank: number | null
   rankedCount: number
   passUpToSeconds: number
+  // A combat soldier's track, exercises and weighted score against the track's threshold.
+  combat?: {
+    track: string
+    threshold: number
+    events: Array<{ label: string; value: string | null; score: number | null }>
+    finalScore: number | null
+    isPassed: boolean | null
+  }
   // Push-ups, once counted: reps (null when exempt), their score, and the weighted final.
   pushUps?: { reps: number | null; score: number | null; finalScore: number | null; isPassed: boolean }
 }
@@ -62,14 +72,16 @@ export function buildCadetResults(testData: TestData): CadetResult[] {
       rank: isWalking ? null : sameGender.findIndex((other) => other.runSeconds! >= report.runSeconds!) + 1,
       rankedCount: sameGender.length,
       passUpToSeconds: rules.thresholdsByGender[report.soldier.gender].passUpToSeconds,
-      ...(report.pushUps !== 'missing' && {
-        pushUps: {
-          reps: report.pushUps === 'exempt' ? null : (report.soldier.pushUps ?? null),
-          score: report.pushUpsScore,
-          finalScore: report.finalScore,
-          isPassed: report.pushUps !== 'failed',
-        },
-      }),
+      ...(report.combat && { combat: describeCombat(report) }),
+      ...(!report.combat &&
+        report.pushUps !== 'missing' && {
+          pushUps: {
+            reps: report.pushUps === 'exempt' ? null : (report.soldier.pushUps ?? null),
+            score: report.pushUpsScore,
+            finalScore: report.finalScore,
+            isPassed: report.pushUps !== 'failed',
+          },
+        }),
     }
   })
 }
@@ -104,4 +116,26 @@ export async function findCadetResults(test: PublishedTest, typedName: string): 
   if (!normalized) return null
   const locked = test.entries?.[await entryIdFor(test.id, normalized)]
   return locked ? unlockWithName<CadetResult[]>(test.id, normalized, locked) : null
+}
+
+function describeCombat(report: SoldierReport): NonNullable<CadetResult['combat']> {
+  const combat = report.combat!
+  const { soldier } = report
+  const reps = (value: number | null | undefined) => (typeof value === 'number' ? String(value) : null)
+  return {
+    track: combat.track.label,
+    threshold: combat.track.thresholdScore,
+    events: [
+      {
+        label: '2×150',
+        value: typeof soldier.sprintSeconds === 'number' ? formatSeconds(soldier.sprintSeconds) : null,
+        score: combat.scores.sprint,
+      },
+      { label: 'מתח', value: reps(soldier.pullUps), score: combat.scores.pullUps },
+      { label: combatEventLabel('press', combat.track), value: reps(soldier.pressReps), score: combat.scores.press },
+      { label: 'טראפ בר', value: reps(soldier.trapBarReps), score: combat.scores.trapBar },
+    ],
+    finalScore: combat.finalScore,
+    isPassed: combat.outcome === null ? null : combat.outcome === 'passed',
+  }
 }

@@ -72,12 +72,40 @@ export function CadetResultCard({ result }: { result: CadetResult }) {
           <b>{result.rank === null ? '—' : `${result.rank}/${result.rankedCount}`}</b>
           <span>{rankLabel}</span>
         </div>
-        <div>
-          <b>{!result.isWalking && margin >= 0 ? formatSeconds(margin) : '—'}</b>
-          <span>מתחת לסף</span>
-        </div>
+        {result.combat ? (
+          <div>
+            <b>{result.combat.threshold}</b>
+            <span>ציון סף</span>
+          </div>
+        ) : (
+          <div>
+            <b>{!result.isWalking && margin >= 0 ? formatSeconds(margin) : '—'}</b>
+            <span>מתחת לסף</span>
+          </div>
+        )}
       </div>
-      {result.pushUps && (
+      {result.combat && (
+        <>
+          <div className="cadet-facts cadet-events">
+            {result.combat.events.map((event) => (
+              <div key={event.label}>
+                <b>{event.score ?? '—'}</b>
+                <span>
+                  {event.label}
+                  {event.value !== null && ` · ${event.value}`}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="cadet-facts cadet-final-row">
+            <div className="is-final">
+              <b>{result.combat.finalScore ?? '—'}</b>
+              <span>ציון סופי</span>
+            </div>
+          </div>
+        </>
+      )}
+      {!result.combat && result.pushUps && (
         <div className="cadet-facts">
           <div>
             <b>{result.pushUps.reps ?? 'פטור'}</b>
@@ -94,9 +122,11 @@ export function CadetResultCard({ result }: { result: CadetResult }) {
         </div>
       )}
       <p className="cadet-note">
-        {result.pushUps?.finalScore != null
-          ? 'ציון סופי: 70% ריצה ו־30% שכיבות סמיכה'
-          : 'הציון לפי טבלת ההישג לריצה בלבד'}
+        {result.combat
+          ? `${result.combat.track}: 30% ריצה, 20% מתח, 20% ${result.combat.events[2].label}, 20% טראפ בר, 10% 2×150`
+          : result.pushUps?.finalScore != null
+            ? 'ציון סופי: 70% ריצה ו־30% שכיבות סמיכה'
+            : 'הציון לפי טבלת ההישג לריצה בלבד'}
       </p>
     </div>
   )
@@ -104,6 +134,10 @@ export function CadetResultCard({ result }: { result: CadetResult }) {
 
 function describeStatus(result: CadetResult, margin: number): string {
   if (result.isWalking) return 'הליכה'
+  if (result.combat) {
+    if (result.combat.isPassed === null) return 'ממתין לתרגילים'
+    return result.combat.isPassed ? 'עברת את הסף' : 'מתחת לסף'
+  }
   if ((result.score ?? 0) >= 100) return 'ציון מלא'
   return margin >= 0 ? 'עברת את הסף' : 'מתחת לסף'
 }

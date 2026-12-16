@@ -25,6 +25,22 @@ const RESULTS = [
   result('דנה כהן', { gender: 'F', runSeconds: 1100, score: 85, rank: 1, rankedCount: 1, passUpToSeconds: 1200 }),
   result('אורי לוי', { team: '21', company: 'ב', runSeconds: 840, score: 100, rank: 1 }),
   result('נועה ברק', { gender: 'F', runSeconds: 3100, score: null, isWalking: true, rank: null }),
+  result('גל לוחם', {
+    runSeconds: 760,
+    score: 80,
+    combat: {
+      track: 'מובחר ב׳',
+      threshold: 72,
+      events: [
+        { label: '2×150', value: '0:53', score: 75 },
+        { label: 'מתח', value: '8', score: 65 },
+        { label: 'לחיצת חזה', value: '7', score: 65 },
+        { label: 'טראפ בר', value: '6', score: 70 },
+      ],
+      finalScore: 72,
+      isPassed: true,
+    },
+  }),
 ]
 
 function publishedTest(id: string, name: string, testDate: number, publishedUntil = NOW + 3_600_000) {
@@ -93,5 +109,17 @@ describe('CadetResultsPage', () => {
   it('says the results are not shown when nothing is switched on or it expired', async () => {
     renderPage([await publishedTest('t1', 'כש"ג אמצע', NOW, NOW - 1)])
     expect(screen.getByText('התוצאות לא מוצגות כרגע')).toBeInTheDocument()
+  })
+
+  it('shows a combat soldier their exercises, final score and threshold', async () => {
+    renderPage([await publishedTest('t1', 'כש"ג סוף', NOW)])
+    lookUp('גל לוחם')
+    const shown = await screen.findByRole('region', { name: 'התוצאה' })
+    expect(shown).toHaveTextContent('ציון סף')
+    expect(shown).toHaveTextContent('72')
+    expect(shown).toHaveTextContent('לחיצת חזה · 7')
+    expect(shown).toHaveTextContent('ציון סופי')
+    expect(shown).toHaveTextContent('עברת את הסף')
+    expect(shown).not.toHaveTextContent('מתחת לסף')
   })
 })
