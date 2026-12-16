@@ -1,5 +1,4 @@
 import { useTestContext } from '../../app/testContext'
-import { EmptyState } from '../../components/EmptyState'
 import { getDeviceId } from '../../db/deviceId'
 import type { StartWave, TestData } from '../../db/schema'
 import { getActiveWaves, getCountdownWave, getStartedWaves } from '../../db/timerSelectors'
@@ -7,6 +6,7 @@ import { unlockAudio } from '../../lib/deviceFeedback'
 import { useScreenWakeLock } from '../../lib/useScreenWakeLock'
 import { MeasurementSummary } from './MeasurementSummary'
 import { RunningTimer } from './RunningTimer'
+import { TakeOverCard } from './TakeOverCard'
 import { useCountdownSignals } from './useCountdownSignals'
 import { useTimerClock } from './useTimerClock'
 
@@ -17,20 +17,21 @@ export function TimerScreen() {
   const currentTime = useTimerClock(findLatestStartTime(testData.waves))
   const countdownWave = getCountdownWave(testData.waves, currentTime)
   const isRunning = getStartedWaves(testData.waves, currentTime).length > 0 && testData.test.timerEndedAt === null
+  const isWatching = isTimerOnOtherDevice(testData)
   useScreenWakeLock(isRunning || countdownWave !== null)
-  useCountdownSignals(findSignalledWave(testData.waves, currentTime)?.startedAt ?? null)
+  // Only the measuring phone beeps.
+  useCountdownSignals(isWatching ? null : (findSignalledWave(testData.waves, currentTime)?.startedAt ?? null))
 
-  if (isTimerOnOtherDevice(testData))
-    return <EmptyState message="הטיימר של המבחן הזה פועל בטלפון אחר. רק טלפון אחד מודד." />
   if (testData.test.timerEndedAt !== null) return <MeasurementSummary testData={testData} isReadOnly={isReadOnly} />
   return (
     <section aria-label="טיימר" onPointerDownCapture={unlockAudio}>
+      {isWatching && !isReadOnly && <TakeOverCard testData={testData} />}
       <RunningTimer
         testData={testData}
         currentTime={currentTime}
         countdownWave={countdownWave}
         isRunning={isRunning}
-        isReadOnly={isReadOnly}
+        isReadOnly={isReadOnly || isWatching}
       />
     </section>
   )

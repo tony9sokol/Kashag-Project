@@ -3,6 +3,8 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '../components/toast/ToastProvider'
 import { database } from '../db/database'
+import { getDeviceId } from '../db/deviceId'
+import { recordFinish } from '../db/timerRepository'
 import { appRoutes } from './routes'
 
 const START_TIME = new Date(2026, 11, 1, 8, 0, 0).getTime()
@@ -258,5 +260,22 @@ describe('test day flow', () => {
     const [wave] = await database.startWaves.toArray()
     expect(wave).toMatchObject({ companies: ['ד'], teamIds: [], label: 'ד' })
     expect(screen.queryByRole('button', { name: 'ד' })).not.toBeInTheDocument()
+  })
+
+  it('lets a second phone take over the timer, after which the first one stops recording', async () => {
+    renderApp()
+    await createTestWithRoster()
+    await runTwoWaves()
+    const testId = (await database.tests.toArray())[0].id
+    // Another phone is measuring.
+    await database.tests.update(testId, { timerDeviceId: 'other-phone' })
+    expect(await recordFinish(testId)).toBeNull()
+
+    expect(await screen.findByText(/הטיימר פועל בטלפון אחר/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'לקחת את הטיימר לטלפון הזה' }))
+    fireEvent.click(screen.getByRole('button', { name: 'לחיצה נוספת: המדידה עוברת לטלפון הזה' }))
+    await vi.waitFor(async () => expect((await database.tests.get(testId))?.timerDeviceId).toBe(getDeviceId()))
+    await vi.waitFor(() => expect(screen.queryByText(/הטיימר פועל בטלפון אחר/)).not.toBeInTheDocument())
+    expect(await recordFinish(testId)).toBe(1)
   })
 })

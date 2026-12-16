@@ -1519,10 +1519,21 @@ select {
   color: var(--red);
 }
 
-.field-message {
+.field-message,
+.form-field > .field-message {
   color: var(--red);
   font-size: 13px;
   font-weight: 500;
+}
+
+.take-over-card {
+  margin-bottom: 12px;
+}
+
+.wide-button.secondary.armed-wide {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
 }
 
 /* Armed (tap again to confirm): red with white text, whatever the button's own colour. */

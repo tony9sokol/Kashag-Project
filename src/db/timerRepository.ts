@@ -35,13 +35,23 @@ export async function startWave(test: Test, selection: WaveSelection): Promise<b
   })
 }
 
+// Moves the timer to this phone, for when the measuring phone is stuck or out of battery.
+// From then on the other phone only watches; finish numbers continue from the last one
+// this phone has received.
+export async function takeOverTimer(testId: string): Promise<void> {
+  await database.tests.update(testId, { timerDeviceId: getDeviceId() })
+}
+
 export async function cancelWave(waveId: string): Promise<void> {
   await database.startWaves.update(waveId, { cancelledAt: Date.now() })
 }
 
 export async function recordFinish(testId: string): Promise<number | null> {
   const finishedAt = Date.now()
-  return database.transaction('rw', database.startWaves, database.finishes, async () => {
+  return database.transaction('rw', database.tests, database.startWaves, database.finishes, async () => {
+    // A phone whose timer was taken over records nothing more.
+    const test = await database.tests.get(testId)
+    if (test?.timerDeviceId && test.timerDeviceId !== getDeviceId()) return null
     const waves = await database.startWaves.where('testId').equals(testId).toArray()
     const finishes = await database.finishes.where('testId').equals(testId).toArray()
     if (getStartedWaves(waves, finishedAt).length === 0) return null
