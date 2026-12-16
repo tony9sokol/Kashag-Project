@@ -1,8 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
+import { FieldMessage } from '../../components/FieldMessage'
+import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
 import { addQuickSoldier } from '../../db/rosterEditing'
 import { BATTALIONS, ROLE_TYPES, type Battalion, type Gender, type RoleType, type TestData } from '../../db/schema'
 import { assignBib } from '../../db/soldiersRepository'
 import { getActiveWaves } from '../../db/timerSelectors'
+
+type Field = 'name' | 'gender' | 'wave'
+const FIELD_ORDER: Field[] = ['name', 'gender', 'wave']
 
 interface QuickSoldierFormProps {
   testData: TestData
@@ -23,17 +28,31 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
   const [battalion, setBattalion] = useState<Battalion | null>(null)
   const [roleType, setRoleType] = useState<RoleType | null>(null)
   const [notes, setNotes] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [isSaving, setIsSaving] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  const clearError = (field: Field) => setErrors((current) => ({ ...current, [field]: undefined }))
+
+  function showErrors(found: Partial<Record<Field, string>>) {
+    setErrors(found)
+    requestAnimationFrame(() => focusFirstInvalid(FIELD_ORDER, found, formRef.current))
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (!gender || !startWaveId) return
+    const found: Partial<Record<Field, string>> = {}
+    if (name.trim().length < 2) found.name = 'חסר שם מלא'
+    if (!gender) found.gender = 'בוחרים בן או בת'
+    if (!startWaveId) found.wave = 'בוחרים עם מי זינק/ה'
+    if (!gender || !startWaveId || Object.keys(found).length > 0) {
+      showErrors(found)
+      return
+    }
     setIsSaving(true)
     const result = await addQuickSoldier(testData.test.id, { name, gender, startWaveId, battalion, roleType, notes })
     if (!result.soldier) {
       setIsSaving(false)
-      setError(result.error)
+      showErrors({ name: result.error })
       return
     }
     await assignBib(testData.test.id, result.soldier.id, bib)
@@ -42,6 +61,8 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
 
   return (
     <form
+      ref={formRef}
+      noValidate
       className="manual-soldier-form quick-soldier-form"
       aria-label={`חייל חדש למספר ${bib}`}
       onSubmit={(event) => void handleSubmit(event)}
@@ -53,9 +74,19 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
         </button>
       </div>
 
-      <label className="form-field">
+      <label className={fieldClass('form-field', errors.name)} data-field="name">
         <span>שם מלא</span>
-        <input value={name} autoComplete="off" onChange={(event) => setName(event.target.value)} />
+        <input
+          aria-label="שם מלא"
+          value={name}
+          autoComplete="off"
+          aria-invalid={errors.name ? true : undefined}
+          onChange={(event) => {
+            setName(event.target.value)
+            clearError('name')
+          }}
+        />
+        <FieldMessage id="quick-name-error" message={errors.name} />
       </label>
 
       <ChoiceGroup
@@ -65,7 +96,12 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
           { value: 'F', label: 'בת' },
         ]}
         selectedValue={gender}
-        onSelect={(value) => setGender(value as Gender)}
+        field="gender"
+        error={errors.gender}
+        onSelect={(value) => {
+          setGender(value as Gender)
+          clearError('gender')
+        }}
       />
 
       {waves.length > 1 && (
@@ -73,7 +109,12 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
           label="זינק/ה עם"
           options={waves.map((wave) => ({ value: wave.id, label: wave.label }))}
           selectedValue={startWaveId}
-          onSelect={setStartWaveId}
+          field="wave"
+          error={errors.wave}
+          onSelect={(value) => {
+            setStartWaveId(value)
+            clearError('wave')
+          }}
         />
       )}
 
@@ -113,16 +154,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
         <textarea value={notes} rows={2} placeholder="למשל פקטור" onChange={(event) => setNotes(event.target.value)} />
       </label>
 
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
-      <button
-        type="submit"
-        className="wide-button"
-        disabled={isSaving || name.trim().length < 2 || !gender || !startWaveId}
-      >
+      <button type="submit" className="wide-button" disabled={isSaving}>
         הוספה ומספר {bib}
       </button>
     </form>
@@ -133,12 +165,14 @@ interface ChoiceGroupProps {
   label: string
   options: Array<{ value: string; label: string }>
   selectedValue: string | null
+  field: Field
+  error?: string
   onSelect: (value: string) => void
 }
 
-function ChoiceGroup({ label, options, selectedValue, onSelect }: ChoiceGroupProps) {
+function ChoiceGroup({ label, options, selectedValue, field, error, onSelect }: ChoiceGroupProps) {
   return (
-    <div className="form-field">
+    <div className={fieldClass('form-field', error)} data-field={field}>
       <span>{label}</span>
       <div className="segmented-control" role="radiogroup" aria-label={label}>
         {options.map((option) => (
@@ -154,6 +188,7 @@ function ChoiceGroup({ label, options, selectedValue, onSelect }: ChoiceGroupPro
           </button>
         ))}
       </div>
+      <FieldMessage id={`quick-${field}-error`} message={error} />
     </div>
   )
 }

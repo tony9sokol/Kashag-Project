@@ -182,10 +182,13 @@ describe('test day flow', () => {
 
     const form = screen.getByRole('form', { name: 'חייל חדש למספר 1' })
     const addButton = within(form).getByRole('button', { name: 'הוספה ומספר 1' })
-    expect(addButton).toBeDisabled()
+    // Saving with something missing marks each missing part instead of doing nothing.
+    fireEvent.click(addButton)
+    expect(await within(form).findByText('בוחרים בן או בת')).toBeInTheDocument()
+    expect(within(form).getByText('בוחרים עם מי זינק/ה')).toBeInTheDocument()
     fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
+    expect(within(form).queryByText('בוחרים בן או בת')).not.toBeInTheDocument()
     // Two waves started, so the runner's wave sets the time.
-    expect(addButton).toBeDisabled()
     fireEvent.click(within(form).getByRole('radio', { name: 'ב' }))
     fireEvent.change(within(form).getByLabelText('גדוד (לא חובה)'), { target: { value: 'רימון' } })
     fireEvent.change(within(form).getByLabelText('הערות (לא חובה)'), { target: { value: 'פקטור 2' } })

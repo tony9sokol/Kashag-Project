@@ -1,4 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { FieldMessage } from '../../components/FieldMessage'
+import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
 import { useToast } from '../../components/toast/toastContext'
 import { addSoldierManually } from '../../db/rosterEditing'
 import {
@@ -17,6 +19,9 @@ const GENDER_OPTIONS: Array<{ value: Gender; label: string }> = [
   { value: 'M', label: 'בן' },
   { value: 'F', label: 'בת' },
 ]
+
+type Field = 'name' | 'team' | 'company' | 'gender'
+const FIELD_ORDER: Field[] = ['name', 'team', 'company', 'gender']
 
 const LIMITED_FITNESS_OPTIONS: Array<{ value: LimitedFitnessLevel | null; label: string }> = [
   { value: null, label: 'ללא' },
@@ -37,9 +42,11 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
   const [battalion, setBattalion] = useState<Battalion | null>(null)
   const [roleType, setRoleType] = useState<RoleType | null>(null)
   const [notes, setNotes] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [isSaving, setIsSaving] = useState(false)
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const clearError = (field: Field) => setErrors((current) => ({ ...current, [field]: undefined }))
 
   const existingTeam = findTeam(testData.teams, teamName)
   const company = existingTeam?.company ?? newTeamCompany
@@ -53,8 +60,13 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (gender === null) {
-      setError('בוחרים בן או בת')
+    const found: Partial<Record<Field, string>> = {}
+    if (name.trim().length < 2) found.name = 'חסר שם מלא'
+    if (teamName.trim() === '') found.team = 'חסר צוות'
+    else if (!existingTeam && company.trim() === '') found.company = 'צוות חדש: חסרה פלוגה'
+    if (gender === null) found.gender = 'בוחרים בן או בת'
+    if (Object.keys(found).length > 0) {
+      showErrors(found)
       return
     }
     setIsSaving(true)
@@ -62,7 +74,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
       name,
       teamName,
       company,
-      gender,
+      gender: gender!,
       isPraying,
       limitedFitnessLevel,
       battalion,
@@ -71,10 +83,10 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
     })
     setIsSaving(false)
     if (!result.soldier) {
-      setError(result.error)
+      showErrors({ [fieldOfError(result.error)]: result.error })
       return
     }
-    setError(null)
+    setErrors({})
     showToast(`${result.soldier.name} נוסף/ה לצוות ${teamName.trim()}`)
     // The team, company and battalion usually repeat for the next soldier; the name, gender,
     // role and marks do not.
@@ -87,8 +99,19 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
     nameInputRef.current?.focus()
   }
 
+  function showErrors(found: Partial<Record<Field, string>>) {
+    setErrors(found)
+    requestAnimationFrame(() => focusFirstInvalid(FIELD_ORDER, found, formRef.current))
+  }
+
   return (
-    <form className="manual-soldier-form" aria-label="הוספת חייל" onSubmit={(event) => void handleSubmit(event)}>
+    <form
+      ref={formRef}
+      className="manual-soldier-form"
+      aria-label="הוספת חייל"
+      noValidate
+      onSubmit={(event) => void handleSubmit(event)}
+    >
       <div className="form-heading">
         <b>הוספת חייל</b>
         <button type="button" className="link-button" onClick={() => setIsOpen(false)}>
@@ -96,42 +119,62 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
         </button>
       </div>
 
-      <label className="form-field">
+      <label className={fieldClass('form-field', errors.name)} data-field="name">
         <span>שם מלא</span>
         <input
           ref={nameInputRef}
+          aria-label="שם מלא"
           value={name}
           autoComplete="off"
           enterKeyHint="done"
-          onChange={(event) => setName(event.target.value)}
+          aria-invalid={errors.name ? true : undefined}
+          aria-describedby={errors.name ? 'manual-name-error' : undefined}
+          onChange={(event) => {
+            setName(event.target.value)
+            clearError('name')
+          }}
         />
+        <FieldMessage id="manual-name-error" message={errors.name} />
       </label>
 
       <div className="form-pair">
-        <label className="form-field">
+        <label className={fieldClass('form-field', errors.team)} data-field="team">
           <span>צוות</span>
           <input
             value={teamName}
             list="manual-team-names"
+            aria-label="צוות"
             inputMode="numeric"
             autoComplete="off"
-            onChange={(event) => setTeamName(event.target.value)}
+            aria-invalid={errors.team ? true : undefined}
+            onChange={(event) => {
+              setTeamName(event.target.value)
+              clearError('team')
+              clearError('company')
+            }}
           />
+          <FieldMessage id="manual-team-error" message={errors.team} />
           <datalist id="manual-team-names">
             {testData.teams.map((team) => (
               <option key={team.id} value={team.name} />
             ))}
           </datalist>
         </label>
-        <label className="form-field">
+        <label className={fieldClass('form-field', errors.company)} data-field="company">
           <span>פלוגה</span>
           <input
             value={company}
             list="manual-companies"
+            aria-label="פלוגה"
             autoComplete="off"
             disabled={existingTeam !== undefined}
-            onChange={(event) => setNewTeamCompany(event.target.value)}
+            aria-invalid={errors.company ? true : undefined}
+            onChange={(event) => {
+              setNewTeamCompany(event.target.value)
+              clearError('company')
+            }}
           />
+          <FieldMessage id="manual-company-error" message={errors.company} />
           <datalist id="manual-companies">
             {listCompanies(testData.teams).map((companyName) => (
               <option key={companyName} value={companyName} />
@@ -145,9 +188,14 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
         </p>
       )}
 
-      <div className="form-field">
+      <div className={fieldClass('form-field', errors.gender)} data-field="gender">
         <span>מין</span>
-        <div className="segmented-control" role="radiogroup" aria-label="מין">
+        <div
+          className="segmented-control"
+          role="radiogroup"
+          aria-label="מין"
+          aria-invalid={errors.gender ? true : undefined}
+        >
           {GENDER_OPTIONS.map((option) => (
             <button
               key={option.value}
@@ -155,12 +203,16 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
               role="radio"
               aria-checked={gender === option.value}
               className={`segment ${gender === option.value ? 'selected' : ''}`}
-              onClick={() => setGender(option.value)}
+              onClick={() => {
+                setGender(option.value)
+                clearError('gender')
+              }}
             >
               {option.label}
             </button>
           ))}
         </div>
+        <FieldMessage id="manual-gender-error" message={errors.gender} />
       </div>
 
       <div className="form-field">
@@ -227,18 +279,16 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
         />
       </label>
 
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
-      <button
-        type="submit"
-        className="wide-button"
-        disabled={isSaving || name.trim() === '' || teamName.trim() === '' || gender === null}
-      >
+      <button type="submit" className="wide-button" disabled={isSaving}>
         הוספה לרשימה
       </button>
     </form>
   )
+}
+
+// Which field an error from saving belongs to, so it is shown next to that field.
+function fieldOfError(message: string): Field {
+  if (message.includes('פלוגה')) return 'company'
+  if (message === 'חסר צוות') return 'team'
+  return 'name'
 }
