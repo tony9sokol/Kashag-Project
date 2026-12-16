@@ -8,36 +8,104 @@ import {
   type SyncedRecord,
   type SyncedTable,
 } from './remote'
+import { browserStorage, createOutbox, outboxKeyFor, serializeChange, type Outbox } from './outbox'
 
-// Every local save goes to the local database first and is sent to the remote after it
-// commits, so saving never waits for reception. Each database remembers the last value it
-// knows the server holds for every record; a local change equal to it (including changes
-// that just arrived from the server) is not sent again.
+// Every local save goes to the local database first. Right after it commits, the change is
+// put in this phone's outbox (kept across restarts) and sent once the phone can reach the
+// server; it leaves the outbox only when the server confirmed it. Changes are tracked from
+// the moment the database opens, before the phone can sign in, so nothing recorded with no
+// reception is lost. Each database also remembers the last value it knows the server holds
+// for every record; a local change equal to it (including changes that just arrived from
+// the server) is not sent again.
 interface KnownValue {
   value: string
   sentFromHere: boolean
 }
 
+interface Tracking {
+  outbox: Outbox
+  onQueued: Set<() => void>
+  stop: () => void
+}
+
 const knownServerValues = new WeakMap<RunTimerDatabase, Map<string, KnownValue>>()
+const trackings = new WeakMap<RunTimerDatabase, Tracking>()
 const pendingChanges = new WeakMap<Transaction, RemoteChange[]>()
+
+// Starts recording this database's changes into the outbox. Call it as soon as the
+// database opens; startSync calls it too if it was not called yet.
+export function trackLocalChanges(database: RunTimerDatabase, outbox?: Outbox): Outbox {
+  const existing = trackings.get(database)
+  if (existing) return existing.outbox
+  const tracking: Tracking = {
+    outbox: outbox ?? createOutbox(browserStorage(), outboxKeyFor(database.name)),
+    onQueued: new Set(),
+    stop: () => {},
+  }
+  const stops = SYNCED_TABLES.map((table) => watchLocalChanges(database, table, tracking))
+  tracking.stop = () => stops.forEach((stop) => stop())
+  trackings.set(database, tracking)
+  return tracking.outbox
+}
+
+export function stopTrackingLocalChanges(database: RunTimerDatabase): void {
+  trackings.get(database)?.stop()
+  trackings.delete(database)
+}
 
 // onReady runs once, after every table's full list from the server is saved on the phone.
 export function startSync(database: RunTimerDatabase, remote: Remote, onReady?: () => void): () => void {
+  const outbox = trackLocalChanges(database)
+  const tracking = trackings.get(database)!
+  const inFlight = new Map<string, string>()
+  let isStopped = false
+
+  const flush = () => {
+    if (isStopped) return
+    const toSend = outbox
+      .list()
+      .filter((change) => inFlight.get(recordKey(change.table, change.id)) !== serializeChange(change))
+    if (toSend.length === 0) return
+    for (const change of toSend) inFlight.set(recordKey(change.table, change.id), serializeChange(change))
+    remote.write(toSend).then(
+      () => {
+        for (const change of toSend) {
+          outbox.acknowledge(change)
+          if (inFlight.get(recordKey(change.table, change.id)) === serializeChange(change))
+            inFlight.delete(recordKey(change.table, change.id))
+        }
+      },
+      (error: unknown) => {
+        console.error('Sync write failed, will retry', error)
+        for (const change of toSend) inFlight.delete(recordKey(change.table, change.id))
+      },
+    )
+  }
+
+  tracking.onQueued.add(flush)
+  const onOnline = () => flush()
+  if (typeof window !== 'undefined') window.addEventListener('online', onOnline)
+  flush()
+
   const confirmedTables = new Set<SyncedTable>()
-  const stops = SYNCED_TABLES.flatMap((table) => [
-    watchLocalChanges(database, table, remote),
+  const stops = SYNCED_TABLES.map((table) =>
     remote.subscribe(table, (snapshot) => {
-      void applyRemoteSnapshot(database, table, snapshot).then(() => {
+      void applyRemoteSnapshot(database, table, snapshot, outbox).then(() => {
         if (!snapshot.confirmedIds || confirmedTables.has(table)) return
         confirmedTables.add(table)
         if (confirmedTables.size === SYNCED_TABLES.length) onReady?.()
       })
     }),
-  ])
-  return () => stops.forEach((stop) => stop())
+  )
+  return () => {
+    isStopped = true
+    tracking.onQueued.delete(flush)
+    if (typeof window !== 'undefined') window.removeEventListener('online', onOnline)
+    stops.forEach((stop) => stop())
+  }
 }
 
-function watchLocalChanges(database: RunTimerDatabase, table: SyncedTable, remote: Remote): () => void {
+function watchLocalChanges(database: RunTimerDatabase, table: SyncedTable, tracking: Tracking): () => void {
   const localTable = tableOf(database, table)
   const send = (transaction: Transaction, change: RemoteChange) => {
     const known = knownValuesOf(database)
@@ -45,7 +113,7 @@ function watchLocalChanges(database: RunTimerDatabase, table: SyncedTable, remot
     const value = serialize(change.value)
     if (known.get(key)?.value === value) return
     known.set(key, { value, sentFromHere: true })
-    queueChange(transaction, remote, change)
+    queueChange(transaction, tracking, change)
   }
   const onCreating = function (_key: unknown, record: SyncedRecord, transaction: Transaction) {
     send(transaction, { table, id: record.id, value: cloneRecord(record) })
@@ -66,7 +134,7 @@ function watchLocalChanges(database: RunTimerDatabase, table: SyncedTable, remot
   }
 }
 
-function queueChange(transaction: Transaction, remote: Remote, change: RemoteChange): void {
+function queueChange(transaction: Transaction, tracking: Tracking, change: RemoteChange): void {
   const queued = pendingChanges.get(transaction)
   if (queued) {
     queued.push(change)
@@ -76,7 +144,9 @@ function queueChange(transaction: Transaction, remote: Remote, change: RemoteCha
   transaction.on('complete', () => {
     const changes = pendingChanges.get(transaction) ?? []
     pendingChanges.delete(transaction)
-    if (changes.length > 0) remote.write(changes)
+    if (changes.length === 0) return
+    tracking.outbox.put(changes)
+    tracking.onQueued.forEach((flush) => flush())
   })
 }
 
@@ -84,14 +154,19 @@ export async function applyRemoteSnapshot(
   database: RunTimerDatabase,
   table: SyncedTable,
   snapshot: RemoteSnapshot,
+  outbox?: Outbox,
 ): Promise<void> {
   const localTable = tableOf(database, table)
   const known = knownValuesOf(database)
-  for (const change of snapshot.changes)
+  // A change this phone made that the server has not confirmed yet wins over the server's
+  // older copy, so an unsent record is never removed or overwritten.
+  const isPending = (id: string) => outbox?.has(table, id) === true
+  const changes = snapshot.changes.filter((change) => !isPending(change.id))
+  for (const change of changes)
     known.set(recordKey(table, change.id), { value: serialize(change.value), sentFromHere: false })
   await database.transaction('rw', localTable, async () => {
-    const removedIds = snapshot.changes.filter((change) => change.value === null).map((change) => change.id)
-    const records = snapshot.changes.flatMap((change) => (change.value ? [change.value] : []))
+    const removedIds = changes.filter((change) => change.value === null).map((change) => change.id)
+    const records = changes.flatMap((change) => (change.value ? [change.value] : []))
     if (removedIds.length > 0) await localTable.bulkDelete(removedIds)
     if (records.length > 0) await localTable.bulkPut(records)
     const { confirmedIds } = snapshot
@@ -100,7 +175,7 @@ export async function applyRemoteSnapshot(
       // A record this phone sent may be newer than the list, so only records known from
       // the server are treated as deleted elsewhere.
       const staleIds = localIds.filter(
-        (id) => !confirmedIds.has(id) && known.get(recordKey(table, id))?.sentFromHere !== true,
+        (id) => !confirmedIds.has(id) && !isPending(id) && known.get(recordKey(table, id))?.sentFromHere !== true,
       )
       for (const id of staleIds) known.set(recordKey(table, id), { value: serialize(null), sentFromHere: false })
       if (staleIds.length > 0) await localTable.bulkDelete(staleIds)

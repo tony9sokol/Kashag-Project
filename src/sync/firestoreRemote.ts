@@ -6,14 +6,15 @@ const BATCH_SIZE = 450
 
 export function createFirestoreRemote(firestore: Firestore, spaceCode: string): Remote {
   return {
-    write(changes) {
+    async write(changes) {
+      const commits: Array<Promise<void>> = []
       for (let start = 0; start < changes.length; start += BATCH_SIZE) {
         const batch = writeBatch(firestore)
         for (const change of changes.slice(start, start + BATCH_SIZE)) addToBatch(batch, firestore, spaceCode, change)
-        // Not awaited: the promise only settles when the server answers, and the change is
-        // already saved on the phone and queued by Firestore.
-        batch.commit().catch((error: unknown) => console.error('Sync write failed', error))
+        // Settles only when the server answers; the change is already saved on the phone.
+        commits.push(batch.commit())
       }
+      await Promise.all(commits)
     },
     subscribe(table, notify) {
       let hasConfirmedList = false

@@ -1,4 +1,5 @@
 import { openSpaceDatabase } from '../db/database'
+import { trackLocalChanges } from '../sync/syncDatabase'
 import { setSyncStatus } from '../sync/syncStatus'
 
 // Opens the team's local database right away, so the app works with no reception, and
@@ -6,6 +7,8 @@ import { setSyncStatus } from '../sync/syncStatus'
 // only here, after login, to keep the first screen fast.
 export function connectSpace(spaceCode: string): void {
   const database = openSpaceDatabase(spaceCode)
+  // From the first second: everything saved before the phone can sign in waits to be sent.
+  trackLocalChanges(database)
   setSyncStatus('syncing')
   async function connect() {
     try {

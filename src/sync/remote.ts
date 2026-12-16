@@ -18,7 +18,8 @@ export interface RemoteSnapshot {
 }
 
 export interface Remote {
-  // Sends changes without waiting for the server, so saving never blocks on reception.
-  write(changes: RemoteChange[]): void
+  // Sends changes; saving never waits for it. The promise settles when the server confirmed
+  // them, which can be much later with no reception.
+  write(changes: RemoteChange[]): Promise<void>
   subscribe(table: SyncedTable, onSnapshot: (snapshot: RemoteSnapshot) => void): () => void
 }

@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RunTimerDatabase } from '../db/database'
 import type { Soldier, Test } from '../db/schema'
 import type { Remote, RemoteChange, RemoteSnapshot, SyncedRecord, SyncedTable } from './remote'
-import { applyRemoteSnapshot, startSync } from './syncDatabase'
+import { createOutbox } from './outbox'
+import { applyRemoteSnapshot, startSync, stopTrackingLocalChanges, trackLocalChanges } from './syncDatabase'
 
 class FakeServer {
   readonly tables = new Map<SyncedTable, Map<string, SyncedRecord>>()
@@ -24,6 +25,7 @@ class FakeServer {
             const forTable = changes.filter((change) => change.table === listener.table)
             if (forTable.length > 0) listener.notify({ changes: forTable, confirmedIds: null })
           }
+        return Promise.resolve()
       },
       subscribe: (table, notify) => {
         const listener = { device, table, notify }
@@ -75,6 +77,7 @@ function openDevice(server: FakeServer, device: number): RunTimerDatabase {
 
 afterEach(async () => {
   stops.forEach((stop) => stop())
+  openDatabases.forEach((database) => stopTrackingLocalChanges(database))
   await Promise.all(openDatabases.map((database) => database.delete()))
   openDatabases = []
   stops = []
@@ -164,5 +167,97 @@ describe('applyRemoteSnapshot', () => {
     stops.push(startSync(database, server.remoteFor(9), onReady))
     await vi.waitFor(() => expect(onReady).toHaveBeenCalledOnce())
     expect(await database.tests.count()).toBe(1)
+  })
+})
+
+class MemoryStorage {
+  readonly items = new Map<string, string>()
+  getItem = (key: string) => this.items.get(key) ?? null
+  setItem = (key: string, value: string) => void this.items.set(key, value)
+  removeItem = (key: string) => void this.items.delete(key)
+}
+
+const finish = { id: 'f1', testId: test.id, bib: 1, finishedAt: 5, deviceId: 'd1', deletedAt: null }
+
+function closedDevice(name: string = crypto.randomUUID()): RunTimerDatabase {
+  const database = new RunTimerDatabase(`offline-${name}`)
+  openDatabases.push(database)
+  return database
+}
+
+describe('a phone with no reception', () => {
+  it('keeps and sends what it recorded before it could connect', async () => {
+    const server = new FakeServer()
+    await server.remoteFor(1).write([{ table: 'tests', id: test.id, value: { ...test } }])
+    const database = closedDevice()
+    trackLocalChanges(database, createOutbox(new MemoryStorage(), 'outbox'))
+    await database.finishes.add(finish)
+    await database.soldiers.add({ ...soldier, bib: 1 })
+
+    stops.push(startSync(database, server.remoteFor(2)))
+    await vi.waitFor(() => expect(server.writes.map((change) => change.id)).toEqual([test.id, 'f1', soldier.id]))
+    expect(await database.finishes.count()).toBe(1)
+    expect((await database.soldiers.get(soldier.id))?.bib).toBe(1)
+    expect(await database.tests.count()).toBe(1)
+  })
+
+  it('keeps unsent changes after the app is closed and opened again', async () => {
+    const storage = new MemoryStorage()
+    const first = closedDevice('same')
+    trackLocalChanges(first, createOutbox(storage, 'outbox'))
+    await first.finishes.add(finish)
+    stopTrackingLocalChanges(first)
+
+    const server = new FakeServer()
+    const reopened = first
+    trackLocalChanges(reopened, createOutbox(storage, 'outbox'))
+    stops.push(startSync(reopened, server.remoteFor(1)))
+    await vi.waitFor(() => expect(server.writes.map((change) => change.id)).toEqual(['f1']))
+    expect(await reopened.finishes.count()).toBe(1)
+    await vi.waitFor(() => expect(storage.items.size).toBe(0))
+  })
+
+  it('does not bring back what it deleted before it could connect', async () => {
+    const server = new FakeServer()
+    const other = openDevice(server, 1)
+    await other.finishes.add(finish)
+    await vi.waitFor(() => expect(server.writes).toHaveLength(1))
+
+    const database = closedDevice()
+    await database.finishes.add(finish)
+    trackLocalChanges(database, createOutbox(new MemoryStorage(), 'outbox'))
+    await database.finishes.delete(finish.id)
+    stops.push(startSync(database, server.remoteFor(2)))
+    await vi.waitFor(() => expect(server.writes.at(-1)).toEqual({ table: 'finishes', id: 'f1', value: null }))
+    expect(await database.finishes.count()).toBe(0)
+    await vi.waitFor(async () => expect(await other.finishes.count()).toBe(0))
+  })
+
+  it('still removes what another phone deleted while this one was away', async () => {
+    const server = new FakeServer()
+    const database = closedDevice()
+    await database.finishes.add(finish)
+    trackLocalChanges(database, createOutbox(new MemoryStorage(), 'outbox'))
+    stops.push(startSync(database, server.remoteFor(1)))
+    await vi.waitFor(async () => expect(await database.finishes.count()).toBe(0))
+  })
+
+  it('sends again what failed to send', async () => {
+    const server = new FakeServer()
+    const remote = server.remoteFor(1)
+    let failures = 1
+    const flaky = {
+      ...remote,
+      write: (changes: Parameters<typeof remote.write>[0]) =>
+        failures-- > 0 ? Promise.reject(new Error('offline')) : remote.write(changes),
+    }
+    const database = closedDevice()
+    trackLocalChanges(database, createOutbox(new MemoryStorage(), 'outbox'))
+    stops.push(startSync(database, flaky))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await database.finishes.add(finish)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    window.dispatchEvent(new Event('online'))
+    await vi.waitFor(() => expect(server.writes.map((change) => change.id)).toEqual(['f1']))
   })
 })
