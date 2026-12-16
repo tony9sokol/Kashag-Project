@@ -74,6 +74,9 @@ export interface QuickSoldierInput {
   battalion: Battalion | null
   roleType: RoleType | null
   notes: string
+  // Optional: without a team the runner goes in ללא צוות, of their company if given.
+  teamName?: string
+  company?: string
 }
 
 // A runner who is not on the list, added straight from a finish number: no team, the wave
@@ -89,9 +92,14 @@ export async function addQuickSoldier(testId: string, input: QuickSoldierInput):
       .count()
     if (isOnList > 0) return { error: `${name} כבר ברשימה. בוחרים מההצעות.` }
     const teams = await database.teams.where('testId').equals(testId).toArray()
-    let team = teams.find((existing) => existing.name === QUICK_TEAM_NAME && existing.company === QUICK_COMPANY)
+    const teamName = input.teamName?.trim() || QUICK_TEAM_NAME
+    const listedTeam = teamName === QUICK_TEAM_NAME ? undefined : findTeam(teams, teamName)
+    const company = listedTeam?.company ?? (input.company?.trim() || QUICK_COMPANY)
+    if (teamName !== QUICK_TEAM_NAME && !listedTeam && company === QUICK_COMPANY)
+      return { error: 'צוות חדש: חסרה פלוגה' }
+    let team = listedTeam ?? teams.find((existing) => existing.name === teamName && existing.company === company)
     if (!team) {
-      team = { id: createId(), testId, name: QUICK_TEAM_NAME, company: QUICK_COMPANY }
+      team = { id: createId(), testId, name: teamName, company }
       await database.teams.add(team)
     }
     const soldier: Soldier = {

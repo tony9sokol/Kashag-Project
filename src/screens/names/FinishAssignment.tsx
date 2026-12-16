@@ -80,7 +80,7 @@ export function FinishAssignment({ testData, bib, onAssigned, onDone }: FinishAs
 }
 
 function findStartedSoldiers(testData: TestData): Soldier[] {
-  return testData.soldiers.filter((soldier) => findWaveOfSoldier(testData.waves, soldier) !== null)
+  return testData.soldiers.filter((soldier) => findWaveOfSoldier(testData.waves, soldier, testData.teams) !== null)
 }
 
 function describeAssignment(

@@ -133,4 +133,32 @@ describe('removeSoldier', () => {
     await removeSoldier(soldier!.id)
     expect(await database.soldiers.where('testId').equals(testId).count()).toBe(0)
   })
+
+  it('puts a runner in their team and company when given', async () => {
+    const runner = {
+      name: 'רונית שחר',
+      gender: 'F' as const,
+      startWaveId: 'wave-2',
+      battalion: null,
+      roleType: null,
+      notes: '',
+    }
+    const testId = await newTest()
+    await addSoldierManually(testId, dana)
+    await addQuickSoldier(testId, { ...runner, teamName: '11' })
+    await addQuickSoldier(testId, { ...runner, name: 'גיל אור', teamName: '21', company: 'ב' })
+    await addQuickSoldier(testId, { ...runner, name: 'נוי בר', company: 'ג' })
+    const teams = await database.teams.where('testId').equals(testId).toArray()
+    const teamOf = async (name: string) => {
+      const soldier = (await database.soldiers.where('testId').equals(testId).toArray()).find((s) => s.name === name)
+      const team = teams.find((candidate) => candidate.id === soldier?.teamId)
+      return [team?.name, team?.company]
+    }
+    expect(await teamOf('רונית שחר')).toEqual(['11', 'א'])
+    expect(await teamOf('גיל אור')).toEqual(['21', 'ב'])
+    expect(await teamOf('נוי בר')).toEqual(['ללא צוות', 'ג'])
+    expect(await addQuickSoldier(testId, { ...runner, name: 'טל גל', teamName: '99' })).toEqual({
+      error: 'צוות חדש: חסרה פלוגה',
+    })
+  })
 })

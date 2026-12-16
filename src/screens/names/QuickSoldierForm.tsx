@@ -1,13 +1,15 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { FieldMessage } from '../../components/FieldMessage'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
-import { addQuickSoldier } from '../../db/rosterEditing'
+import { addQuickSoldier, QUICK_COMPANY, QUICK_TEAM_NAME } from '../../db/rosterEditing'
 import { BATTALIONS, ROLE_TYPES, type Battalion, type Gender, type RoleType, type TestData } from '../../db/schema'
 import { assignBib } from '../../db/soldiersRepository'
 import { getActiveWaves } from '../../db/timerSelectors'
+import { findTeam } from '../../import/validateRosterRows'
+import { listCompanies } from '../teamGrouping'
 
-type Field = 'name' | 'gender' | 'wave'
-const FIELD_ORDER: Field[] = ['name', 'gender', 'wave']
+type Field = 'name' | 'gender' | 'wave' | 'team' | 'company'
+const FIELD_ORDER: Field[] = ['name', 'gender', 'wave', 'team', 'company']
 
 interface QuickSoldierFormProps {
   testData: TestData
@@ -25,12 +27,18 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
   const [gender, setGender] = useState<Gender | null>(null)
   // With one wave there is nothing to choose; with more, the runner's wave sets their time.
   const [startWaveId, setStartWaveId] = useState<string | null>(waves.length === 1 ? waves[0].id : null)
+  const [teamName, setTeamName] = useState('')
+  const [typedCompany, setTypedCompany] = useState<string | null>(null)
   const [battalion, setBattalion] = useState<Battalion | null>(null)
   const [roleType, setRoleType] = useState<RoleType | null>(null)
   const [notes, setNotes] = useState('')
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [isSaving, setIsSaving] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
+  const listedTeam = teamName.trim() ? findTeam(testData.teams, teamName) : undefined
+  // A start of one company already says the runner's company.
+  const waveCompanies = waves.find((wave) => wave.id === startWaveId)?.companies ?? []
+  const company = listedTeam?.company ?? typedCompany ?? (waveCompanies.length === 1 ? waveCompanies[0] : '')
   const clearError = (field: Field) => setErrors((current) => ({ ...current, [field]: undefined }))
 
   function showErrors(found: Partial<Record<Field, string>>) {
@@ -44,15 +52,25 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
     if (name.trim().length < 2) found.name = 'חסר שם מלא'
     if (!gender) found.gender = 'בוחרים בן או בת'
     if (!startWaveId) found.wave = 'בוחרים עם מי זינק/ה'
+    if (teamName.trim() && !listedTeam && !company.trim()) found.company = 'צוות חדש: חסרה פלוגה'
     if (!gender || !startWaveId || Object.keys(found).length > 0) {
       showErrors(found)
       return
     }
     setIsSaving(true)
-    const result = await addQuickSoldier(testData.test.id, { name, gender, startWaveId, battalion, roleType, notes })
+    const result = await addQuickSoldier(testData.test.id, {
+      name,
+      gender,
+      startWaveId,
+      teamName,
+      company,
+      battalion,
+      roleType,
+      notes,
+    })
     if (!result.soldier) {
       setIsSaving(false)
-      showErrors({ name: result.error })
+      showErrors({ [result.error.includes('פלוגה') ? 'company' : 'name']: result.error })
       return
     }
     await assignBib(testData.test.id, result.soldier.id, bib)
@@ -117,6 +135,53 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
           }}
         />
       )}
+
+      <div className="form-pair">
+        <label className={fieldClass('form-field', errors.team)} data-field="team">
+          <span>צוות (לא חובה)</span>
+          <input
+            aria-label="צוות"
+            value={teamName}
+            list="quick-team-names"
+            inputMode="numeric"
+            autoComplete="off"
+            onChange={(event) => {
+              setTeamName(event.target.value)
+              clearError('company')
+            }}
+          />
+          <datalist id="quick-team-names">
+            {testData.teams
+              .filter((team) => team.name !== QUICK_TEAM_NAME)
+              .map((team) => (
+                <option key={team.id} value={team.name} />
+              ))}
+          </datalist>
+        </label>
+        <label className={fieldClass('form-field', errors.company)} data-field="company">
+          <span>פלוגה</span>
+          <input
+            aria-label="פלוגה"
+            value={company}
+            list="quick-companies"
+            autoComplete="off"
+            disabled={listedTeam !== undefined}
+            aria-invalid={errors.company ? true : undefined}
+            onChange={(event) => {
+              setTypedCompany(event.target.value)
+              clearError('company')
+            }}
+          />
+          <datalist id="quick-companies">
+            {listCompanies(testData.teams)
+              .filter((listed) => listed !== QUICK_COMPANY)
+              .map((listed) => (
+                <option key={listed} value={listed} />
+              ))}
+          </datalist>
+          <FieldMessage id="quick-company-error" message={errors.company} />
+        </label>
+      </div>
 
       <div className="form-pair">
         <label className="form-field">

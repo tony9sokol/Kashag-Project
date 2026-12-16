@@ -104,7 +104,7 @@ describe('timerRepository', () => {
     expect((await database.soldiers.get(firstId))?.bib).toBeNull()
   })
 
-  it('starts everyone at once when there is no list yet, and refuses an empty start once there is one', async () => {
+  it('starts everyone at once, listed or not', async () => {
     const { testId } = await createTestWithTeams({})
     const test = await database.tests.get(testId)
     if (!test) throw new Error('Missing test')
@@ -130,6 +130,27 @@ describe('timerRepository', () => {
 
     const { testId: listedTestId } = await createTestWithTeams({ א: ['11'] })
     const listedTest = await database.tests.get(listedTestId)
-    expect(await startWave(listedTest!, { teamIds: [], markGroups: [], label: 'כולם' })).toBe(false)
+    expect(await startWave(listedTest!, { teamIds: [], markGroups: [], label: 'כולם' })).toBe(true)
+  })
+
+  it('finds the start of a company started by name, for soldiers listed after it', async () => {
+    const { testId } = await createTestWithTeams({})
+    const test = await database.tests.get(testId)
+    expect(await startWave(test!, { teamIds: [], markGroups: [], companies: ['ד'], label: 'ד' })).toBe(true)
+    await database.teams.add({ id: 'late', testId, name: '41', company: 'ד' })
+    const data = await loadTestData(testId)
+    const listedLater = {
+      id: 's',
+      testId,
+      bib: 1,
+      name: 'דנה',
+      teamId: 'late',
+      gender: 'F' as const,
+      isPraying: false,
+      limitedFitnessLevel: null,
+      updatedAt: 0,
+    }
+    expect(findWaveOfSoldier(data!.waves, listedLater, data!.teams)?.label).toBe('ד')
+    expect(findWaveOfSoldier(data!.waves, { ...listedLater, teamId: 'other' }, data!.teams)).toBeNull()
   })
 })

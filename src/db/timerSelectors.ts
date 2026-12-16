@@ -1,5 +1,5 @@
 import { ALON_RULES } from '../scoring/rules/alonRules'
-import type { Finish, Soldier, StartWave } from './schema'
+import type { Finish, Soldier, StartWave, Team } from './schema'
 
 export function getActiveWaves(waves: StartWave[]): StartWave[] {
   return waves.filter((wave) => wave.cancelledAt === null).sort((first, second) => first.startedAt - second.startedAt)
@@ -35,6 +35,14 @@ export function findWaveOfTeam(waves: StartWave[], teamId: string): StartWave | 
   return getActiveWaves(waves).find((wave) => wave.teamIds.includes(teamId)) ?? null
 }
 
+export function getStartedCompanies(waves: StartWave[]): Set<string> {
+  return new Set(getActiveWaves(waves).flatMap((wave) => wave.companies ?? []))
+}
+
+export function findWaveOfCompany(waves: StartWave[], company: string): StartWave | null {
+  return getActiveWaves(waves).find((wave) => (wave.companies ?? []).includes(company)) ?? null
+}
+
 export function getStartedMarkGroups(waves: StartWave[]): Set<string> {
   return new Set(getActiveWaves(waves).flatMap((wave) => wave.markGroups))
 }
@@ -52,8 +60,9 @@ export function findStartGroupOfSoldier(soldier: Soldier): string | null {
 // A marked soldier (מתפלל, כ"מ 1) runs with their own start group when it started on its
 // own, and otherwise with their company: on the day it is not always known in advance
 // whether a mark group gets a separate start. A praying soldier at כ"מ 1 tries the praying
-// group first, then the כ"מ 1 group, then the company.
-export function findWaveOfSoldier(waves: StartWave[], soldier: Soldier): StartWave | null {
+// group first, then the כ"מ 1 group, then their team, then their company, then a start of
+// everyone.
+export function findWaveOfSoldier(waves: StartWave[], soldier: Soldier, teams: Team[] = []): StartWave | null {
   if (soldier.startWaveId) {
     const chosenWave = waves.find((wave) => wave.id === soldier.startWaveId && wave.cancelledAt === null)
     if (chosenWave) return chosenWave
@@ -62,13 +71,24 @@ export function findWaveOfSoldier(waves: StartWave[], soldier: Soldier): StartWa
     const wave = findWaveOfStartGroup(waves, startGroupId)
     if (wave) return wave
   }
-  return findWaveOfTeam(waves, soldier.teamId) ?? findOpenWave(waves)
+  const company = teams.find((team) => team.id === soldier.teamId)?.company
+  return (
+    findWaveOfTeam(waves, soldier.teamId) ??
+    (company === undefined ? null : findWaveOfCompany(waves, company)) ??
+    findOpenWave(waves)
+  )
 }
 
-// A start made before there was any list: everyone ran in it, whatever team they get later.
+// A start of everyone (still) waiting: whoever has no start of their own ran in it.
 export function findOpenWave(waves: StartWave[]): StartWave | null {
   return (
-    waves.find((wave) => wave.cancelledAt === null && wave.teamIds.length === 0 && wave.markGroups.length === 0) ?? null
+    waves.find(
+      (wave) =>
+        wave.cancelledAt === null &&
+        wave.teamIds.length === 0 &&
+        wave.markGroups.length === 0 &&
+        (wave.companies ?? []).length === 0,
+    ) ?? null
   )
 }
 

@@ -31,7 +31,7 @@ export function buildSoldierReports(testData: TestData): SoldierReport[] {
 export function calculateRunSeconds(testData: TestData, soldier: Soldier): number | null {
   if (soldier.bib === null) return null
   const finish = findFinish(testData, soldier)
-  const wave = findWaveOfSoldier(testData.waves, soldier)
+  const wave = findWaveOfSoldier(testData.waves, soldier, testData.teams)
   return elapsedSeconds(finish, wave)
 }
 
@@ -45,7 +45,7 @@ function elapsedSeconds(finish: Finish | undefined, wave: StartWave | null): num
 }
 
 function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | undefined): SoldierReport {
-  const wave = findWaveOfSoldier(testData.waves, soldier)
+  const wave = findWaveOfSoldier(testData.waves, soldier, testData.teams)
   const finish = findFinish(testData, soldier)
   const runSeconds = elapsedSeconds(finish, wave)
   const score = scoreSoldier(testData.test, soldier, runSeconds)

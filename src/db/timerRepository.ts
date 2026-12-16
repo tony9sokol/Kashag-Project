@@ -10,16 +10,15 @@ export const COUNTDOWN_SECONDS = 10
 export interface WaveSelection {
   teamIds: string[]
   markGroups: string[]
+  companies?: string[]
   label: string
 }
 
 export async function startWave(test: Test, selection: WaveSelection): Promise<boolean> {
-  return database.transaction('rw', database.tests, database.startWaves, database.teams, async () => {
+  return database.transaction('rw', database.tests, database.startWaves, async () => {
     const activeWaves = getActiveWaves(await database.startWaves.where('testId').equals(test.id).toArray())
     if (activeWaves.length >= MAXIMUM_WAVES) return false
-    // An empty selection is allowed only with no list yet: everyone runs, names come after.
-    const isEmpty = selection.teamIds.length + selection.markGroups.length === 0
-    if (isEmpty && (await database.teams.where('testId').equals(test.id).count()) > 0) return false
+    // An empty selection starts everyone still waiting, listed or not.
     await database.startWaves.add({
       id: createId(),
       testId: test.id,
@@ -27,6 +26,7 @@ export async function startWave(test: Test, selection: WaveSelection): Promise<b
       label: selection.label,
       teamIds: selection.teamIds,
       markGroups: selection.markGroups,
+      companies: selection.companies ?? [],
       startedAt: Date.now() + COUNTDOWN_SECONDS * MILLISECONDS_PER_SECOND,
       cancelledAt: null,
     })

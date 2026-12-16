@@ -63,6 +63,8 @@ export interface StartWave {
   label: string
   teamIds: string[]
   markGroups: string[]
+  // Companies started by name, whether or not their soldiers are listed yet.
+  companies?: string[]
   startedAt: number
   cancelledAt: number | null
 }

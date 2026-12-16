@@ -164,8 +164,8 @@ describe('test day flow', () => {
 
     const waves = await database.startWaves.toArray()
     expect(waves).toHaveLength(1)
-    expect(waves[0].teamIds).toHaveLength(2)
-    expect(waves[0].label).toBe('כולם')
+    // One open start: the listed teams and anyone added later all belong to it.
+    expect(waves[0]).toMatchObject({ teamIds: [], markGroups: [], companies: [], label: 'כולם' })
     expect(screen.queryByRole('button', { name: 'כולם ביחד' })).not.toBeInTheDocument()
   })
 
@@ -243,5 +243,20 @@ describe('test day flow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^א · 11$|^צוות 11$/ }))
     expect(screen.queryByLabelText('שכיבות סמיכה של אורי לוי')).not.toBeInTheDocument()
+  })
+
+  it('offers companies א to ו and the companies of the list, listed or not', async () => {
+    renderApp()
+    await createTestWithRoster()
+    fireEvent.click(screen.getByRole('link', { name: 'טיימר' }))
+    vi.setSystemTime(START_TIME)
+    for (const company of ['א', 'ב', 'ג', 'ד', 'ה', 'ו'])
+      expect(await screen.findByRole('button', { name: company })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'ד' }))
+    fireEvent.click(screen.getByRole('button', { name: 'הזנקה: ד' }))
+    await screen.findByRole('timer', { name: 'ספירה לאחור להזנקה' })
+    const [wave] = await database.startWaves.toArray()
+    expect(wave).toMatchObject({ companies: ['ד'], teamIds: [], label: 'ד' })
+    expect(screen.queryByRole('button', { name: 'ד' })).not.toBeInTheDocument()
   })
 })
