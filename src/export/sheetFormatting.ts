@@ -16,6 +16,7 @@ const GRADE_FILL_COLORS: Record<Grade, string> = {
   fail: 'FFFFC7CE',
   walking: 'FFBDD7EE',
   missing: 'FFE0E0E0',
+  pending: 'FFF2F2F2',
 }
 
 const STATUS_GRADES: Record<ThresholdStatus, Grade> = {
@@ -23,6 +24,7 @@ const STATUS_GRADES: Record<ThresholdStatus, Grade> = {
   failed: 'fail',
   missingResults: 'missing',
   toReview: 'missing',
+  pending: 'pending',
 }
 
 export function applyTableLayout(sheet: Worksheet, frozenColumnCount: number, headerRow = 1): void {

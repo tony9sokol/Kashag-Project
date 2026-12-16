@@ -19,6 +19,9 @@ export interface Test {
   timerEndedAt: number | null
   // While this time is in the future the results are shown to the cadets (see src/publish).
   publishedUntil?: number | null
+  // Opening tests measure combat soldiers against the start threshold; middle and final
+  // tests (the default) against the end.
+  stage?: TestStage
 }
 
 export interface Team {
@@ -47,13 +50,24 @@ export interface Soldier {
   // Push-ups, usually counted on another day: how many, or exempt from the strength part.
   pushUps?: number | null
   isPushUpsExempt?: boolean
+  // Combat soldiers' other exercises: the 2×150 m sprint time, pull-ups, parallel bars or
+  // bench press (by level), and trap bar lifts.
+  sprintSeconds?: number | null
+  pullUps?: number | null
+  pressReps?: number | null
+  trapBarReps?: number | null
   updatedAt: number
 }
 
-export const BATTALIONS = ['הדס', 'דקל', 'רימון', 'אלון', 'ארז'] as const
+// Which threshold a test measures against: opening tests the start of the course, middle
+// and final tests the end.
+export const TEST_STAGES = ['start', 'end'] as const
+export type TestStage = (typeof TEST_STAGES)[number]
+
+export const BATTALIONS = ['הדס', 'דקל', 'רימון', 'אלון', 'ארז', 'גפן'] as const
 export type Battalion = (typeof BATTALIONS)[number]
 
-export const ROLE_TYPES = ['חי"ר', 'מיוחדות', 'שריון+הנדסה'] as const
+export const ROLE_TYPES = ['חי"ר', 'מיוחדות', 'שריון+הנדסה', 'יהלום/עוקץ'] as const
 export type RoleType = (typeof ROLE_TYPES)[number]
 
 export interface StartWave {

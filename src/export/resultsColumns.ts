@@ -2,6 +2,7 @@ import type { Cell } from 'exceljs'
 import type { Gender } from '../db/schema'
 import { secondsToFractionOfDay } from '../lib/timeFormatting'
 import type { SoldierReport } from '../scoring/soldierReports'
+import { combatEventLabel } from '../scoring/combat/scoreCombat'
 import { GRADE_LABELS, STATUS_LABELS } from '../scoring/types'
 import { DURATION_FORMAT, fillByGrade, fillCell } from './sheetFormatting'
 
@@ -39,7 +40,8 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
   },
   {
     header: 'שכיבות סמיכה',
-    valueOf: ({ soldier, pushUps }) => (pushUps === 'exempt' ? 'פטור' : (soldier.pushUps ?? null)),
+    valueOf: ({ soldier, pushUps, combat }) =>
+      combat ? null : pushUps === 'exempt' ? 'פטור' : (soldier.pushUps ?? null),
     style: (cell, { pushUps }) => {
       if (pushUps === 'failed') fillCell(cell, 'FFF4A3AB')
     },
@@ -51,7 +53,30 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
       if (score.grade === 'excellent') fillByGrade(cell, score.grade)
     },
   },
-  { header: 'ציון שכיבות', valueOf: ({ pushUpsScore }) => pushUpsScore },
+  { header: 'ציון שכיבות', valueOf: ({ pushUpsScore, combat }) => (combat ? null : pushUpsScore) },
+  // Combat soldiers (by role or battalion): their track and the other four exercises.
+  {
+    header: 'מסלול',
+    valueOf: ({ combat }) => (combat ? `${combat.track.label} (כש"ג ${combat.track.level})` : null),
+  },
+  {
+    header: '2×150',
+    valueOf: ({ soldier, combat }) =>
+      combat && typeof soldier.sprintSeconds === 'number' ? secondsToFractionOfDay(soldier.sprintSeconds) : null,
+    numberFormat: DURATION_FORMAT,
+  },
+  { header: 'ציון 2×150', valueOf: ({ combat }) => combat?.scores.sprint ?? null },
+  { header: 'מתח', valueOf: ({ soldier, combat }) => (combat ? (soldier.pullUps ?? null) : null) },
+  { header: 'ציון מתח', valueOf: ({ combat }) => combat?.scores.pullUps ?? null },
+  { header: 'מקבילים / חזה', valueOf: ({ soldier, combat }) => (combat ? (soldier.pressReps ?? null) : null) },
+  {
+    header: 'ציון מקבילים / חזה',
+    valueOf: ({ combat }) =>
+      combat?.scores.press == null ? null : `${combat.scores.press} (${combatEventLabel('press', combat.track)})`,
+  },
+  { header: 'טראפ בר', valueOf: ({ soldier, combat }) => (combat ? (soldier.trapBarReps ?? null) : null) },
+  { header: 'ציון טראפ בר', valueOf: ({ combat }) => combat?.scores.trapBar ?? null },
+  { header: 'ציון סף', valueOf: ({ combat }) => combat?.track.thresholdScore ?? null },
   {
     header: 'ציון סופי',
     valueOf: ({ score, finalScore }) =>
@@ -69,8 +94,14 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
 ]
 
 // The run decides first; a runner who passed it still needs the push-ups (or an exemption).
-export function finalStatusLabel({ score, pushUps }: SoldierReport): string {
+// A combat soldier passes when the weighted score of all five exercises reaches the threshold.
+export function finalStatusLabel({ score, pushUps, combat }: SoldierReport): string {
   if (score.status === 'missingResults') return 'ממתין לזמן'
+  if (combat && score.status !== 'toReview') {
+    if (combat.outcome === null)
+      return `ממתין ל${combat.missing.map((event) => combatEventLabel(event, combat.track)).join(', ')}`
+    return combat.outcome === 'passed' ? 'עבר' : `לא עבר (סף ${combat.track.thresholdScore})`
+  }
   if (score.grade !== 'walking' && score.status === 'passed') {
     if (pushUps === 'missing') return 'ממתין לשכיבות'
     if (pushUps === 'failed') return 'לא עבר שכיבות'
@@ -79,7 +110,8 @@ export function finalStatusLabel({ score, pushUps }: SoldierReport): string {
 }
 
 // Passed both parts, failed one, or not decided yet.
-export function finalOutcome({ score, pushUps }: SoldierReport): 'passed' | 'failed' | null {
+export function finalOutcome({ score, pushUps, combat }: SoldierReport): 'passed' | 'failed' | null {
+  if (combat && score.status !== 'toReview' && score.status !== 'missingResults') return combat.outcome
   if (score.status === 'failed' || pushUps === 'failed') return 'failed'
   if (score.status !== 'passed') return null
   if (score.grade === 'walking') return 'passed'

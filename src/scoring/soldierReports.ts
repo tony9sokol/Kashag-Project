@@ -1,5 +1,6 @@
 import type { Finish, Soldier, StartWave, Team, TestData } from '../db/schema'
 import { findWaveOfSoldier, getLiveFinishes } from '../db/timerSelectors'
+import { buildCombatReport, type CombatReport } from './combat/scoreCombat'
 import { finalScore, pushUpsScore, pushUpsStatus, type PushUpsStatus } from './pushUps'
 import { scoreSoldier } from './scoreSoldier'
 import type { SoldierScore } from './types'
@@ -17,8 +18,11 @@ export interface SoldierReport {
   score: SoldierScore
   pushUps: PushUpsStatus
   pushUpsScore: number | null
-  // Weighted run and push-ups; null for walking or while a part is missing.
+  // Weighted score (staff: run and push-ups; combat: five exercises); null for walking or
+  // while a part is missing.
   finalScore: number | null
+  // Set for a combat soldier (by role or battalion): their track and exercises.
+  combat: CombatReport | null
 }
 
 export function buildSoldierReports(testData: TestData): SoldierReport[] {
@@ -48,8 +52,10 @@ function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | u
   const wave = findWaveOfSoldier(testData.waves, soldier, testData.teams)
   const finish = findFinish(testData, soldier)
   const runSeconds = elapsedSeconds(finish, wave)
-  const score = scoreSoldier(testData.test, soldier, runSeconds)
+  let score = scoreSoldier(testData.test, soldier, runSeconds)
   if (finish && !wave) score.status = 'toReview'
+  const combat = score.grade === 'walking' ? null : buildCombatReport(testData.test, soldier, runSeconds)
+  if (combat && runSeconds !== null && score.status !== 'toReview') score = scoreOfCombat(combat)
   return {
     soldier,
     teamName: team?.name ?? '',
@@ -62,7 +68,10 @@ function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | u
     finalScore:
       score.grade === 'walking' || score.status === 'toReview'
         ? null
-        : finalScore(testData.test, soldier, score.runScore),
+        : combat
+          ? combat.finalScore
+          : finalScore(testData.test, soldier, score.runScore),
+    combat,
     timingIssue: describeTimingIssue(soldier, finish, wave),
   }
 }
@@ -80,4 +89,11 @@ function compareReports(first: SoldierReport, second: SoldierReport): number {
     first.teamName.localeCompare(second.teamName, 'he', { numeric: true }) ||
     first.soldier.name.localeCompare(second.soldier.name, 'he')
   )
+}
+
+// A combat soldier's result: the run scored by their track's table, and passed or failed
+// only once every exercise is in.
+function scoreOfCombat(combat: CombatReport): SoldierScore {
+  const grade = combat.outcome === 'passed' ? 'pass' : combat.outcome === 'failed' ? 'fail' : 'pending'
+  return { runScore: combat.scores.run, grade, status: combat.outcome ?? 'pending' }
 }

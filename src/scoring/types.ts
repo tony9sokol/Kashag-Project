@@ -1,5 +1,6 @@
-export type Grade = 'excellent' | 'pass' | 'thresholdPass' | 'fail' | 'walking' | 'missing'
-export type ThresholdStatus = 'passed' | 'failed' | 'missingResults' | 'toReview'
+// pending: a combat soldier who ran but whose other exercises are not all in yet.
+export type Grade = 'excellent' | 'pass' | 'thresholdPass' | 'fail' | 'walking' | 'missing' | 'pending'
+export type ThresholdStatus = 'passed' | 'failed' | 'missingResults' | 'toReview' | 'pending'
 
 export interface SoldierScore {
   runScore: number | null
@@ -14,6 +15,7 @@ export const GRADE_LABELS: Record<Grade, string> = {
   fail: 'לא עבר',
   walking: 'הליכה',
   missing: 'חסר',
+  pending: 'ממתין לתרגילים',
 }
 
 export const STATUS_LABELS: Record<ThresholdStatus, string> = {
@@ -21,4 +23,5 @@ export const STATUS_LABELS: Record<ThresholdStatus, string> = {
   failed: 'נכשל',
   missingResults: 'אין זמן',
   toReview: 'לבדיקה',
+  pending: 'ממתין לתרגילים',
 }
