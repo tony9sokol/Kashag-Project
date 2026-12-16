@@ -1,5 +1,11 @@
 import type { Team } from '../db/schema'
-import { isKnownLimitedFitnessText, isKnownPrayingText, parseGender } from '../db/soldierValidation'
+import {
+  isKnownLimitedFitnessText,
+  isKnownPrayingText,
+  parseBattalion,
+  parseGender,
+  parseRoleType,
+} from '../db/soldierValidation'
 import { normalizeSoldierName } from '../db/soldiersRepository'
 import { ROSTER_COLUMNS, type RosterField } from './rosterColumns'
 
@@ -62,6 +68,9 @@ function validateFields(values: RosterRowValues): string[] {
   if (parseGender(values.genderText) === null) errors.push('מין לא מוכר (בן או בת)')
   if (!isKnownPrayingText(values.prayingText)) errors.push('מתפלל: כן או ריק')
   if (!isKnownLimitedFitnessText(values.limitedFitnessText)) errors.push('כ"מ: 1, 2 או ריק')
+  if (parseRoleType(values.roleText) === 'unknown')
+    errors.push('סוג תפקיד: חי"ר, מיוחדות, שריון+הנדסה, יהלום/עוקץ או ריק')
+  if (parseBattalion(values.battalionText) === 'unknown') errors.push('גדוד לא מוכר')
   if (!values.teamName) errors.push('חסר צוות')
   if (!values.company) errors.push('חסרה פלוגה')
   return errors

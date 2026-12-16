@@ -1,4 +1,5 @@
-export type RosterField = 'name' | 'teamName' | 'company' | 'genderText' | 'prayingText' | 'limitedFitnessText'
+export type RosterField =
+  'name' | 'teamName' | 'company' | 'genderText' | 'prayingText' | 'limitedFitnessText' | 'battalionText' | 'roleText'
 
 interface RosterColumn {
   field: RosterField
@@ -58,10 +59,26 @@ export const ROSTER_COLUMNS: RosterColumn[] = [
     width: 8,
     explanation: 'כושר מוגבל: 1 או 2. ריק לשאר',
   },
+  {
+    field: 'battalionText',
+    header: 'גדוד',
+    alternativeHeaders: [],
+    isRequired: false,
+    width: 10,
+    explanation: 'לא חובה. גפן נמדדים כמובחר ב׳',
+  },
+  {
+    field: 'roleText',
+    header: 'סוג תפקיד',
+    alternativeHeaders: ['תפקיד', 'סיווג'],
+    isRequired: false,
+    width: 14,
+    explanation: 'לא חובה: חי"ר, מיוחדות, שריון+הנדסה או יהלום/עוקץ. ריק למטה',
+  },
 ]
 
 export const TEMPLATE_EXAMPLE_ROWS = [
-  ['ישראל ישראלי', '11', 'א', 'בן', '', ''],
-  ['נועה כהן', '12', 'א', 'בת', '', '2'],
-  ['דוד לוי', '21', 'ב', 'בן', 'כן', ''],
+  ['ישראל ישראלי', '11', 'א', 'בן', '', '', '', ''],
+  ['נועה כהן', '12', 'א', 'בת', '', '2', '', ''],
+  ['דוד לוי', '21', 'ב', 'בן', 'כן', '', 'רימון', 'חי"ר'],
 ]

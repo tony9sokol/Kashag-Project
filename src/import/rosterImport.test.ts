@@ -106,6 +106,30 @@ describe('replaceRoster', () => {
     ])
   })
 
+  it('reads battalion and role, and keeps results recorded before a new list', async () => {
+    const { testId, teams } = await createTestWithTeams({ א: ['11'] })
+    const danaId = await registerSoldier(testId, teams[0], 'דנה כהן', 4, 'F')
+    await database.soldiers.update(danaId, { pushUps: 12, pullUps: 6, roleType: 'מיוחדות' })
+    const header = [...HEADER, 'גדוד', 'סוג תפקיד']
+    const rows = readableRows([
+      header,
+      ['דנה כהן', '11', 'א', 'בת', '', '', '', ''],
+      ['אורי לוי', '11', 'א', 'בן', '', '', 'גפן', ''],
+      ['גיל בר', '11', 'א', 'בן', '', '', 'רימון', 'חיר'],
+      ['נוי טל', '11', 'א', 'בת', '', '', '', 'עוקץ'],
+    ])
+    await replaceRoster(testId, rows)
+    const saved = await database.soldiers.where('testId').equals(testId).toArray()
+    const byName = Object.fromEntries(saved.map((soldier) => [soldier.name, soldier]))
+    expect(byName['דנה כהן']).toMatchObject({ bib: 4, pushUps: 12, pullUps: 6, roleType: 'מיוחדות' })
+    expect(byName['אורי לוי']).toMatchObject({ battalion: 'גפן', roleType: null })
+    expect(byName['גיל בר']).toMatchObject({ battalion: 'רימון', roleType: 'חי"ר' })
+    expect(byName['נוי טל']).toMatchObject({ roleType: 'יהלום/עוקץ' })
+
+    const wrong = buildRosterPreview([header, ['טל לוי', '11', 'א', 'בן', '', '', '', 'טייס']])
+    expect(wrong.isReadable && wrong.rows[0].errors.join()).toContain('סוג תפקיד')
+  })
+
   it('builds the teams and companies from the file', async () => {
     const { testId } = await createTestWithTeams({ א: ['11', 'ישן'] })
     const rows = readableRows([HEADER, ['דנה כהן', '11', 'ג', 'בת', '', ''], ['אורי לוי', '21', 'ב', 'בן', '', '']])

@@ -1501,6 +1501,69 @@ select {
   cursor: pointer;
 }
 
+.combat-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.combat-cells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.combat-cell {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+
+.combat-cell small {
+  min-height: 1em;
+  font-size: 12px;
+  color: var(--signal);
+}
+
+.result-cell {
+  width: 100%;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--text);
+  text-align: center;
+  font:
+    300 21px Heebo,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-cell.is-time {
+  direction: ltr;
+}
+
+.result-cell:focus {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px rgba(212, 191, 142, 0.18);
+}
+
+.result-cell.is-invalid {
+  border-color: var(--red);
+}
+
+.combat-row.is-passed .strength-status {
+  color: var(--signal);
+}
+
+.combat-row.is-failed .strength-status {
+  color: var(--red);
+}
+
 /* A field that blocks saving: red outline and the reason under it. */
 .form-field.is-invalid input,
 .form-field.is-invalid select,

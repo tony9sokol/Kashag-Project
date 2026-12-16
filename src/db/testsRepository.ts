@@ -1,7 +1,7 @@
 import { PUBLISH_DURATION_MILLISECONDS } from '../publish/publishedResults'
 import { createId, database } from './database'
 import { ALON_RULES } from '../scoring/rules/alonRules'
-import type { Test, TestKind } from './schema'
+import type { Test, TestKind, TestStage } from './schema'
 
 export interface NewTestInput {
   name: string
@@ -48,4 +48,8 @@ function buildNewTest(input: NewTestInput): Test {
 // Shows the test's results to cadets for 48 hours, or stops showing them.
 export async function setShownToCadets(testId: string, isShown: boolean): Promise<void> {
   await database.tests.update(testId, { publishedUntil: isShown ? Date.now() + PUBLISH_DURATION_MILLISECONDS : null })
+}
+
+export async function setTestStage(testId: string, stage: TestStage): Promise<void> {
+  await database.tests.update(testId, { stage })
 }

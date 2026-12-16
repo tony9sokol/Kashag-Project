@@ -278,4 +278,32 @@ describe('test day flow', () => {
     await vi.waitFor(() => expect(screen.queryByText(/הטיימר פועל בטלפון אחר/)).not.toBeInTheDocument())
     expect(await recordFinish(testId)).toBe(1)
   })
+
+  it('scores a combat soldier by their track once every exercise is in', async () => {
+    renderApp()
+    await createTestWithRoster()
+    await runTwoWaves()
+    await pressFinish(SECOND_WAVE_START + 830_000, 1)
+    const orly = (await database.soldiers.toArray()).find((soldier) => soldier.name === 'אורי לוי')!
+    await database.soldiers.update(orly.id, { bib: 1, roleType: 'מיוחדות' })
+
+    await openTab('כוח')
+    const sprint = await screen.findByLabelText('2×150 של אורי לוי')
+    expect(screen.getByText('מובחר ב׳ · סף 72')).toBeInTheDocument()
+    sprint.focus()
+    fireEvent.change(sprint, { target: { value: '53' } })
+    fireEvent.keyDown(sprint, { key: 'Enter' })
+    for (const [label, value] of [
+      ['מתח', '8'],
+      ['לחיצת חזה', '7'],
+      ['טראפ בר', '6'],
+    ] as const) {
+      const input = screen.getByLabelText(`${label} של אורי לוי`)
+      await vi.waitFor(() => expect(input).toHaveFocus())
+      fireEvent.change(input, { target: { value } })
+      fireEvent.keyDown(input, { key: 'Enter' })
+    }
+    // Ran 13:50 (66), sprint 0:53 (75), pull-ups 8 (65), bench 7 (65), trap bar 6 (70): 67.
+    expect(await screen.findByText('לא עבר · ציון 67 (סף 72)')).toBeInTheDocument()
+  })
 })

@@ -1,5 +1,12 @@
 import { ALON_RULES } from '../scoring/rules/alonRules'
-import type { Gender, LimitedFitnessLevel, Soldier } from './schema'
+import {
+  BATTALIONS,
+  type Battalion,
+  type Gender,
+  type LimitedFitnessLevel,
+  type RoleType,
+  type Soldier,
+} from './schema'
 
 export const START_GROUP_IDS = ALON_RULES.startGroups.map((group) => group.id)
 
@@ -49,4 +56,24 @@ export function describeSoldierDetails(soldier: Soldier): string[] {
 
 function normalizeText(text: string): string {
   return text.trim().toLowerCase().replace(/״/g, '"').replace(/\s+/g, ' ')
+}
+
+// Roles as people write them in a file: חיר, שריון, הנדסה, עוקץ and so on.
+const ROLE_WORDS: Array<[RoleType, string[]]> = [
+  ['חי"ר', ['חי"ר', 'חיר', "חי'ר"]],
+  ['מיוחדות', ['מיוחדות', 'מיוחד']],
+  ['שריון+הנדסה', ['שריון+הנדסה', 'שריון', 'הנדסה', 'שריון והנדסה', 'שריון/הנדסה']],
+  ['יהלום/עוקץ', ['יהלום/עוקץ', 'יהלום', 'עוקץ', 'יהלום ועוקץ', 'יהל"ם']],
+]
+
+export function parseRoleType(text: string): RoleType | null | 'unknown' {
+  const normalized = normalizeText(text)
+  if (normalized === '' || normalized === 'מטה') return null
+  return ROLE_WORDS.find(([, words]) => words.includes(normalized))?.[0] ?? 'unknown'
+}
+
+export function parseBattalion(text: string): Battalion | null | 'unknown' {
+  const normalized = normalizeText(text)
+  if (normalized === '') return null
+  return BATTALIONS.find((battalion) => normalized === battalion || normalized === `גדוד ${battalion}`) ?? 'unknown'
 }

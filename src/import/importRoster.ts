@@ -1,6 +1,12 @@
 import { createId, database } from '../db/database'
 import type { Soldier, Team } from '../db/schema'
-import { parseGender, parseLimitedFitnessLevel, parsePraying } from '../db/soldierValidation'
+import {
+  parseBattalion,
+  parseGender,
+  parseLimitedFitnessLevel,
+  parsePraying,
+  parseRoleType,
+} from '../db/soldierValidation'
 import { normalizeSoldierName } from '../db/soldiersRepository'
 import { getActiveWaves } from '../db/timerSelectors'
 import { planRosterReplacement } from './rosterReplacement'
@@ -63,11 +69,22 @@ function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: 
     gender: parseGender(values.genderText) ?? 'M',
     isPraying: parsePraying(values.prayingText),
     limitedFitnessLevel: parseLimitedFitnessLevel(values.limitedFitnessText),
-    // The file has no battalion or role columns, so a soldier who stays keeps what was entered by hand.
-    battalion: existing?.battalion ?? null,
-    roleType: existing?.roleType ?? null,
+    // Empty battalion or role cells (or no such columns) keep what was entered before.
+    battalion: knownOrNull(parseBattalion(values.battalionText)) ?? existing?.battalion ?? null,
+    roleType: knownOrNull(parseRoleType(values.roleText)) ?? existing?.roleType ?? null,
+    // Results recorded before a new list keep their soldier.
+    pushUps: existing?.pushUps ?? null,
+    isPushUpsExempt: existing?.isPushUpsExempt ?? false,
+    sprintSeconds: existing?.sprintSeconds ?? null,
+    pullUps: existing?.pullUps ?? null,
+    pressReps: existing?.pressReps ?? null,
+    trapBarReps: existing?.trapBarReps ?? null,
     startWaveId: existing?.startWaveId ?? null,
     notes: existing?.notes ?? null,
     updatedAt: Date.now(),
   }
+}
+
+function knownOrNull<Value>(value: Value | null | 'unknown'): Value | null {
+  return value === 'unknown' ? null : value
 }
