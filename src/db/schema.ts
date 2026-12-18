@@ -29,6 +29,8 @@ export interface Team {
   testId: string
   name: string
   company: string
+  // Teams of different battalions can share a company and number.
+  battalion?: Battalion | null
 }
 
 export interface Soldier {

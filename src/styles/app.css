@@ -1564,6 +1564,33 @@ select {
   color: var(--red);
 }
 
+.added-banner {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(212, 191, 142, 0.45);
+  border-radius: 12px;
+  background: rgba(212, 191, 142, 0.1);
+  animation: added-in 0.35s ease both;
+}
+
+.added-banner b {
+  color: var(--signal);
+}
+
+.added-banner span {
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+@keyframes added-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 /* A field that blocks saving: red outline and the reason under it. */
 .form-field.is-invalid input,
 .form-field.is-invalid select,

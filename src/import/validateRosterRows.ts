@@ -1,4 +1,3 @@
-import type { Team } from '../db/schema'
 import {
   isKnownLimitedFitnessText,
   isKnownPrayingText,
@@ -57,8 +56,6 @@ function readRowValues(row: string[], columnIndexes: Record<RosterField, number>
 function validateRow(row: PreviewRow, allRows: PreviewRow[]): string[] {
   const errors = validateFields(row.values)
   if (isCadetRepeatedInFile(row, allRows)) errors.push('החייל מופיע פעמיים בקובץ')
-  const conflictingRow = findCompanyConflict(row, allRows)
-  if (conflictingRow) errors.push(`הצוות מופיע עם פלוגה אחרת בשורה ${conflictingRow.rowNumber}`)
   return errors
 }
 
@@ -83,22 +80,8 @@ function isCadetRepeatedInFile(row: PreviewRow, allRows: PreviewRow[]): boolean 
     (other) =>
       other.rowNumber < row.rowNumber &&
       normalizeSoldierName(other.values.name) === name &&
-      other.values.teamName.trim() === teamName,
+      other.values.teamName.trim() === teamName &&
+      other.values.company.trim() === row.values.company.trim() &&
+      other.values.battalionText.trim() === row.values.battalionText.trim(),
   )
-}
-
-function findCompanyConflict(row: PreviewRow, allRows: PreviewRow[]): PreviewRow | undefined {
-  const { teamName, company } = row.values
-  if (!teamName || !company) return undefined
-  return allRows.find(
-    (other) =>
-      other.rowNumber < row.rowNumber &&
-      other.values.teamName === teamName &&
-      other.values.company !== '' &&
-      other.values.company !== company,
-  )
-}
-
-export function findTeam(teams: Team[], teamName: string): Team | undefined {
-  return teams.find((team) => team.name === teamName.trim())
 }

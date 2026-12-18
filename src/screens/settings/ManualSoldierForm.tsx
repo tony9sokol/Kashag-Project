@@ -1,7 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { FieldMessage } from '../../components/FieldMessage'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
-import { useToast } from '../../components/toast/toastContext'
 import { addSoldierManually } from '../../db/rosterEditing'
 import {
   BATTALIONS,
@@ -12,7 +11,7 @@ import {
   type RoleType,
   type TestData,
 } from '../../db/schema'
-import { findTeam } from '../../import/validateRosterRows'
+import { findOnlyTeamNamed, findTeam } from '../../db/teamIdentity'
 import { listCompanies } from '../teamGrouping'
 
 const GENDER_OPTIONS: Array<{ value: Gender; label: string }> = [
@@ -30,11 +29,11 @@ const LIMITED_FITNESS_OPTIONS: Array<{ value: LimitedFitnessLevel | null; label:
 ]
 
 export function ManualSoldierForm({ testData }: { testData: TestData }) {
-  const showToast = useToast()
   const [isOpen, setIsOpen] = useState(false)
   const [name, setName] = useState('')
   const [teamName, setTeamName] = useState('')
-  const [newTeamCompany, setNewTeamCompany] = useState('')
+  const [typedCompany, setTypedCompany] = useState<string | null>(null)
+  const [addedNames, setAddedNames] = useState<string[]>([])
   // No default: the score tables differ by gender, so each soldier's gender is chosen on purpose.
   const [gender, setGender] = useState<Gender | null>(null)
   const [isPraying, setIsPraying] = useState(false)
@@ -48,8 +47,12 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
   const formRef = useRef<HTMLFormElement>(null)
   const clearError = (field: Field) => setErrors((current) => ({ ...current, [field]: undefined }))
 
-  const existingTeam = findTeam(testData.teams, teamName)
-  const company = existingTeam?.company ?? newTeamCompany
+  // A team number that exists once suggests its company, which can still be changed: another
+  // battalion or company can have a team with the same number.
+  const suggestedTeam = teamName.trim() ? findOnlyTeamNamed(testData.teams, teamName, battalion) : undefined
+  const company = typedCompany ?? suggestedTeam?.company ?? ''
+  const existingTeam =
+    teamName.trim() && company.trim() ? findTeam(testData.teams, { name: teamName, company, battalion }) : undefined
 
   if (!isOpen)
     return (
@@ -63,7 +66,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
     const found: Partial<Record<Field, string>> = {}
     if (name.trim().length < 2) found.name = 'חסר שם מלא'
     if (teamName.trim() === '') found.team = 'חסר צוות'
-    else if (!existingTeam && company.trim() === '') found.company = 'צוות חדש: חסרה פלוגה'
+    if (company.trim() === '') found.company = 'חסרה פלוגה'
     if (gender === null) found.gender = 'בוחרים בן או בת'
     if (Object.keys(found).length > 0) {
       showErrors(found)
@@ -87,7 +90,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
       return
     }
     setErrors({})
-    showToast(`${result.soldier.name} נוסף/ה לצוות ${teamName.trim()}`)
+    setAddedNames((current) => [...current, result.soldier.name])
     // The team, company and battalion usually repeat for the next soldier; the name, gender,
     // role and marks do not.
     setName('')
@@ -114,10 +117,26 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
     >
       <div className="form-heading">
         <b>הוספת חייל</b>
-        <button type="button" className="link-button" onClick={() => setIsOpen(false)}>
-          סיום
+        <button
+          type="button"
+          className="small-button"
+          onClick={() => {
+            setIsOpen(false)
+            setAddedNames([])
+          }}
+        >
+          {addedNames.length > 0 ? 'סיימתי להוסיף' : 'סגירה'}
         </button>
       </div>
+      {addedNames.length > 0 && (
+        // The form stays open for the next soldier, so this says the last one was saved.
+        <p key={addedNames.length} className="added-banner" role="status">
+          <b>✓ {addedNames.at(-1)} נוסף/ה</b>
+          <span>
+            {addedNames.length === 1 ? 'אפשר להוסיף את הבא' : `${addedNames.length} נוספו עכשיו · אפשר להוסיף את הבא`}
+          </span>
+        </p>
+      )}
 
       <label className={fieldClass('form-field', errors.name)} data-field="name">
         <span>שם מלא</span>
@@ -167,10 +186,9 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
             list="manual-companies"
             aria-label="פלוגה"
             autoComplete="off"
-            disabled={existingTeam !== undefined}
             aria-invalid={errors.company ? true : undefined}
             onChange={(event) => {
-              setNewTeamCompany(event.target.value)
+              setTypedCompany(event.target.value)
               clearError('company')
             }}
           />
@@ -184,7 +202,11 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
       </div>
       {teamName.trim() !== '' && (
         <p className="hint-text form-note">
-          {existingTeam ? `צוות קיים בפלוגה ${existingTeam.company}` : 'צוות חדש: בוחרים פלוגה'}
+          {existingTeam
+            ? `צוות ${existingTeam.name}, פלוגה ${existingTeam.company}${existingTeam.battalion ? `, ${existingTeam.battalion}` : ''}: קיים`
+            : company.trim()
+              ? `צוות חדש: ${teamName.trim()}, פלוגה ${company.trim()}`
+              : 'בוחרים פלוגה'}
         </p>
       )}
 

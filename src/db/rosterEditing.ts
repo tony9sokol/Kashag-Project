@@ -1,4 +1,4 @@
-import { findTeam } from '../import/validateRosterRows'
+import { findTeam } from './teamIdentity'
 import { createId, database } from './database'
 import type { Battalion, Gender, LimitedFitnessLevel, RoleType, Soldier } from './schema'
 import { normalizeSoldierName } from './soldiersRepository'
@@ -25,12 +25,13 @@ export async function addSoldierManually(testId: string, input: ManualSoldierInp
   const company = input.company.trim()
   if (name.length < 2) return { error: 'חסר שם מלא' }
   if (!teamName) return { error: 'חסר צוות' }
+  if (!company) return { error: 'חסרה פלוגה' }
   return database.transaction('rw', database.teams, database.soldiers, async () => {
     const teams = await database.teams.where('testId').equals(testId).toArray()
-    let team = findTeam(teams, teamName)
+    const key = { name: teamName, company, battalion: input.battalion }
+    let team = findTeam(teams, key)
     if (!team) {
-      if (!company) return { error: 'צוות חדש: חסרה פלוגה' }
-      team = { id: createId(), testId, name: teamName, company }
+      team = { id: createId(), testId, name: teamName, company, battalion: input.battalion }
       await database.teams.add(team)
     }
     const teamId = team.id
@@ -93,13 +94,12 @@ export async function addQuickSoldier(testId: string, input: QuickSoldierInput):
     if (isOnList > 0) return { error: `${name} כבר ברשימה. בוחרים מההצעות.` }
     const teams = await database.teams.where('testId').equals(testId).toArray()
     const teamName = input.teamName?.trim() || QUICK_TEAM_NAME
-    const listedTeam = teamName === QUICK_TEAM_NAME ? undefined : findTeam(teams, teamName)
-    const company = listedTeam?.company ?? (input.company?.trim() || QUICK_COMPANY)
-    if (teamName !== QUICK_TEAM_NAME && !listedTeam && company === QUICK_COMPANY)
-      return { error: 'צוות חדש: חסרה פלוגה' }
-    let team = listedTeam ?? teams.find((existing) => existing.name === teamName && existing.company === company)
+    const company = input.company?.trim() || QUICK_COMPANY
+    if (teamName !== QUICK_TEAM_NAME && company === QUICK_COMPANY) return { error: 'חסרה פלוגה לצוות' }
+    const battalion = teamName === QUICK_TEAM_NAME ? null : input.battalion
+    let team = findTeam(teams, { name: teamName, company, battalion })
     if (!team) {
-      team = { id: createId(), testId, name: teamName, company }
+      team = { id: createId(), testId, name: teamName, company, battalion }
       await database.teams.add(team)
     }
     const soldier: Soldier = {

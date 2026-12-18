@@ -5,7 +5,7 @@ import { addQuickSoldier, QUICK_COMPANY, QUICK_TEAM_NAME } from '../../db/roster
 import { BATTALIONS, ROLE_TYPES, type Battalion, type Gender, type RoleType, type TestData } from '../../db/schema'
 import { assignBib } from '../../db/soldiersRepository'
 import { getActiveWaves } from '../../db/timerSelectors'
-import { findTeam } from '../../import/validateRosterRows'
+import { findOnlyTeamNamed } from '../../db/teamIdentity'
 import { listCompanies } from '../teamGrouping'
 
 type Field = 'name' | 'gender' | 'wave' | 'team' | 'company'
@@ -35,10 +35,10 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [isSaving, setIsSaving] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
-  const listedTeam = teamName.trim() ? findTeam(testData.teams, teamName) : undefined
+  const listedTeam = teamName.trim() ? findOnlyTeamNamed(testData.teams, teamName, battalion) : undefined
   // A start of one company already says the runner's company.
   const waveCompanies = waves.find((wave) => wave.id === startWaveId)?.companies ?? []
-  const company = listedTeam?.company ?? typedCompany ?? (waveCompanies.length === 1 ? waveCompanies[0] : '')
+  const company = typedCompany ?? listedTeam?.company ?? (waveCompanies.length === 1 ? waveCompanies[0] : '')
   const clearError = (field: Field) => setErrors((current) => ({ ...current, [field]: undefined }))
 
   function showErrors(found: Partial<Record<Field, string>>) {
@@ -52,7 +52,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
     if (name.trim().length < 2) found.name = 'חסר שם מלא'
     if (!gender) found.gender = 'בוחרים בן או בת'
     if (!startWaveId) found.wave = 'בוחרים עם מי זינק/ה'
-    if (teamName.trim() && !listedTeam && !company.trim()) found.company = 'צוות חדש: חסרה פלוגה'
+    if (teamName.trim() && !company.trim()) found.company = 'חסרה פלוגה לצוות'
     if (!gender || !startWaveId || Object.keys(found).length > 0) {
       showErrors(found)
       return
@@ -165,7 +165,6 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
             value={company}
             list="quick-companies"
             autoComplete="off"
-            disabled={listedTeam !== undefined}
             aria-invalid={errors.company ? true : undefined}
             onChange={(event) => {
               setTypedCompany(event.target.value)

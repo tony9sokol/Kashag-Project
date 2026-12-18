@@ -28,13 +28,19 @@ describe('addSoldierManually', () => {
     expect(teams).toEqual([expect.objectContaining({ name: '11', company: 'א', id: result.soldier?.teamId })])
   })
 
-  it('puts a second soldier in the existing team and keeps its company', async () => {
+  it('tells teams apart by company and battalion, not only by number', async () => {
     const testId = await newTest()
     await addSoldierManually(testId, dana)
-    const result = await addSoldierManually(testId, { ...dana, name: 'אורי לוי', company: 'ב' })
-    expect(result.error).toBeUndefined()
+    await addSoldierManually(testId, { ...dana, name: 'אורי לוי' })
+    await addSoldierManually(testId, { ...dana, name: 'גיל בר', company: 'ב' })
+    await addSoldierManually(testId, { ...dana, name: 'נוי טל', battalion: 'ארז' })
     const teams = await database.teams.where('testId').equals(testId).toArray()
-    expect(teams.map((team) => team.company)).toEqual(['א'])
+    expect(teams.map((team) => [team.name, team.company, team.battalion ?? null]).sort()).toEqual([
+      ['11', 'א', null],
+      ['11', 'א', 'ארז'],
+      ['11', 'ב', null],
+    ])
+    expect(await database.soldiers.where('testId').equals(testId).count()).toBe(4)
   })
 
   it('refuses the same name twice in a team', async () => {
@@ -47,7 +53,7 @@ describe('addSoldierManually', () => {
     const testId = await newTest()
     expect((await addSoldierManually(testId, { ...dana, name: 'ד' })).error).toBe('חסר שם מלא')
     expect((await addSoldierManually(testId, { ...dana, teamName: ' ' })).error).toBe('חסר צוות')
-    expect((await addSoldierManually(testId, { ...dana, company: '' })).error).toBe('צוות חדש: חסרה פלוגה')
+    expect((await addSoldierManually(testId, { ...dana, company: '' })).error).toBe('חסרה פלוגה')
     expect(await database.soldiers.where('testId').equals(testId).count()).toBe(0)
   })
 })
@@ -145,7 +151,7 @@ describe('removeSoldier', () => {
     }
     const testId = await newTest()
     await addSoldierManually(testId, dana)
-    await addQuickSoldier(testId, { ...runner, teamName: '11' })
+    await addQuickSoldier(testId, { ...runner, teamName: '11', company: 'א' })
     await addQuickSoldier(testId, { ...runner, name: 'גיל אור', teamName: '21', company: 'ב' })
     await addQuickSoldier(testId, { ...runner, name: 'נוי בר', company: 'ג' })
     const teams = await database.teams.where('testId').equals(testId).toArray()
@@ -158,7 +164,7 @@ describe('removeSoldier', () => {
     expect(await teamOf('גיל אור')).toEqual(['21', 'ב'])
     expect(await teamOf('נוי בר')).toEqual(['ללא צוות', 'ג'])
     expect(await addQuickSoldier(testId, { ...runner, name: 'טל גל', teamName: '99' })).toEqual({
-      error: 'צוות חדש: חסרה פלוגה',
+      error: 'חסרה פלוגה לצוות',
     })
   })
 })

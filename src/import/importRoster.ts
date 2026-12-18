@@ -10,7 +10,9 @@ import {
 import { normalizeSoldierName } from '../db/soldiersRepository'
 import { getActiveWaves } from '../db/timerSelectors'
 import { planRosterReplacement } from './rosterReplacement'
-import { findTeam, type PreviewRow } from './validateRosterRows'
+import { findTeam, teamKeyOf, type TeamKey } from '../db/teamIdentity'
+import { teamKeyOfRow } from './rowTeams'
+import type { PreviewRow } from './validateRosterRows'
 
 export async function replaceRoster(testId: string, rows: PreviewRow[]): Promise<void> {
   if (rows.some((row) => row.errors.length > 0)) throw new Error('Roster rows have errors')
@@ -29,33 +31,35 @@ export async function replaceRoster(testId: string, rows: PreviewRow[]): Promise
 
 async function syncTeams(testId: string, rows: PreviewRow[]): Promise<Team[]> {
   const teams = await database.teams.where('testId').equals(testId).toArray()
-  for (const [teamName, company] of collectTeamCompanies(rows)) {
-    const team = findTeam(teams, teamName)
-    if (!team) teams.push(await addTeam(testId, teamName, company))
-    else if (team.company !== company) await database.teams.update(team.id, { company })
-  }
+  for (const key of collectTeams(rows)) if (!findTeam(teams, key)) teams.push(await addTeam(testId, key))
   return teams
 }
 
-async function addTeam(testId: string, name: string, company: string): Promise<Team> {
-  const team = { id: createId(), testId, name, company }
+async function addTeam(testId: string, key: TeamKey): Promise<Team> {
+  const team: Team = {
+    id: createId(),
+    testId,
+    name: key.name.trim(),
+    company: key.company.trim(),
+    battalion: key.battalion ?? null,
+  }
   await database.teams.add(team)
   return team
 }
 
 async function removeUnusedTeams(testId: string, rows: PreviewRow[]): Promise<void> {
-  const teamNamesInFile = new Set(collectTeamCompanies(rows).keys())
+  const teamsInFile = new Set(collectTeams(rows).map(teamKeyOf))
   const waves = await database.startWaves.where('testId').equals(testId).toArray()
   const startedTeamIds = new Set(getActiveWaves(waves).flatMap((wave) => wave.teamIds))
   await database.teams
     .where('testId')
     .equals(testId)
-    .filter((team) => !teamNamesInFile.has(team.name) && !startedTeamIds.has(team.id))
+    .filter((team) => !teamsInFile.has(teamKeyOf(team)) && !startedTeamIds.has(team.id))
     .delete()
 }
 
-function collectTeamCompanies(rows: PreviewRow[]): Map<string, string> {
-  return new Map(rows.map((row) => [row.values.teamName.trim(), row.values.company.trim()]))
+function collectTeams(rows: PreviewRow[]): TeamKey[] {
+  return [...new Map(rows.map((row) => [teamKeyOf(teamKeyOfRow(row)), teamKeyOfRow(row)])).values()]
 }
 
 function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: Soldier | null): Soldier {
@@ -65,7 +69,7 @@ function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: 
     testId,
     bib: existing?.bib ?? null,
     name: normalizeSoldierName(values.name),
-    teamId: findTeam(teams, values.teamName)?.id ?? '',
+    teamId: findTeam(teams, teamKeyOfRow(row))?.id ?? '',
     gender: parseGender(values.genderText) ?? 'M',
     isPraying: parsePraying(values.prayingText),
     limitedFitnessLevel: parseLimitedFitnessLevel(values.limitedFitnessText),
