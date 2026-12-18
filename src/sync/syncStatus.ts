@@ -24,3 +24,23 @@ export function useSyncStatus(): SyncStatus {
     return () => listeners.delete(listener)
   }, getSyncStatus)
 }
+
+// How many changes on this phone the server has not confirmed yet.
+let pendingCount = 0
+const pendingListeners = new Set<() => void>()
+
+export function setPendingChangeCount(next: number): void {
+  if (pendingCount === next) return
+  pendingCount = next
+  pendingListeners.forEach((listener) => listener())
+}
+
+export function usePendingChangeCount(): number {
+  return useSyncExternalStore(
+    (listener) => {
+      pendingListeners.add(listener)
+      return () => pendingListeners.delete(listener)
+    },
+    () => pendingCount,
+  )
+}

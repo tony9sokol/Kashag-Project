@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, waitFor, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { appRoutes } from '../../app/routes'
@@ -123,5 +123,18 @@ describe('ManualSoldierForm', () => {
     expect(await within(form).findByText('חסרה פלוגה')).toBeInTheDocument()
     expect(within(form).getByLabelText('פלוגה')).toHaveAttribute('aria-invalid', 'true')
     expect(await database.soldiers.count()).toBe(0)
+  })
+
+  it('fills the battalion of a known team number', async () => {
+    const testId = await openSettingsOfNewTest()
+    await database.teams.add({ id: 'from-file', testId, name: '3', company: 'א', battalion: 'רימון' })
+    const form = fillSoldier('דנה כהן', '3')
+    await waitFor(() => expect(within(form).getByLabelText('פלוגה')).toHaveValue('א'))
+    expect(within(form).getByLabelText('גדוד (לא חובה)')).toHaveValue('רימון')
+    fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
+    await within(form).findByRole('status')
+    expect(await database.teams.count()).toBe(1)
+    expect((await database.soldiers.toArray())[0]).toMatchObject({ teamId: 'from-file', battalion: 'רימון' })
   })
 })

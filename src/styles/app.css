@@ -1591,6 +1591,24 @@ select {
   }
 }
 
+.pending-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--warning);
+}
+
+.pending-notice::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warning);
+  animation: clock-pulse 1.6s ease-in-out infinite;
+}
+
 /* A field that blocks saving: red outline and the reason under it. */
 .form-field.is-invalid input,
 .form-field.is-invalid select,

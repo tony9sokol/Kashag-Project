@@ -8,6 +8,7 @@ import {
   type SyncedRecord,
   type SyncedTable,
 } from './remote'
+import { setPendingChangeCount } from './syncStatus'
 import { browserStorage, createOutbox, outboxKeyFor, serializeChange, type Outbox } from './outbox'
 
 // Every local save goes to the local database first. Right after it commits, the change is
@@ -38,7 +39,7 @@ export function trackLocalChanges(database: RunTimerDatabase, outbox?: Outbox): 
   const existing = trackings.get(database)
   if (existing) return existing.outbox
   const tracking: Tracking = {
-    outbox: outbox ?? createOutbox(browserStorage(), outboxKeyFor(database.name)),
+    outbox: outbox ?? createOutbox(browserStorage(), outboxKeyFor(database.name), setPendingChangeCount),
     onQueued: new Set(),
     stop: () => {},
   }

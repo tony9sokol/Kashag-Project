@@ -50,9 +50,13 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
   // A team number that exists once suggests its company, which can still be changed: another
   // battalion or company can have a team with the same number.
   const suggestedTeam = teamName.trim() ? findOnlyTeamNamed(testData.teams, teamName, battalion) : undefined
+  // ...and its battalion, when none was chosen.
+  const teamBattalion = battalion ?? suggestedTeam?.battalion ?? null
   const company = typedCompany ?? suggestedTeam?.company ?? ''
   const existingTeam =
-    teamName.trim() && company.trim() ? findTeam(testData.teams, { name: teamName, company, battalion }) : undefined
+    teamName.trim() && company.trim()
+      ? findTeam(testData.teams, { name: teamName, company, battalion: teamBattalion })
+      : undefined
 
   if (!isOpen)
     return (
@@ -80,7 +84,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
       gender: gender!,
       isPraying,
       limitedFitnessLevel,
-      battalion,
+      battalion: teamBattalion,
       roleType,
       notes,
     })
@@ -259,7 +263,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
         <label className="form-field">
           <span>גדוד (לא חובה)</span>
           <select
-            value={battalion ?? ''}
+            value={teamBattalion ?? ''}
             onChange={(event) => setBattalion((event.target.value || null) as Battalion | null)}
           >
             <option value="">ללא</option>

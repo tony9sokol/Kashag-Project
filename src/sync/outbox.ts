@@ -13,9 +13,15 @@ export interface Outbox {
 
 type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
-export function createOutbox(storage: KeyValueStorage | null, storageKey: string): Outbox {
+export function createOutbox(
+  storage: KeyValueStorage | null,
+  storageKey: string,
+  onCountChange?: (count: number) => void,
+): Outbox {
   const entries = new Map<string, RemoteChange>(load(storage, storageKey).map((change) => [keyOf(change), change]))
+  onCountChange?.(entries.size)
   const save = () => {
+    onCountChange?.(entries.size)
     if (!storage) return
     try {
       if (entries.size === 0) storage.removeItem(storageKey)
