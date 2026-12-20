@@ -1,6 +1,8 @@
 import { ALON_RULES } from '../scoring/rules/alonRules'
 import {
   BATTALIONS,
+  ROLE_TYPES,
+  STAFF_BATTALIONS,
   type Battalion,
   type Gender,
   type LimitedFitnessLevel,
@@ -70,6 +72,23 @@ export function parseRoleType(text: string): RoleType | null | 'unknown' {
   const normalized = normalizeText(text)
   if (normalized === '' || normalized === 'מטה') return null
   return ROLE_WORDS.find(([, words]) => words.includes(normalized))?.[0] ?? 'unknown'
+}
+
+// The battalion can settle the role: אלון and ארז are all staff (מטה) and גפן all מובחר ב׳, so
+// there is no role to choose there.
+export function battalionRoleNote(battalion: Battalion | null | undefined): string | null {
+  if (battalion === 'גפן') return 'מובחר ב׳'
+  if (battalion && STAFF_BATTALIONS.includes(battalion)) return 'מטה'
+  return null
+}
+
+export function roleTypesOf(battalion: Battalion | null | undefined): readonly RoleType[] {
+  return battalionRoleNote(battalion) ? [] : ROLE_TYPES
+}
+
+// The role a soldier keeps in this battalion: none where the battalion settles it.
+export function allowedRoleType(battalion: Battalion | null | undefined, roleType: RoleType | null | undefined) {
+  return roleType && roleTypesOf(battalion).includes(roleType) ? roleType : null
 }
 
 export function parseBattalion(text: string): Battalion | null | 'unknown' {

@@ -67,7 +67,7 @@ describe('battalion and role', () => {
 
   it('keeps them when a file updates the list', async () => {
     const testId = await newTest()
-    const { soldier } = await addSoldierManually(testId, { ...dana, battalion: 'ארז', roleType: 'חי"ר' })
+    const { soldier } = await addSoldierManually(testId, { ...dana, battalion: 'רימון', roleType: 'חי"ר' })
     const { buildRosterPreview } = await import('../import/validateRosterRows')
     const { replaceRoster } = await import('../import/importRoster')
     const preview = buildRosterPreview([
@@ -76,7 +76,7 @@ describe('battalion and role', () => {
     ])
     if (!preview.isReadable) throw new Error('unreadable')
     await replaceRoster(testId, preview.rows)
-    expect(await database.soldiers.get(soldier!.id)).toMatchObject({ battalion: 'ארז', roleType: 'חי"ר' })
+    expect(await database.soldiers.get(soldier!.id)).toMatchObject({ battalion: 'רימון', roleType: 'חי"ר' })
   })
 })
 

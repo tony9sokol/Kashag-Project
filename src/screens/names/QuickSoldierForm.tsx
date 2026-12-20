@@ -1,8 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { FieldMessage } from '../../components/FieldMessage'
+import { RoleTypeField } from '../../components/RoleTypeField'
+import { allowedRoleType } from '../../db/soldierValidation'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
 import { addQuickSoldier, QUICK_COMPANY, QUICK_TEAM_NAME } from '../../db/rosterEditing'
-import { BATTALIONS, ROLE_TYPES, type Battalion, type Gender, type RoleType, type TestData } from '../../db/schema'
+import { BATTALIONS, type Battalion, type Gender, type RoleType, type TestData } from '../../db/schema'
 import { assignBib } from '../../db/soldiersRepository'
 import { getActiveWaves } from '../../db/timerSelectors'
 import { findOnlyTeamNamed } from '../../db/teamIdentity'
@@ -65,7 +67,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
       teamName,
       company,
       battalion,
-      roleType,
+      roleType: allowedRoleType(battalion, roleType),
       notes,
     })
     if (!result.soldier) {
@@ -197,20 +199,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
             ))}
           </select>
         </label>
-        <label className="form-field">
-          <span>סוג תפקיד (לא חובה)</span>
-          <select
-            value={roleType ?? ''}
-            onChange={(event) => setRoleType((event.target.value || null) as RoleType | null)}
-          >
-            <option value="">ללא</option>
-            {ROLE_TYPES.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </label>
+        <RoleTypeField battalion={battalion} value={roleType} onChange={setRoleType} />
       </div>
 
       <label className="form-field">

@@ -69,6 +69,9 @@ export type TestStage = (typeof TEST_STAGES)[number]
 export const BATTALIONS = ['הדס', 'דקל', 'רימון', 'אלון', 'ארז', 'גפן'] as const
 export type Battalion = (typeof BATTALIONS)[number]
 
+// Battalions with no combat soldiers: everyone there is staff (מטה), whatever role a list gives.
+export const STAFF_BATTALIONS: readonly Battalion[] = ['אלון', 'ארז']
+
 export const ROLE_TYPES = ['חי"ר', 'מיוחדות', 'שריון+הנדסה', 'יהלום/עוקץ'] as const
 export type RoleType = (typeof ROLE_TYPES)[number]
 

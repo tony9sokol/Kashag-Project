@@ -118,6 +118,7 @@ describe('replaceRoster', () => {
       ['אורי לוי', '11', 'א', 'בן', '', '', 'גפן', ''],
       ['גיל בר', '11', 'א', 'בן', '', '', 'רימון', 'חיר'],
       ['נוי טל', '11', 'א', 'בת', '', '', '', 'עוקץ'],
+      ['רון שגיא', '11', 'א', 'בן', '', '', 'ארז', 'חיר'],
     ])
     await replaceRoster(testId, rows)
     const saved = await database.soldiers.where('testId').equals(testId).toArray()
@@ -126,6 +127,8 @@ describe('replaceRoster', () => {
     expect(byName['אורי לוי']).toMatchObject({ battalion: 'גפן', roleType: null })
     expect(byName['גיל בר']).toMatchObject({ battalion: 'רימון', roleType: 'חי"ר' })
     expect(byName['נוי טל']).toMatchObject({ roleType: 'יהלום/עוקץ' })
+    // ארז has no combat soldiers: the role in the list does not count.
+    expect(byName['רון שגיא']).toMatchObject({ battalion: 'ארז', roleType: null })
 
     const wrong = buildRosterPreview([header, ['טל לוי', '11', 'א', 'בן', '', '', '', 'טייס']])
     expect(wrong.isReadable && wrong.rows[0].errors.join()).toContain('סוג תפקיד')

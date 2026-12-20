@@ -1,4 +1,4 @@
-import type { Gender, Soldier, TestStage } from '../../db/schema'
+import { STAFF_BATTALIONS, type Gender, type Soldier, type TestStage } from '../../db/schema'
 import type { CombatLevel } from './combatTables'
 
 // A course track (מסלול) from the course's threshold sheet (ציון סף): which level's tables
@@ -38,11 +38,12 @@ export const COMBAT_TRACKS = {
   womenAdaptedD: track('women-adapted-d', 'מתקדמת ד׳ מותאמת', 2, 71),
 } satisfies Record<string, CombatTrack>
 
-// Who is measured by which track. A soldier with no combat role or battalion is staff
-// (מטה): run and push-ups. Opening tests use the start threshold; middle and final tests
+// Who is measured by which track. A soldier with no combat role or battalion, or of a staff
+// battalion (אלון, ארז), is staff (מטה): run and push-ups. Opening tests use the start threshold; middle and final tests
 // the end threshold.
 export function findCombatTrack(soldier: Soldier, stage: TestStage): CombatTrack | null {
   const pick = (start: CombatTrack, end: CombatTrack) => (stage === 'start' ? start : end)
+  if (soldier.battalion && STAFF_BATTALIONS.includes(soldier.battalion)) return null
   if (soldier.battalion === 'גפן') return COMBAT_TRACKS.selectB
   const role = soldier.roleType
   if (!role) return null

@@ -1,10 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { FieldMessage } from '../../components/FieldMessage'
+import { RoleTypeField } from '../../components/RoleTypeField'
+import { allowedRoleType } from '../../db/soldierValidation'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
 import { addSoldierManually } from '../../db/rosterEditing'
 import {
   BATTALIONS,
-  ROLE_TYPES,
   type Battalion,
   type Gender,
   type LimitedFitnessLevel,
@@ -85,7 +86,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
       isPraying,
       limitedFitnessLevel,
       battalion: teamBattalion,
-      roleType,
+      roleType: allowedRoleType(teamBattalion, roleType),
       notes,
     })
     setIsSaving(false)
@@ -274,20 +275,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
             ))}
           </select>
         </label>
-        <label className="form-field">
-          <span>סוג תפקיד (לא חובה)</span>
-          <select
-            value={roleType ?? ''}
-            onChange={(event) => setRoleType((event.target.value || null) as RoleType | null)}
-          >
-            <option value="">ללא</option>
-            {ROLE_TYPES.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </label>
+        <RoleTypeField battalion={teamBattalion} value={roleType} onChange={setRoleType} />
       </div>
 
       <label className="form-field">

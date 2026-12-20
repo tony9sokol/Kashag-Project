@@ -65,7 +65,7 @@ export const ROSTER_COLUMNS: RosterColumn[] = [
     alternativeHeaders: [],
     isRequired: false,
     width: 10,
-    explanation: 'לא חובה. גפן נמדדים כמובחר ב׳',
+    explanation: 'לא חובה. אלון וארז נמדדים כמטה, גפן כמובחר ב׳',
   },
   {
     field: 'roleText',
@@ -73,7 +73,7 @@ export const ROSTER_COLUMNS: RosterColumn[] = [
     alternativeHeaders: ['תפקיד', 'סיווג'],
     isRequired: false,
     width: 14,
-    explanation: 'לא חובה: חי"ר, מיוחדות, שריון+הנדסה או יהלום/עוקץ. ריק למטה',
+    explanation: 'לא חובה: חי"ר, מיוחדות, שריון+הנדסה או יהלום/עוקץ. ריק למטה. באלון, ארז וגפן לא נחשב',
   },
 ]
 

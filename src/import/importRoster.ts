@@ -1,6 +1,7 @@
 import { createId, database } from '../db/database'
 import type { Soldier, Team } from '../db/schema'
 import {
+  allowedRoleType,
   parseBattalion,
   parseGender,
   parseLimitedFitnessLevel,
@@ -64,6 +65,8 @@ function collectTeams(rows: PreviewRow[]): TeamKey[] {
 
 function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: Soldier | null): Soldier {
   const { values } = row
+  // Empty battalion or role cells (or no such columns) keep what was entered before.
+  const battalion = knownOrNull(parseBattalion(values.battalionText)) ?? existing?.battalion ?? null
   return {
     id: existing?.id ?? createId(),
     testId,
@@ -73,9 +76,9 @@ function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: 
     gender: parseGender(values.genderText) ?? 'M',
     isPraying: parsePraying(values.prayingText),
     limitedFitnessLevel: parseLimitedFitnessLevel(values.limitedFitnessText),
-    // Empty battalion or role cells (or no such columns) keep what was entered before.
-    battalion: knownOrNull(parseBattalion(values.battalionText)) ?? existing?.battalion ?? null,
-    roleType: knownOrNull(parseRoleType(values.roleText)) ?? existing?.roleType ?? null,
+    battalion,
+    // אלון and ארז are staff and גפן מובחר ב׳, whatever role the list gives.
+    roleType: allowedRoleType(battalion, knownOrNull(parseRoleType(values.roleText)) ?? existing?.roleType ?? null),
     // Results recorded before a new list keep their soldier.
     pushUps: existing?.pushUps ?? null,
     isPushUpsExempt: existing?.isPushUpsExempt ?? false,

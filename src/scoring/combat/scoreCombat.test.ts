@@ -197,6 +197,11 @@ describe('findCombatTrack', () => {
       ['F', 'מיוחדות', null, 'end', 'מתקדמת ד׳ מותאמת'],
       ['M', null, null, 'end', null],
       ['F', null, 'רימון', 'end', null],
+      // אלון and ארז have no combat soldiers, whatever role a list gives.
+      ['M', 'חי"ר', 'אלון', 'end', null],
+      ['M', 'שריון+הנדסה', 'ארז', 'start', null],
+      ['F', 'יהלום/עוקץ', 'ארז', 'end', null],
+      ['M', 'חי"ר', 'רימון', 'end', 'מובחר א׳ מתמרן'],
     ]
     for (const [gender, roleType, battalion, stage, label] of cases)
       expect(
