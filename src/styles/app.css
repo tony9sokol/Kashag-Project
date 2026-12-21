@@ -1143,6 +1143,12 @@ details[open] > summary::after {
   margin: 0;
 }
 
+.cadet-link-text {
+  text-align: left;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .show-cadets-prompt {
   display: flex;
   flex-direction: column;

@@ -43,7 +43,7 @@ Setting up Firebase (once):
 
 ### Results for cadets
 
-A test's results screen has a הצגה לצוערים switch, and ending the timer asks once whether to show the results now. While it is on (48 hours, then it turns off by itself) the cadets see the test at one fixed link per team, `/r/{token}`, with no login: a name search and the list by company, with name, team, time and score only. Times still to be checked, notes, marks, battalion and role are left out. With several tests switched on, the cadets pick one. The link is meant to sit behind the בה״ד 360 login as a button.
+A test's results screen has a הצגה לצוערים switch, and ending the timer asks once whether to show the results now. While it is on (48 hours, then it turns off by itself) the cadets see the test at one fixed link per team, `/r/{token}`, with no login: a name search and the list by company, with name, team, time and score only. Times still to be checked, notes, marks, battalion and role are left out. With several tests switched on, the cadets pick one. The link is meant to sit behind the בה״ד 360 login as a button; the card under the switch copies it.
 
 How it works (`src/publish`): every team phone keeps a clean copy of each shown test in `results/{token}/tests/{testId}` and removes it when the test is switched off, expires or is deleted. The token is derived one way from the team code, so every phone of the team gets the same link and the link does not reveal the code; to change the link, change the team code. On login each phone records itself in `spaces/{code}/members/{uid}`, and `firestore.rules` lets only those phones write the copy, while anyone with the link can read it. After changing `firestore.rules`, publish it again in the Firebase console.
 
