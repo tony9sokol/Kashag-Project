@@ -124,9 +124,11 @@ export function CadetResultCard({ result }: { result: CadetResult }) {
       <p className="cadet-note">
         {result.combat
           ? `${result.combat.track}: 30% ריצה, 20% מתח, 20% ${result.combat.events[2].label}, 20% טראפ בר, 10% 2×150`
-          : result.pushUps?.finalScore != null
-            ? 'ציון סופי: 70% ריצה ו־30% שכיבות סמיכה'
-            : 'הציון לפי טבלת ההישג לריצה בלבד'}
+          : result.isWalking && result.pushUps?.finalScore != null
+            ? 'הליכה: הציון הסופי לפי שכיבות הסמיכה בלבד'
+            : result.pushUps?.finalScore != null
+              ? 'ציון סופי: 70% ריצה ו־30% שכיבות סמיכה'
+              : 'הציון לפי טבלת ההישג לריצה בלבד'}
       </p>
     </div>
   )

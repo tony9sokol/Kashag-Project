@@ -87,7 +87,7 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
   {
     header: 'ציון סופי',
     valueOf: ({ score, finalScore }) =>
-      score.grade === 'walking' ? (score.status === 'passed' ? 'עבר הליכה' : 'לא עבר הליכה') : finalScore,
+      score.grade === 'walking' && score.status === 'failed' ? 'לא עבר הליכה' : finalScore,
   },
   {
     header: 'סטטוס סופי',
@@ -110,7 +110,7 @@ export function finalStatusLabel({ score, pushUps, combat }: SoldierReport): str
       return `ממתין ל${combat.missing.map((event) => combatEventLabel(event, combat.track)).join(', ')}`
     return combat.outcome === 'passed' ? 'עבר' : `לא עבר (סף ${combat.track.thresholdScore})`
   }
-  if (score.grade !== 'walking' && score.status === 'passed') {
+  if (score.status === 'passed') {
     if (pushUps === 'missing') return 'ממתין לשכיבות'
     if (pushUps === 'failed') return 'לא עבר שכיבות'
   }
@@ -122,7 +122,6 @@ export function finalOutcome({ score, pushUps, combat }: SoldierReport): 'passed
   if (combat && score.status !== 'toReview' && score.status !== 'missingResults') return combat.outcome
   if (score.status === 'failed' || pushUps === 'failed') return 'failed'
   if (score.status !== 'passed') return null
-  if (score.grade === 'walking') return 'passed'
   return pushUps === 'passed' || pushUps === 'exempt' ? 'passed' : null
 }
 

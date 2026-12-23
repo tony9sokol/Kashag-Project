@@ -134,6 +134,16 @@ describe('buildSoldierReports', () => {
     expect(report).toMatchObject({ pushUpsScore: 70, finalScore: 70, timingIssue: null })
     expect(report.score).toMatchObject({ grade: 'pushUpsOnly', status: 'passed' })
   })
+
+  it('gives a passed walk the push-up score as the final score, and a failed walk none', () => {
+    const data = buildTestData()
+    data.soldiers[0] = { ...data.soldiers[0], limitedFitnessLevel: 1, pushUps: 20 }
+    data.finishes[0] = { ...data.finishes[0], finishedAt: START_TIME + 62 * 60_000 }
+    const walker = () => buildSoldierReports(data).find((each) => each.soldier.name === 'דנה')!
+    expect(walker()).toMatchObject({ pushUpsScore: 70, finalScore: 70 })
+    data.finishes[0] = { ...data.finishes[0], finishedAt: START_TIME + 67 * 60_000 }
+    expect(walker()).toMatchObject({ finalScore: null, score: { grade: 'walking', status: 'failed' } })
+  })
 })
 
 describe('start group of a soldier', () => {

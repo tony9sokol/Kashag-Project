@@ -162,7 +162,14 @@ export function addPhotoCompanySheet(
     } else {
       row.getCell('T').value = finalStatusLabel(report)
     }
-    row.getCell('U').value = score.grade === 'pushUpsOnly' ? 'כ"מ 2: הציון לפי שכיבות בלבד' : timingIssue
+    row.getCell('U').value =
+      score.grade === 'pushUpsOnly'
+        ? 'כ"מ 2: הציון לפי שכיבות בלבד'
+        : score.grade === 'walking' && !timingIssue
+          ? score.status === 'passed'
+            ? 'הליכה: הציון לפי שכיבות בלבד'
+            : 'לא עבר הליכה: נכשל במבחן'
+          : timingIssue
     row.getCell('U').alignment = { horizontal: 'right', vertical: 'middle', wrapText: true }
   }
   sheet.autoFilter = { from: 'B14', to: 'V' + (14 + Math.max(60, reports.length)) }

@@ -20,9 +20,16 @@ describe('final status with push-ups', () => {
     expect(finalOutcome(report('passed', 'exempt'))).toBe('passed')
   })
 
-  it('fails on the run whatever the push-ups, and walking needs none', () => {
+  it('fails on the run whatever the push-ups', () => {
     expect(finalOutcome(report('failed', 'passed'))).toBe('failed')
-    expect(finalOutcome(report('passed', 'missing', 'walking'))).toBe('passed')
     expect(finalOutcome(report('missingResults', 'passed'))).toBeNull()
+  })
+
+  it('decides a passed walk by the push-ups, and fails a failed walk whatever the push-ups', () => {
+    expect(finalStatusLabel(report('passed', 'missing', 'walking'))).toBe('ממתין לשכיבות')
+    expect(finalOutcome(report('passed', 'missing', 'walking'))).toBeNull()
+    expect(finalOutcome(report('passed', 'passed', 'walking'))).toBe('passed')
+    expect(finalOutcome(report('passed', 'failed', 'walking'))).toBe('failed')
+    expect(finalOutcome(report('failed', 'passed', 'walking'))).toBe('failed')
   })
 })

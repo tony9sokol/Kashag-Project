@@ -67,13 +67,15 @@ function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | u
     score,
     pushUps: pushUpsStatus(testData.test, soldier),
     pushUpsScore: pushUpsScore(testData.test, soldier),
-    finalScore: isPushUpsOnly
-      ? pushUpsScore(testData.test, soldier)
-      : score.grade === 'walking' || score.status === 'toReview'
-        ? null
-        : combat
-          ? combat.finalScore
-          : finalScore(testData.test, soldier, score.runScore),
+    // כ"מ 2 and a passed walk: the push-ups are the whole final score. A failed walk fails the test.
+    finalScore:
+      isPushUpsOnly || (score.grade === 'walking' && score.status === 'passed')
+        ? pushUpsScore(testData.test, soldier)
+        : score.grade === 'walking' || score.status === 'toReview'
+          ? null
+          : combat
+            ? combat.finalScore
+            : finalScore(testData.test, soldier, score.runScore),
     combat,
     timingIssue: isPushUpsOnly ? null : describeTimingIssue(soldier, finish, wave),
   }
