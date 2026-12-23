@@ -54,7 +54,9 @@ function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | u
   const runSeconds = elapsedSeconds(finish, wave)
   let score = scoreSoldier(testData.test, soldier, runSeconds)
   if (finish && !wave) score.status = 'toReview'
-  const combat = score.grade === 'walking' ? null : buildCombatReport(testData.test, soldier, runSeconds)
+  const isPushUpsOnly = score.grade === 'pushUpsOnly'
+  const combat =
+    score.grade === 'walking' || isPushUpsOnly ? null : buildCombatReport(testData.test, soldier, runSeconds)
   if (combat && runSeconds !== null && score.status !== 'toReview') score = scoreOfCombat(combat)
   return {
     soldier,
@@ -65,14 +67,15 @@ function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | u
     score,
     pushUps: pushUpsStatus(testData.test, soldier),
     pushUpsScore: pushUpsScore(testData.test, soldier),
-    finalScore:
-      score.grade === 'walking' || score.status === 'toReview'
+    finalScore: isPushUpsOnly
+      ? pushUpsScore(testData.test, soldier)
+      : score.grade === 'walking' || score.status === 'toReview'
         ? null
         : combat
           ? combat.finalScore
           : finalScore(testData.test, soldier, score.runScore),
     combat,
-    timingIssue: describeTimingIssue(soldier, finish, wave),
+    timingIssue: isPushUpsOnly ? null : describeTimingIssue(soldier, finish, wave),
   }
 }
 

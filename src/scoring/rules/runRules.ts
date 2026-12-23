@@ -29,6 +29,8 @@ export interface RunRules {
   prayingStartGroupId: string
   limitedFitnessStartGroupIds: Partial<Record<LimitedFitnessLevel, string>>
   walkingLimitedFitnessLevel: LimitedFitnessLevel
+  // This כ"מ level does not run: the push-up score is the whole final score.
+  pushUpsOnlyLimitedFitnessLevel?: LimitedFitnessLevel
   walkingAboveSeconds: number
   walkingPassUpToSeconds: number
   // Fewest push-ups that pass, by gender.

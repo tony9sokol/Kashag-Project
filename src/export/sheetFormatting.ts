@@ -17,6 +17,7 @@ const GRADE_FILL_COLORS: Record<Grade, string> = {
   thresholdPass: 'FFFFEB9C',
   fail: 'FFFFC7CE',
   walking: 'FFBDD7EE',
+  pushUpsOnly: 'FFBDD7EE',
   missing: 'FFE0E0E0',
   pending: 'FFF2F2F2',
 }

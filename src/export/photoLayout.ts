@@ -142,7 +142,7 @@ export function addPhotoCompanySheet(
     row.getCell('N').value = resultTime(report)
     for (const column of ['L', 'M']) row.getCell(column).numFmt = CLOCK_FORMAT
     row.getCell('N').numFmt = DURATION_FORMAT
-    if (score.status === 'passed' || score.status === 'failed') {
+    if (score.grade !== 'pushUpsOnly' && (score.status === 'passed' || score.status === 'failed')) {
       row.getCell('O').value = score.status === 'passed' ? 'V' : 'X'
       fillCell(row.getCell('O'), score.status === 'passed' ? PASS : FAIL)
     }
@@ -162,7 +162,7 @@ export function addPhotoCompanySheet(
     } else {
       row.getCell('T').value = finalStatusLabel(report)
     }
-    row.getCell('U').value = timingIssue
+    row.getCell('U').value = score.grade === 'pushUpsOnly' ? 'כ"מ 2: הציון לפי שכיבות בלבד' : timingIssue
     row.getCell('U').alignment = { horizontal: 'right', vertical: 'middle', wrapText: true }
   }
   sheet.autoFilter = { from: 'B14', to: 'V' + (14 + Math.max(60, reports.length)) }

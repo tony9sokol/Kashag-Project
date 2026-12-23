@@ -126,6 +126,14 @@ describe('buildSoldierReports', () => {
     expect(reports.map((report) => report.soldier.name)).toEqual(['דנה', 'אורי', 'בני'])
     expect(reports[0].company).toBe('א')
   })
+
+  it('gives כ"מ 2 the push-up score as the final score, with no finish number needed', () => {
+    const data = buildTestData()
+    data.soldiers[2] = { ...data.soldiers[2], gender: 'F', limitedFitnessLevel: 2, pushUps: 10 }
+    const report = buildSoldierReports(data).find((each) => each.soldier.name === 'בני')!
+    expect(report).toMatchObject({ pushUpsScore: 70, finalScore: 70, timingIssue: null })
+    expect(report.score).toMatchObject({ grade: 'pushUpsOnly', status: 'passed' })
+  })
 })
 
 describe('start group of a soldier', () => {

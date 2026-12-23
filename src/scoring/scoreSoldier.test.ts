@@ -118,4 +118,16 @@ describe('scoreSoldier statuses', () => {
     expect(pushUpsStatus(test, { ...soldierOf('M'), pushUps: 15 })).toBe('failed')
     expect(pushUpsStatus(test, { ...soldierOf('F'), pushUps: 5 })).toBe('failed')
   })
+
+  it('scores כ"מ 2 by push-ups alone, with or without a run', () => {
+    const limited = (gender: Gender, pushUps: number | null) => ({ ...soldierOf(gender, 2), pushUps })
+    expect(scoreSoldier(test, limited('F', 10), null)).toEqual({
+      runScore: null,
+      grade: 'pushUpsOnly',
+      status: 'passed',
+    })
+    expect(scoreSoldier(test, limited('M', 15), clockToSeconds('14:00')).status).toBe('failed')
+    expect(scoreSoldier(test, limited('M', 16), null).status).toBe('passed')
+    expect(scoreSoldier(test, limited('M', null), null).status).toBe('pending')
+  })
 })

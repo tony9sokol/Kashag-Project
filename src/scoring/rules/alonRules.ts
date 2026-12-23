@@ -166,6 +166,7 @@ export const ALON_RULES: RunRules = {
   prayingStartGroupId: 'מתפלל',
   limitedFitnessStartGroupIds: { 1: 'כ"מ 1' },
   walkingLimitedFitnessLevel: 1,
+  pushUpsOnlyLimitedFitnessLevel: 2,
   walkingAboveSeconds: clockToSeconds('50:00'),
   walkingPassUpToSeconds: clockToSeconds('1:06:00'),
   // Pass marks from the company's fitness plan (בה"ד 1, גדוד אלון).

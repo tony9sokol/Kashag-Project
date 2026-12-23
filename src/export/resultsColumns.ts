@@ -23,7 +23,14 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
   { header: 'מין', valueOf: ({ soldier }) => GENDER_LABELS[soldier.gender] },
   {
     header: 'סוג',
-    valueOf: ({ score }) => (score.grade === 'missing' ? null : score.grade === 'walking' ? 'הליכה' : 'ריצה'),
+    valueOf: ({ score }) =>
+      score.grade === 'missing'
+        ? null
+        : score.grade === 'walking'
+          ? 'הליכה'
+          : score.grade === 'pushUpsOnly'
+            ? 'כ"מ 2'
+            : 'ריצה',
   },
   {
     header: 'זמן',
@@ -97,6 +104,7 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
 // A combat soldier passes when the weighted score of all five exercises reaches the threshold.
 export function finalStatusLabel({ score, pushUps, combat }: SoldierReport): string {
   if (score.status === 'missingResults') return 'ממתין לזמן'
+  if (score.grade === 'pushUpsOnly' && score.status === 'pending') return 'ממתין לשכיבות'
   if (combat && score.status !== 'toReview') {
     if (combat.outcome === null)
       return `ממתין ל${combat.missing.map((event) => combatEventLabel(event, combat.track)).join(', ')}`

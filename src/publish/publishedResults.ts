@@ -55,7 +55,7 @@ export function buildCadetResults(testData: TestData): CadetResult[] {
   )
   const ranked = (gender: Gender) =>
     timed
-      .filter((report) => report.soldier.gender === gender && report.score.grade !== 'walking')
+      .filter((report) => report.soldier.gender === gender && !['walking', 'pushUpsOnly'].includes(report.score.grade))
       .sort((first, second) => first.runSeconds! - second.runSeconds!)
   const rankings = { M: ranked('M'), F: ranked('F') }
   return timed.map((report) => {
