@@ -80,7 +80,7 @@ export function addPhotoCompanySheet(
   })
   const rules = rulesOfTest(data.test)
   mergeHeading(sheet, 8, 2, 4, 'ספי מעבר', GRAY)
-  for (const [index, label] of ['מין', 'ריצה (דק׳:שנ׳)', 'שכיבות סמיכה (0–50)'].entries()) {
+  for (const [index, label] of ['מין', 'ריצה (00:00:00)', 'שכיבות סמיכה (0–50)'].entries()) {
     tableCell(sheet.getCell(9, index + 2), label, GRAY, true)
   }
   for (const [index, gender] of (['M', 'F'] as const).entries()) {

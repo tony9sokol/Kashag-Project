@@ -121,7 +121,7 @@ describe('buildResultsFile', () => {
     const statusCell = firstRow.getCell(headers.indexOf('סטטוס סופי') + 1)
     expect(firstRow.getCell(2).value).toBe('דנה כהן')
     expect(runCell.value).toEqual(new Date(Date.UTC(1899, 11, 30, 0, 12, 5)))
-    expect(runCell.numFmt).toBe('[mm]:ss')
+    expect(runCell.numFmt).toBe('hh:mm:ss')
     expect(headers).toEqual([
       'מספר',
       'שם',
@@ -195,7 +195,7 @@ describe('buildResultsFile', () => {
     expect(workbook.getWorksheet('הגדרות')?.getCell('A4').value).toBe('ז')
     expect(company.getCell('G15').alignment).toMatchObject({ horizontal: 'right' })
     expect(company.getCell('O15').alignment).toMatchObject({ horizontal: 'center' })
-    expect(company.getCell('N15').numFmt).toBe('[mm]:ss')
+    expect(company.getCell('N15').numFmt).toBe('hh:mm:ss')
     expect(company.getCell('N15').border.bottom?.style).toBe('thin')
     expect(company.getCell('F15').value).toBeNull()
     expect(company.getCell('S15').value).toBeNull()

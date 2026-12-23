@@ -100,7 +100,7 @@ describe('simple export', () => {
     expect(sheet.getRow(4).values).toEqual([undefined, 'שם מלא', 'צוות', 'פלוגה', 'זמן'])
     expect(sheet.getRow(5).values).toEqual([undefined, 'אורי לוי', '21', 'ב', expect.closeTo(650 / 86_400)])
     expect(sheet.getRow(6).values).toEqual([undefined, 'דנה כהן', '11', 'א', expect.closeTo(700 / 86_400)])
-    expect(sheet.getCell('D5').numFmt).toBe('[mm]:ss')
+    expect(sheet.getCell('D5').numFmt).toBe('hh:mm:ss')
     expect(sheet.rowCount).toBe(4 + timed.length)
     expect(timed).toHaveLength(2)
     expect(sheet.views[0]).toMatchObject({ rightToLeft: true, state: 'frozen', ySplit: 4 })
@@ -121,7 +121,7 @@ describe('simple export', () => {
       'חי"ר',
       expect.closeTo(700 / 86_400),
     ])
-    expect(sheet.getCell('F5').numFmt).toBe('[mm]:ss')
+    expect(sheet.getCell('F5').numFmt).toBe('hh:mm:ss')
   })
 
   it('adds a notes column after the time only when someone has notes', () => {
@@ -130,7 +130,7 @@ describe('simple export', () => {
     const sheet = workbookOf(testData)
     expect(sheet.getRow(4).values).toEqual([undefined, 'שם מלא', 'צוות', 'פלוגה', 'זמן', 'הערות'])
     expect(sheet.getCell('E5').value).toBe('פקטור 3')
-    expect(sheet.getCell('D5').numFmt).toBe('[mm]:ss')
+    expect(sheet.getCell('D5').numFmt).toBe('hh:mm:ss')
   })
 
   it('still makes a tidy file before anyone has a time', () => {

@@ -1,7 +1,9 @@
 import type { Cell, Worksheet } from 'exceljs'
 import type { Grade, ThresholdStatus } from '../scoring/types'
 
-export const DURATION_FORMAT = '[mm]:ss'
+// No brackets: the phone's spreadsheet viewer shows [hh] or [mm] as written. Run and walk times
+// stay under 24 hours, so plain hh:mm:ss shows them right.
+export const DURATION_FORMAT = 'hh:mm:ss'
 export const CLOCK_FORMAT = 'hh:mm:ss'
 export const PERCENT_FORMAT = '0%'
 
