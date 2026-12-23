@@ -5,9 +5,8 @@ import { secondsToFractionOfDay, toTimeOfDayFraction } from '../lib/timeFormatti
 import { rulesOfTest } from '../scoring/rules/rulesOfTest'
 import type { SoldierReport } from '../scoring/soldierReports'
 import { finalOutcome, finalStatusLabel, GENDER_LABELS } from './resultsColumns'
-import { applyPrintSetup, CLOCK_FORMAT, fillCell } from './sheetFormatting'
+import { applyPrintSetup, CLOCK_FORMAT, DURATION_FORMAT, fillCell } from './sheetFormatting'
 
-const DURATION = '[hh]:mm:ss'
 const GOLD = 'FFDDAE38'
 const GREEN = 'FF9DBB7B'
 const GRAY = 'FFD9D9D9'
@@ -81,7 +80,7 @@ export function addPhotoCompanySheet(
   })
   const rules = rulesOfTest(data.test)
   mergeHeading(sheet, 8, 2, 4, 'ספי מעבר', GRAY)
-  for (const [index, label] of ['מין', 'ריצה (00:00:00)', 'שכיבות סמיכה (0–50)'].entries()) {
+  for (const [index, label] of ['מין', 'ריצה (דק׳:שנ׳)', 'שכיבות סמיכה (0–50)'].entries()) {
     tableCell(sheet.getCell(9, index + 2), label, GRAY, true)
   }
   for (const [index, gender] of (['M', 'F'] as const).entries()) {
@@ -93,7 +92,7 @@ export function addPhotoCompanySheet(
       'FFF8D8CA',
       true,
     )
-    sheet.getCell(row, 3).numFmt = DURATION
+    sheet.getCell(row, 3).numFmt = DURATION_FORMAT
     tableCell(sheet.getCell(row, 4), rules.pushUpsPassFromByGender[gender], 'FFF8D8CA', true)
   }
   for (const [start, end, label] of [
@@ -142,7 +141,7 @@ export function addPhotoCompanySheet(
     row.getCell('M').value = finish ? toTimeOfDayFraction(finish.finishedAt) : null
     row.getCell('N').value = resultTime(report)
     for (const column of ['L', 'M']) row.getCell(column).numFmt = CLOCK_FORMAT
-    row.getCell('N').numFmt = DURATION
+    row.getCell('N').numFmt = DURATION_FORMAT
     if (score.status === 'passed' || score.status === 'failed') {
       row.getCell('O').value = score.status === 'passed' ? 'V' : 'X'
       fillCell(row.getCell('O'), score.status === 'passed' ? PASS : FAIL)
@@ -238,7 +237,7 @@ export function addPhotoListSheet(
           if (offset === 0) fillCell(cell, colors.get(soldier.teamId) ?? stripe(index))
           if (offset === 4) fillCell(cell, GENDER_FILL[soldier.gender])
           if (!missing && offset === 5) {
-            cell.numFmt = DURATION
+            cell.numFmt = DURATION_FORMAT
             fillCell(cell, excellent ? GOLD : 'FFF5B3B3')
           }
         })
