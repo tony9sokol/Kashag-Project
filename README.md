@@ -22,7 +22,7 @@ Built on the phone with ExcelJS and shared through the share sheet (download on 
 
 ### Scoring
 
-The rules are data in `src/scoring/rules/alonRules.ts`, taken from the Alon results sheet (tabs הגדרות and טבלאות הישג). They hold, per gender, the time limits for מצטיין / עובר / עובר סף, the step table of run time → score, the start groups (מתפלל, and כ"מ level 1) and the walking rules (כ"מ level 1 or slower than 50:00 is walking, which passes up to 1:06:00). Every new test stores a copy of the rules, so changing the file does not change the results of earlier tests. The final score is the run score alone. The results screen and the Excel export both use these rules through `src/scoring/scoreSoldier.ts`. `scoreSoldier.test.ts` checks the app against results the sheet calculated.
+The rules are data in `src/scoring/rules/alonRules.ts`, taken from the Alon results sheet (tabs הגדרות and טבלאות הישג). They hold, per gender, the time limits for מצטיין / עובר / עובר סף, the step table of run time → score, the start groups (מתפלל, and כ"מ level 1) and the walking rules (כ"מ level 1 or slower than 50:00 is walking, which passes up to 1:06:00). Every new test still stores a copy of the rules, but scoring always uses this version's tables (`rulesOfTest`): a phone running an older version once saved a copy with no women's push-up table. Staff pass from score 60 in run and push-ups (16 push-ups for men, 6 for women); in an opening test (סוג המבחן: פתיחה) from score 50 (17:10 and 12 push-ups for men, 21:20 and 3 for women). The final score is the run score alone. The results screen and the Excel export both use these rules through `src/scoring/scoreSoldier.ts`. `scoreSoldier.test.ts` checks the app against results the sheet calculated.
 
 ### Team login and sync
 

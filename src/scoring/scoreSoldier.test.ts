@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Gender, LimitedFitnessLevel, Soldier, Test } from '../db/schema'
 import { ALON_RULES } from './rules/alonRules'
 import { clockToSeconds, type RunRules } from './rules/runRules'
-import { pushUpsScore } from './pushUps'
+import { pushUpsScore, pushUpsStatus } from './pushUps'
 import { scoreSoldier } from './scoreSoldier'
 import type { Grade } from './types'
 
@@ -100,5 +100,22 @@ describe('scoreSoldier statuses', () => {
     const olderTest = { ...test, rules: olderRules }
     expect(scoreSoldier(olderTest, soldierOf('M'), clockToSeconds('16:45')).status).toBe('passed')
     expect(pushUpsScore(olderTest, { ...soldierOf('F'), pushUps: 3 })).toBe(50)
+  })
+
+  it('passes staff from score 50 in an opening test, 60 in middle and final tests', () => {
+    const opening: Test = { ...test, stage: 'start' }
+    expect(scoreSoldier(opening, soldierOf('M'), clockToSeconds('17:10'))).toMatchObject({
+      grade: 'pass',
+      runScore: 50,
+    })
+    expect(scoreSoldier(opening, soldierOf('M'), clockToSeconds('17:11')).status).toBe('failed')
+    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('17:10')).grade).toBe('thresholdPass')
+    expect(scoreSoldier(opening, soldierOf('F'), clockToSeconds('21:20')).grade).toBe('pass')
+    expect(pushUpsStatus(opening, { ...soldierOf('M'), pushUps: 12 })).toBe('passed')
+    expect(pushUpsStatus(opening, { ...soldierOf('M'), pushUps: 11 })).toBe('failed')
+    expect(pushUpsStatus(opening, { ...soldierOf('F'), pushUps: 3 })).toBe('passed')
+    expect(pushUpsStatus(opening, { ...soldierOf('F'), pushUps: 2 })).toBe('failed')
+    expect(pushUpsStatus(test, { ...soldierOf('M'), pushUps: 15 })).toBe('failed')
+    expect(pushUpsStatus(test, { ...soldierOf('F'), pushUps: 5 })).toBe('failed')
   })
 })

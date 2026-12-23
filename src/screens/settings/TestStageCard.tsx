@@ -7,7 +7,8 @@ const OPTIONS: Array<{ value: TestStage; label: string }> = [
   { value: 'end', label: 'אמצע / סוף' },
 ]
 
-// Which threshold combat soldiers are measured against in this test.
+// Which threshold this test measures against: combat tracks' start or end threshold, and the
+// staff pass mark.
 export function TestStageCard({ test, isReadOnly }: { test: Test; isReadOnly: boolean }) {
   const stage = testStageOf(test)
   return (
@@ -32,7 +33,7 @@ export function TestStageCard({ test, isReadOnly }: { test: Test; isReadOnly: bo
       </div>
       <p className="section-hint">
         לוחמים נמדדים מול סף {stage === 'start' ? 'ההתחלה' : 'הסיום'} של המסלול שלהם. מי שאין לו סוג תפקיד או גדוד גפן,
-        וכל מי שבגדוד אלון או ארז, נמדד כמטה: ריצה ושכיבות סמיכה.
+        וכל מי שבגדוד אלון או ארז, נמדד כמטה: ריצה ושכיבות סמיכה, עם ציון עובר {stage === 'start' ? '50' : '60'}.
       </p>
     </div>
   )
