@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Gender, LimitedFitnessLevel, Soldier, Test } from '../db/schema'
 import { ALON_RULES } from './rules/alonRules'
 import { clockToSeconds, type RunRules } from './rules/runRules'
+import { pushUpsScore } from './pushUps'
 import { scoreSoldier } from './scoreSoldier'
 import type { Grade } from './types'
 
@@ -86,16 +87,18 @@ describe('scoreSoldier statuses', () => {
     expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('1:06:01')).status).toBe('failed')
   })
 
-  it('uses the rules stored on the test', () => {
-    const stricterRules: RunRules = {
+  it('scores by the current tables, not an older copy saved on the test', () => {
+    // A test made by an older version of the app has no women's push-up table.
+    const olderRules: RunRules = {
       ...ALON_RULES,
+      pushUpsScoreStepsByGender: { M: ALON_RULES.pushUpsScoreStepsByGender.M },
       thresholdsByGender: {
         ...ALON_RULES.thresholdsByGender,
         M: { ...ALON_RULES.thresholdsByGender.M, thresholdPassUpToSeconds: clockToSeconds('16:30') },
       },
     }
-    const stricterTest = { ...test, rules: stricterRules }
-    expect(scoreSoldier(stricterTest, soldierOf('M'), clockToSeconds('16:45')).status).toBe('failed')
-    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('16:45')).status).toBe('passed')
+    const olderTest = { ...test, rules: olderRules }
+    expect(scoreSoldier(olderTest, soldierOf('M'), clockToSeconds('16:45')).status).toBe('passed')
+    expect(pushUpsScore(olderTest, { ...soldierOf('F'), pushUps: 3 })).toBe(50)
   })
 })
