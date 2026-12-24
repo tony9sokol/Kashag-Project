@@ -1,5 +1,5 @@
 export type RosterField =
-  'name' | 'teamName' | 'company' | 'genderText' | 'prayingText' | 'limitedFitnessText' | 'battalionText' | 'roleText'
+  'name' | 'teamName' | 'company' | 'genderText' | 'prayingText' | 'limitedFitnessText' | 'battalionText' | 'levelText'
 
 interface RosterColumn {
   field: RosterField
@@ -68,17 +68,17 @@ export const ROSTER_COLUMNS: RosterColumn[] = [
     explanation: 'לא חובה. אלון וארז נמדדים כמטה, גפן כמובחר ב׳',
   },
   {
-    field: 'roleText',
-    header: 'סוג תפקיד',
-    alternativeHeaders: ['תפקיד', 'סיווג'],
+    field: 'levelText',
+    header: 'רמת מבחן',
+    alternativeHeaders: ['רמה'],
     isRequired: false,
-    width: 14,
-    explanation: 'לא חובה: חי"ר, מיוחדות, שריון+הנדסה או יהלום/עוקץ. ריק למטה. באלון, ארז וגפן לא נחשב',
+    width: 12,
+    explanation: 'לא חובה: בנים 1, 2 או 3, בנות 1 או 2. ריק למטה. באלון, ארז וגפן לא נחשב',
   },
 ]
 
 export const TEMPLATE_EXAMPLE_ROWS = [
   ['ישראל ישראלי', '11', 'א', 'בן', '', '', '', ''],
   ['נועה כהן', '12', 'א', 'בת', '', '2', '', ''],
-  ['דוד לוי', '21', 'ב', 'בן', 'כן', '', 'רימון', 'חי"ר'],
+  ['דוד לוי', '21', 'ב', 'בן', 'כן', '', 'רימון', '2'],
 ]

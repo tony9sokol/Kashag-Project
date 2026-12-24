@@ -45,6 +45,17 @@ export function findCombatTrack(soldier: Soldier, stage: TestStage): CombatTrack
   const pick = (start: CombatTrack, end: CombatTrack) => (stage === 'start' ? start : end)
   if (soldier.battalion && STAFF_BATTALIONS.includes(soldier.battalion)) return null
   if (soldier.battalion === 'גפן') return COMBAT_TRACKS.selectB
+  const level = soldier.testLevel
+  if (level) {
+    if (soldier.gender === 'F')
+      return level === 1
+        ? pick(COMBAT_TRACKS.womenAdapted1, COMBAT_TRACKS.womenManeuver)
+        : pick(COMBAT_TRACKS.womenAdapted2Prep, COMBAT_TRACKS.womenAdaptedD)
+    if (level === 3) return pick(COMBAT_TRACKS.advancedB, COMBAT_TRACKS.advancedCManeuver)
+    if (level === 2) return pick(COMBAT_TRACKS.advancedD, COMBAT_TRACKS.selectAManeuver)
+    return pick(COMBAT_TRACKS.selectAManeuver, COMBAT_TRACKS.selectB)
+  }
+  // Soldiers entered before test levels have a role.
   const role = soldier.roleType
   if (!role) return null
   if (role === 'יהלום/עוקץ') return pick(COMBAT_TRACKS.womenAdapted1, COMBAT_TRACKS.womenManeuver)

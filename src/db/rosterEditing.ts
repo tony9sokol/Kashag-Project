@@ -1,6 +1,6 @@
 import { findTeam } from './teamIdentity'
 import { createId, database } from './database'
-import type { Battalion, Gender, LimitedFitnessLevel, RoleType, Soldier } from './schema'
+import type { Battalion, Gender, LimitedFitnessLevel, Soldier, TestLevel } from './schema'
 import { normalizeSoldierName } from './soldiersRepository'
 
 export interface ManualSoldierInput {
@@ -11,7 +11,7 @@ export interface ManualSoldierInput {
   isPraying: boolean
   limitedFitnessLevel: LimitedFitnessLevel | null
   battalion: Battalion | null
-  roleType: RoleType | null
+  testLevel: TestLevel | null
   notes: string
 }
 
@@ -51,7 +51,7 @@ export async function addSoldierManually(testId: string, input: ManualSoldierInp
       isPraying: input.isPraying,
       limitedFitnessLevel: input.limitedFitnessLevel,
       battalion: input.battalion,
-      roleType: input.roleType,
+      testLevel: input.testLevel,
       notes: cleanNotes(input.notes),
       updatedAt: Date.now(),
     }
@@ -73,7 +73,7 @@ export interface QuickSoldierInput {
   gender: Gender
   startWaveId: string
   battalion: Battalion | null
-  roleType: RoleType | null
+  testLevel: TestLevel | null
   notes: string
   // Optional: without a team the runner goes in ללא צוות, of their company if given.
   teamName?: string
@@ -112,7 +112,7 @@ export async function addQuickSoldier(testId: string, input: QuickSoldierInput):
       isPraying: false,
       limitedFitnessLevel: null,
       battalion: input.battalion,
-      roleType: input.roleType,
+      testLevel: input.testLevel,
       notes: cleanNotes(input.notes),
       startWaveId: input.startWaveId,
       updatedAt: Date.now(),

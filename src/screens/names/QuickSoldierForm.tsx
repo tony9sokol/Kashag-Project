@@ -1,10 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { FieldMessage } from '../../components/FieldMessage'
-import { RoleTypeField } from '../../components/RoleTypeField'
-import { allowedRoleType } from '../../db/soldierValidation'
+import { TestLevelField } from '../../components/TestLevelField'
+import { allowedTestLevel } from '../../db/soldierValidation'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
 import { addQuickSoldier, QUICK_COMPANY, QUICK_TEAM_NAME } from '../../db/rosterEditing'
-import { BATTALIONS, type Battalion, type Gender, type RoleType, type TestData } from '../../db/schema'
+import { BATTALIONS, type Battalion, type Gender, type TestLevel, type TestData } from '../../db/schema'
 import { assignBib } from '../../db/soldiersRepository'
 import { getActiveWaves } from '../../db/timerSelectors'
 import { findOnlyTeamNamed } from '../../db/teamIdentity'
@@ -32,7 +32,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
   const [teamName, setTeamName] = useState('')
   const [typedCompany, setTypedCompany] = useState<string | null>(null)
   const [battalion, setBattalion] = useState<Battalion | null>(null)
-  const [roleType, setRoleType] = useState<RoleType | null>(null)
+  const [testLevel, setTestLevel] = useState<TestLevel | null>(null)
   const [notes, setNotes] = useState('')
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [isSaving, setIsSaving] = useState(false)
@@ -67,7 +67,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
       teamName,
       company,
       battalion,
-      roleType: allowedRoleType(battalion, roleType),
+      testLevel: allowedTestLevel(battalion, gender, testLevel),
       notes,
     })
     if (!result.soldier) {
@@ -199,7 +199,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
             ))}
           </select>
         </label>
-        <RoleTypeField battalion={battalion} value={roleType} onChange={setRoleType} />
+        <TestLevelField battalion={battalion} gender={gender} value={testLevel} onChange={setTestLevel} />
       </div>
 
       <label className="form-field">

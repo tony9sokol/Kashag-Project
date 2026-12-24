@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Gender, RoleType, Soldier, Test } from '../../db/schema'
+import { ROLE_TYPES, type Gender, type RoleType, type Soldier, type Test } from '../../db/schema'
+import { testLevelOf } from '../../db/soldierValidation'
 import { clockToSeconds } from '../rules/runRules'
 import { COMBAT_TRACKS, findCombatTrack } from './combatTracks'
 import { buildCombatReport, weightedScore } from './scoreCombat'
@@ -215,5 +216,30 @@ describe('findCombatTrack', () => {
     expect(report.missing).toEqual(['press', 'trapBar', 'sprint'])
     expect(report.finalScore).toBeNull()
     expect(report.outcome).toBeNull()
+  })
+})
+
+describe('combat track by test level', () => {
+  const at = (gender: 'M' | 'F', testLevel: 1 | 2 | 3) =>
+    (['start', 'end'] as const).map(
+      (stage) => findCombatTrack({ gender, testLevel, battalion: null } as Soldier, stage)?.id,
+    )
+  it('matches the track of the role each level stands for', () => {
+    expect(at('M', 1)).toEqual(['select-a-maneuver', 'select-b'])
+    expect(at('M', 2)).toEqual(['advanced-d', 'select-a-maneuver'])
+    expect(at('M', 3)).toEqual(['advanced-b', 'advanced-c-maneuver'])
+    expect(at('F', 1)).toEqual(['women-adapted-1', 'women-maneuver'])
+    expect(at('F', 2)).toEqual(['women-adapted-2-prep', 'women-adapted-d'])
+  })
+
+  it('gives a soldier entered with a role the same track as the level shown for them', () => {
+    for (const gender of ['M', 'F'] as const)
+      for (const roleType of ROLE_TYPES) {
+        if (gender === 'M' && roleType === 'יהלום/עוקץ') continue
+        const byRole = { gender, roleType, battalion: null } as Soldier
+        const byLevel = { gender, testLevel: testLevelOf(byRole), battalion: null } as Soldier
+        for (const stage of ['start', 'end'] as const)
+          expect(findCombatTrack(byLevel, stage)).toBe(findCombatTrack(byRole, stage))
+      }
   })
 })

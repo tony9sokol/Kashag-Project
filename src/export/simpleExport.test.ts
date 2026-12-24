@@ -106,21 +106,13 @@ describe('simple export', () => {
     expect(sheet.views[0]).toMatchObject({ rightToLeft: true, state: 'frozen', ySplit: 4 })
   })
 
-  it('adds battalion and role columns only when someone has them', () => {
+  it('adds battalion and test level columns only when someone has them', () => {
     const testData = buildTestData()
-    testData.soldiers[0] = { ...testData.soldiers[0], battalion: 'דקל', roleType: 'חי"ר' }
+    testData.soldiers[0] = { ...testData.soldiers[0], battalion: 'דקל', testLevel: 2 }
     const sheet = workbookOf(testData)
-    expect(sheet.getRow(4).values).toEqual([undefined, 'שם מלא', 'צוות', 'פלוגה', 'גדוד', 'סוג תפקיד', 'זמן'])
+    expect(sheet.getRow(4).values).toEqual([undefined, 'שם מלא', 'צוות', 'פלוגה', 'גדוד', 'רמת מבחן', 'זמן'])
     expect(sheet.getRow(5).values).toEqual([undefined, 'אורי לוי', '21', 'ב', '', '', expect.closeTo(650 / 86_400)])
-    expect(sheet.getRow(6).values).toEqual([
-      undefined,
-      'דנה כהן',
-      '11',
-      'א',
-      'דקל',
-      'חי"ר',
-      expect.closeTo(700 / 86_400),
-    ])
+    expect(sheet.getRow(6).values).toEqual([undefined, 'דנה כהן', '11', 'א', 'דקל', 2, expect.closeTo(700 / 86_400)])
     expect(sheet.getCell('F5').numFmt).toBe('hh:mm:ss')
   })
 

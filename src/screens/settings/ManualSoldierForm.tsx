@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { FieldMessage } from '../../components/FieldMessage'
-import { RoleTypeField } from '../../components/RoleTypeField'
-import { allowedRoleType } from '../../db/soldierValidation'
+import { TestLevelField } from '../../components/TestLevelField'
+import { allowedTestLevel } from '../../db/soldierValidation'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
 import { addSoldierManually } from '../../db/rosterEditing'
 import {
@@ -9,7 +9,7 @@ import {
   type Battalion,
   type Gender,
   type LimitedFitnessLevel,
-  type RoleType,
+  type TestLevel,
   type TestData,
 } from '../../db/schema'
 import { findOnlyTeamNamed, findTeam } from '../../db/teamIdentity'
@@ -40,7 +40,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
   const [isPraying, setIsPraying] = useState(false)
   const [limitedFitnessLevel, setLimitedFitnessLevel] = useState<LimitedFitnessLevel | null>(null)
   const [battalion, setBattalion] = useState<Battalion | null>(null)
-  const [roleType, setRoleType] = useState<RoleType | null>(null)
+  const [testLevel, setTestLevel] = useState<TestLevel | null>(null)
   const [notes, setNotes] = useState('')
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [isSaving, setIsSaving] = useState(false)
@@ -86,7 +86,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
       isPraying,
       limitedFitnessLevel,
       battalion: teamBattalion,
-      roleType: allowedRoleType(teamBattalion, roleType),
+      testLevel: allowedTestLevel(teamBattalion, gender!, testLevel),
       notes,
     })
     setIsSaving(false)
@@ -100,7 +100,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
     // role and marks do not.
     setName('')
     setGender(null)
-    setRoleType(null)
+    setTestLevel(null)
     setNotes('')
     setIsPraying(false)
     setLimitedFitnessLevel(null)
@@ -275,7 +275,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
             ))}
           </select>
         </label>
-        <RoleTypeField battalion={teamBattalion} value={roleType} onChange={setRoleType} />
+        <TestLevelField battalion={teamBattalion} gender={gender} value={testLevel} onChange={setTestLevel} />
       </div>
 
       <label className="form-field">

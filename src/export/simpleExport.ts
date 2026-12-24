@@ -1,6 +1,7 @@
 import type { Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { getFirstStartTime } from '../db/timerSelectors'
+import { testLevelOf } from '../db/soldierValidation'
 import { shareOrDownload } from '../lib/shareOrDownload'
 import { formatDayMonthYear, secondsToFractionOfDay } from '../lib/timeFormatting'
 import { buildSoldierReports, type SoldierReport } from '../scoring/soldierReports'
@@ -32,7 +33,11 @@ const BATTALION_COLUMN: SimpleColumn = {
   width: 10,
   valueOf: (report) => report.soldier.battalion ?? '',
 }
-const ROLE_COLUMN: SimpleColumn = { header: 'סוג תפקיד', width: 14, valueOf: (report) => report.soldier.roleType ?? '' }
+const LEVEL_COLUMN: SimpleColumn = {
+  header: 'רמת מבחן',
+  width: 10,
+  valueOf: (report) => testLevelOf(report.soldier) ?? '',
+}
 const NOTES_COLUMN: SimpleColumn = {
   header: 'הערות',
   width: 32,
@@ -97,17 +102,17 @@ export function fillSimpleWorkbook(workbook: Workbook, testData: TestData, testD
     sheet.autoFilter = { from: { row: HEADER_ROW, column: 1 }, to: { row: HEADER_ROW, column: columns.length } }
 }
 
-// Battalion, role and notes are optional, so their columns appear only when someone has them.
+// Battalion, test level and notes are optional, so their columns appear only when someone has them.
 function chooseColumns(reports: TimedReport[]): SimpleColumn[] {
   const hasBattalion = reports.some((report) => report.soldier.battalion)
-  const hasRole = reports.some((report) => report.soldier.roleType)
+  const hasLevel = reports.some((report) => testLevelOf(report.soldier))
   const hasNotes = reports.some((report) => report.soldier.notes)
   return [
     NAME_COLUMN,
     TEAM_COLUMN,
     COMPANY_COLUMN,
     ...(hasBattalion ? [BATTALION_COLUMN] : []),
-    ...(hasRole ? [ROLE_COLUMN] : []),
+    ...(hasLevel ? [LEVEL_COLUMN] : []),
     TIME_COLUMN,
     // Notes last: they can be long, and the time stays next to the name's details.
     ...(hasNotes ? [NOTES_COLUMN] : []),

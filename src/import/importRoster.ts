@@ -2,11 +2,12 @@ import { createId, database } from '../db/database'
 import type { Soldier, Team } from '../db/schema'
 import {
   allowedRoleType,
+  allowedTestLevel,
   parseBattalion,
   parseGender,
   parseLimitedFitnessLevel,
   parsePraying,
-  parseRoleType,
+  parseTestLevel,
 } from '../db/soldierValidation'
 import { normalizeSoldierName } from '../db/soldiersRepository'
 import { getActiveWaves } from '../db/timerSelectors'
@@ -67,18 +68,22 @@ function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: 
   const { values } = row
   // Empty battalion or role cells (or no such columns) keep what was entered before.
   const battalion = knownOrNull(parseBattalion(values.battalionText)) ?? existing?.battalion ?? null
+  const gender = parseGender(values.genderText) ?? 'M'
+  const level = knownOrNull(parseTestLevel(values.levelText))
   return {
     id: existing?.id ?? createId(),
     testId,
     bib: existing?.bib ?? null,
     name: normalizeSoldierName(values.name),
     teamId: findTeam(teams, teamKeyOfRow(row))?.id ?? '',
-    gender: parseGender(values.genderText) ?? 'M',
+    gender,
     isPraying: parsePraying(values.prayingText),
     limitedFitnessLevel: parseLimitedFitnessLevel(values.limitedFitnessText),
     battalion,
-    // אלון and ארז are staff and גפן מובחר ב׳, whatever role the list gives.
-    roleType: allowedRoleType(battalion, knownOrNull(parseRoleType(values.roleText)) ?? existing?.roleType ?? null),
+    // אלון and ארז are staff and גפן מובחר ב׳, whatever level the list gives. A soldier entered
+    // with a role before levels keeps it until the list gives a level.
+    testLevel: allowedTestLevel(battalion, gender, level ?? existing?.testLevel ?? null),
+    roleType: level ? null : allowedRoleType(battalion, existing?.roleType ?? null),
     // Results recorded before a new list keep their soldier.
     pushUps: existing?.pushUps ?? null,
     isPushUpsExempt: existing?.isPushUpsExempt ?? false,

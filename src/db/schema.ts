@@ -44,6 +44,9 @@ export interface Soldier {
   limitedFitnessLevel: LimitedFitnessLevel | null
   // Optional details entered by hand; soldiers from a file or saved before have none.
   battalion?: Battalion | null
+  // The combat test level (רמת מבחן) instead of a role, so lists do not show roles. Soldiers
+  // entered before it have roleType instead, which is still read.
+  testLevel?: TestLevel | null
   roleType?: RoleType | null
   // Free text such as a פקטור, entered by hand.
   notes?: string | null
@@ -74,6 +77,10 @@ export const STAFF_BATTALIONS: readonly Battalion[] = ['אלון', 'ארז']
 
 export const ROLE_TYPES = ['חי"ר', 'מיוחדות', 'שריון+הנדסה', 'יהלום/עוקץ'] as const
 export type RoleType = (typeof ROLE_TYPES)[number]
+
+// Men: 1 מיוחדות, 2 חי"ר, 3 שריון+הנדסה. Women: 1 יהלום/עוקץ, 2 any other combat role.
+export const TEST_LEVELS = [1, 2, 3] as const
+export type TestLevel = (typeof TEST_LEVELS)[number]
 
 export interface StartWave {
   id: string

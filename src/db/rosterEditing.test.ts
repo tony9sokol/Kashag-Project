@@ -11,7 +11,7 @@ const dana: ManualSoldierInput = {
   isPraying: false,
   limitedFitnessLevel: null,
   battalion: null,
-  roleType: null,
+  testLevel: null,
   notes: '',
 }
 
@@ -61,13 +61,13 @@ describe('addSoldierManually', () => {
 describe('battalion and role', () => {
   it('saves the optional battalion and role', async () => {
     const testId = await newTest()
-    const { soldier } = await addSoldierManually(testId, { ...dana, battalion: 'רימון', roleType: 'מיוחדות' })
-    expect(await database.soldiers.get(soldier!.id)).toMatchObject({ battalion: 'רימון', roleType: 'מיוחדות' })
+    const { soldier } = await addSoldierManually(testId, { ...dana, battalion: 'רימון', testLevel: 1 })
+    expect(await database.soldiers.get(soldier!.id)).toMatchObject({ battalion: 'רימון', testLevel: 1 })
   })
 
   it('keeps them when a file updates the list', async () => {
     const testId = await newTest()
-    const { soldier } = await addSoldierManually(testId, { ...dana, battalion: 'רימון', roleType: 'חי"ר' })
+    const { soldier } = await addSoldierManually(testId, { ...dana, battalion: 'רימון', testLevel: 2 })
     const { buildRosterPreview } = await import('../import/validateRosterRows')
     const { replaceRoster } = await import('../import/importRoster')
     const preview = buildRosterPreview([
@@ -76,7 +76,7 @@ describe('battalion and role', () => {
     ])
     if (!preview.isReadable) throw new Error('unreadable')
     await replaceRoster(testId, preview.rows)
-    expect(await database.soldiers.get(soldier!.id)).toMatchObject({ battalion: 'רימון', roleType: 'חי"ר' })
+    expect(await database.soldiers.get(soldier!.id)).toMatchObject({ battalion: 'רימון', testLevel: 2 })
   })
 })
 
@@ -86,7 +86,7 @@ describe('addQuickSoldier', () => {
     gender: 'F' as const,
     startWaveId: 'wave-2',
     battalion: null,
-    roleType: null,
+    testLevel: null,
     notes: '',
   }
 
@@ -125,7 +125,7 @@ describe('notes', () => {
       gender: 'F',
       startWaveId: 'wave-1',
       battalion: null,
-      roleType: null,
+      testLevel: null,
       notes: 'פקטור 2',
     })
     expect(soldier?.notes).toBe('פקטור 2')
@@ -146,7 +146,7 @@ describe('removeSoldier', () => {
       gender: 'F' as const,
       startWaveId: 'wave-2',
       battalion: null,
-      roleType: null,
+      testLevel: null,
       notes: '',
     }
     const testId = await newTest()

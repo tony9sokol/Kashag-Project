@@ -3,11 +3,13 @@ import {
   BATTALIONS,
   ROLE_TYPES,
   STAFF_BATTALIONS,
+  TEST_LEVELS,
   type Battalion,
   type Gender,
   type LimitedFitnessLevel,
   type RoleType,
   type Soldier,
+  type TestLevel,
 } from './schema'
 
 export const START_GROUP_IDS = ALON_RULES.startGroups.map((group) => group.id)
@@ -51,7 +53,8 @@ export function describeSoldierMarks(soldier: Soldier): string[] {
 
 // The optional details entered by hand, for showing next to a soldier's name.
 export function describeSoldierDetails(soldier: Soldier): string[] {
-  return [soldier.battalion ? `גדוד ${soldier.battalion}` : null, soldier.roleType ?? null].filter(
+  const level = testLevelOf(soldier)
+  return [soldier.battalion ? `גדוד ${soldier.battalion}` : null, level ? `רמה ${level}` : null].filter(
     (detail): detail is string => detail !== null,
   )
 }
@@ -89,6 +92,41 @@ export function roleTypesOf(battalion: Battalion | null | undefined): readonly R
 // The role a soldier keeps in this battalion: none where the battalion settles it.
 export function allowedRoleType(battalion: Battalion | null | undefined, roleType: RoleType | null | undefined) {
   return roleType && roleTypesOf(battalion).includes(roleType) ? roleType : null
+}
+
+// Women have two levels (1 יהלום/עוקץ, 2 any other combat role), men three; none where the
+// battalion settles the track.
+export function testLevelsOf(battalion: Battalion | null | undefined, gender: Gender | null): readonly TestLevel[] {
+  if (battalionRoleNote(battalion)) return []
+  return gender === 'F' ? [1, 2] : TEST_LEVELS
+}
+
+export function allowedTestLevel(
+  battalion: Battalion | null | undefined,
+  gender: Gender,
+  level: TestLevel | null | undefined,
+): TestLevel | null {
+  return level && testLevelsOf(battalion, gender).includes(level) ? level : null
+}
+
+const LEVEL_OF_ROLE: Record<Gender, Record<RoleType, TestLevel>> = {
+  M: { מיוחדות: 1, 'חי"ר': 2, 'שריון+הנדסה': 3, 'יהלום/עוקץ': 1 },
+  F: { מיוחדות: 2, 'חי"ר': 2, 'שריון+הנדסה': 2, 'יהלום/עוקץ': 1 },
+}
+
+// The level to show and to edit, also for a soldier entered with a role before levels.
+export function testLevelOf(
+  soldier: Pick<Soldier, 'testLevel' | 'roleType' | 'gender' | 'battalion'>,
+): TestLevel | null {
+  if (battalionRoleNote(soldier.battalion)) return null
+  if (soldier.testLevel) return soldier.testLevel
+  return soldier.roleType ? LEVEL_OF_ROLE[soldier.gender][soldier.roleType] : null
+}
+
+export function parseTestLevel(text: string): TestLevel | null | 'unknown' {
+  const normalized = normalizeText(text).replace(/^רמה /, '')
+  if (normalized === '' || normalized === 'מטה') return null
+  return TEST_LEVELS.find((level) => normalized === String(level)) ?? 'unknown'
 }
 
 export function parseBattalion(text: string): Battalion | null | 'unknown' {

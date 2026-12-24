@@ -32,7 +32,7 @@ export function TestStageCard({ test, isReadOnly }: { test: Test; isReadOnly: bo
         </div>
       </div>
       <p className="section-hint">
-        לוחמים נמדדים מול סף {stage === 'start' ? 'ההתחלה' : 'הסיום'} של המסלול שלהם. מי שאין לו סוג תפקיד או גדוד גפן,
+        לוחמים נמדדים מול סף {stage === 'start' ? 'ההתחלה' : 'הסיום'} של המסלול שלהם. מי שאין לו רמת מבחן או גדוד גפן,
         וכל מי שבגדוד אלון או ארז, נמדד כמטה: ריצה ושכיבות סמיכה, עם ציון עובר {stage === 'start' ? '50' : '60'}.
       </p>
     </div>

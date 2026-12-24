@@ -107,31 +107,34 @@ describe('replaceRoster', () => {
     ])
   })
 
-  it('reads battalion and role, and keeps results recorded before a new list', async () => {
+  it('reads battalion and test level, and keeps results recorded before a new list', async () => {
     const { testId, teams } = await createTestWithTeams({ א: ['11'] })
     const danaId = await registerSoldier(testId, teams[0], 'דנה כהן', 4, 'F')
     await database.soldiers.update(danaId, { pushUps: 12, pullUps: 6, roleType: 'מיוחדות' })
-    const header = [...HEADER, 'גדוד', 'סוג תפקיד']
+    const header = [...HEADER, 'גדוד', 'רמת מבחן']
     const rows = readableRows([
       header,
       ['דנה כהן', '11', 'א', 'בת', '', '', '', ''],
       ['אורי לוי', '11', 'א', 'בן', '', '', 'גפן', ''],
-      ['גיל בר', '11', 'א', 'בן', '', '', 'רימון', 'חיר'],
-      ['נוי טל', '11', 'א', 'בת', '', '', '', 'עוקץ'],
-      ['רון שגיא', '11', 'א', 'בן', '', '', 'ארז', 'חיר'],
+      ['גיל בר', '11', 'א', 'בן', '', '', 'רימון', '2'],
+      ['נוי טל', '11', 'א', 'בת', '', '', '', 'רמה 1'],
+      ['רון שגיא', '11', 'א', 'בן', '', '', 'ארז', '3'],
     ])
     await replaceRoster(testId, rows)
     const saved = await database.soldiers.where('testId').equals(testId).toArray()
     const byName = Object.fromEntries(saved.map((soldier) => [soldier.name, soldier]))
-    expect(byName['דנה כהן']).toMatchObject({ bib: 4, pushUps: 12, pullUps: 6, roleType: 'מיוחדות' })
-    expect(byName['אורי לוי']).toMatchObject({ battalion: 'גפן', roleType: null })
-    expect(byName['גיל בר']).toMatchObject({ battalion: 'רימון', roleType: 'חי"ר' })
-    expect(byName['נוי טל']).toMatchObject({ roleType: 'יהלום/עוקץ' })
-    // ארז has no combat soldiers: the role in the list does not count.
-    expect(byName['רון שגיא']).toMatchObject({ battalion: 'ארז', roleType: null })
+    // A soldier entered with a role before levels keeps it while the list gives no level.
+    expect(byName['דנה כהן']).toMatchObject({ bib: 4, pushUps: 12, pullUps: 6, roleType: 'מיוחדות', testLevel: null })
+    expect(byName['אורי לוי']).toMatchObject({ battalion: 'גפן', testLevel: null })
+    expect(byName['גיל בר']).toMatchObject({ battalion: 'רימון', testLevel: 2 })
+    expect(byName['נוי טל']).toMatchObject({ testLevel: 1 })
+    // ארז has no combat soldiers: the level in the list does not count.
+    expect(byName['רון שגיא']).toMatchObject({ battalion: 'ארז', testLevel: null })
 
-    const wrong = buildRosterPreview([header, ['טל לוי', '11', 'א', 'בן', '', '', '', 'טייס']])
-    expect(wrong.isReadable && wrong.rows[0].errors.join()).toContain('סוג תפקיד')
+    const wrong = buildRosterPreview([header, ['טל לוי', '11', 'א', 'בן', '', '', '', 'חי"ר']])
+    expect(wrong.isReadable && wrong.rows[0].errors.join()).toContain('רמת מבחן')
+    const womanAtThree = buildRosterPreview([header, ['נוי טל', '11', 'א', 'בת', '', '', '', '3']])
+    expect(womanAtThree.isReadable && womanAtThree.rows[0].errors.join()).toContain('רמת מבחן לבנות')
   })
 
   it('builds the teams and companies from the file', async () => {

@@ -62,43 +62,56 @@ describe('ManualSoldierForm', () => {
     ])
   })
 
-  it('saves the optional battalion and role and shows them in the list', async () => {
+  it('saves the optional battalion and test level and shows them in the list', async () => {
     const testId = await openSettingsOfNewTest()
     const form = fillSoldier('דנה כהן', '11', 'א')
     fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
     fireEvent.change(within(form).getByLabelText('גדוד (לא חובה)'), { target: { value: 'הדס' } })
-    fireEvent.change(within(form).getByLabelText('סוג תפקיד (לא חובה)'), { target: { value: 'שריון+הנדסה' } })
+    fireEvent.change(within(form).getByLabelText('רמת מבחן (לא חובה)'), { target: { value: '2' } })
     fireEvent.change(within(form).getByLabelText('הערות (לא חובה)'), { target: { value: 'פקטור 3' } })
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
 
     const roster = await screen.findByRole('list', { name: 'רשומים' })
-    expect(await within(roster).findByText(/גדוד הדס · שריון\+הנדסה/)).toBeInTheDocument()
+    expect(await within(roster).findByText(/גדוד הדס · רמה 2/)).toBeInTheDocument()
     expect(within(roster).getByText('פקטור 3')).toBeInTheDocument()
     const [soldier] = await database.soldiers.where('testId').equals(testId).toArray()
-    expect(soldier).toMatchObject({ battalion: 'הדס', roleType: 'שריון+הנדסה', notes: 'פקטור 3' })
+    expect(soldier).toMatchObject({ battalion: 'הדס', testLevel: 2, notes: 'פקטור 3' })
     expect(within(form).getByLabelText('הערות (לא חובה)')).toHaveValue('')
-    // The battalion stays for the next soldier, the role starts empty again.
+    // The battalion stays for the next soldier, the level starts empty again.
     expect(within(form).getByLabelText('גדוד (לא חובה)')).toHaveValue('הדס')
-    expect(within(form).getByLabelText('סוג תפקיד (לא חובה)')).toHaveValue('')
+    expect(within(form).getByLabelText('רמת מבחן (לא חובה)')).toHaveValue('')
+  })
+
+  it('offers women levels 1 and 2 and men 1 to 3', async () => {
+    await openSettingsOfNewTest()
+    const form = fillSoldier('נוי טל', '11', 'א')
+    const levels = () =>
+      within(within(form).getByLabelText('רמת מבחן (לא חובה)'))
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+    fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
+    expect(levels()).toEqual(['ללא (מטה)', 'רמה 1', 'רמה 2'])
+    fireEvent.click(within(form).getByRole('radio', { name: 'בן' }))
+    expect(levels()).toEqual(['ללא (מטה)', 'רמה 1', 'רמה 2', 'רמה 3'])
   })
 
   it('lets the battalion settle the role: אלון and ארז are staff, גפן מובחר ב׳', async () => {
     const testId = await openSettingsOfNewTest()
     const form = fillSoldier('אורי לוי', '11', 'א')
     fireEvent.click(within(form).getByRole('radio', { name: 'בן' }))
-    fireEvent.change(within(form).getByLabelText('סוג תפקיד (לא חובה)'), { target: { value: 'חי"ר' } })
+    fireEvent.change(within(form).getByLabelText('רמת מבחן (לא חובה)'), { target: { value: '2' } })
     fireEvent.change(within(form).getByLabelText('גדוד (לא חובה)'), { target: { value: 'אלון' } })
-    const role = within(form).getByLabelText('סוג תפקיד (לא חובה)')
+    const role = within(form).getByLabelText('רמת מבחן (לא חובה)')
     expect(role).toBeDisabled()
     expect(role).toHaveDisplayValue('מטה, לפי הגדוד')
     fireEvent.change(within(form).getByLabelText('גדוד (לא חובה)'), { target: { value: 'גפן' } })
-    expect(within(form).getByLabelText('סוג תפקיד (לא חובה)')).toHaveDisplayValue('מובחר ב׳, לפי הגדוד')
+    expect(within(form).getByLabelText('רמת מבחן (לא חובה)')).toHaveDisplayValue('מובחר ב׳, לפי הגדוד')
     fireEvent.change(within(form).getByLabelText('גדוד (לא חובה)'), { target: { value: 'ארז' } })
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
 
     await within(form).findByRole('status')
     const [soldier] = await database.soldiers.where('testId').equals(testId).toArray()
-    expect(soldier).toMatchObject({ battalion: 'ארז', roleType: null })
+    expect(soldier).toMatchObject({ battalion: 'ארז', testLevel: null })
   })
 
   it('suggests the company of a known team number, and lets it be changed', async () => {
