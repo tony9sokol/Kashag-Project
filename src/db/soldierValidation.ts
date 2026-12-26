@@ -37,18 +37,32 @@ export function parsePraying(text: string): boolean {
   return PRAYING_WORDS.includes(normalizeText(text))
 }
 
+// "1+0" and "2+0": the כ"מ level, and exempt from push-ups (1+0 only walks, 2+0 does nothing).
+function splitLimitedFitnessText(text: string): { level: string; isPushUpsExempt: boolean } {
+  const normalized = normalizeText(text).replace(/\s*\+\s*/g, '+')
+  return normalized.endsWith('+0')
+    ? { level: normalized.slice(0, -2), isPushUpsExempt: true }
+    : { level: normalized, isPushUpsExempt: false }
+}
+
 export function isKnownLimitedFitnessText(text: string): boolean {
-  const normalized = normalizeText(text)
-  return normalized === '' || normalized in LIMITED_FITNESS_TEXTS
+  const { level, isPushUpsExempt } = splitLimitedFitnessText(text)
+  return (level === '' && !isPushUpsExempt) || level in LIMITED_FITNESS_TEXTS
 }
 
 export function parseLimitedFitnessLevel(text: string): LimitedFitnessLevel | null {
-  return LIMITED_FITNESS_TEXTS[normalizeText(text)] ?? null
+  return LIMITED_FITNESS_TEXTS[splitLimitedFitnessText(text).level] ?? null
+}
+
+export function isPushUpsExemptText(text: string): boolean {
+  const { level, isPushUpsExempt } = splitLimitedFitnessText(text)
+  return isPushUpsExempt && level in LIMITED_FITNESS_TEXTS
 }
 
 export function describeSoldierMarks(soldier: Soldier): string[] {
   const marks = soldier.isPraying ? [PRAYING_LABEL] : []
-  return soldier.limitedFitnessLevel === null ? marks : [...marks, `כ"מ ${soldier.limitedFitnessLevel}`]
+  if (soldier.limitedFitnessLevel === null) return marks
+  return [...marks, `כ"מ ${soldier.limitedFitnessLevel}${soldier.isPushUpsExempt ? '+0' : ''}`]
 }
 
 // The optional details entered by hand, for showing next to a soldier's name.

@@ -7,7 +7,10 @@ import type { SoldierScore } from '../types'
 
 export function scoreSoldier(test: Test, soldier: Soldier, runSeconds: number | null): SoldierScore {
   const rules = rulesOfTest(test)
-  if (isPushUpsOnly(rules, soldier)) return scorePushUpsOnly(test, soldier)
+  if (isPushUpsOnly(rules, soldier))
+    return soldier.isPushUpsExempt
+      ? { runScore: null, grade: 'exempt', status: 'exempt' }
+      : scorePushUpsOnly(test, soldier)
   if (runSeconds === null) return { runScore: null, grade: 'missing', status: 'missingResults' }
   if (isWalking(rules, soldier.limitedFitnessLevel, runSeconds)) return scoreWalking(rules, runSeconds)
   return scoreRunning(rules, soldier, runSeconds)
@@ -17,7 +20,7 @@ export function isPushUpsOnly(rules: RunRules, soldier: Soldier): boolean {
   return soldier.limitedFitnessLevel !== null && soldier.limitedFitnessLevel === rules.pushUpsOnlyLimitedFitnessLevel
 }
 
-// כ"מ 2 does not run, so the push-ups decide, against the same pass mark as everyone.
+// כ"מ 2 does not run, so the push-ups decide (כ"מ 2+0, exempt from them too, does nothing), against the same pass mark as everyone.
 function scorePushUpsOnly(test: Test, soldier: Soldier): SoldierScore {
   const pushUps = pushUpsStatus(test, soldier)
   const status = pushUps === 'passed' ? 'passed' : pushUps === 'failed' ? 'failed' : 'pending'

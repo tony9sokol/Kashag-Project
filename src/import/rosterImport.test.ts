@@ -71,7 +71,7 @@ describe('roster preview', () => {
     expect(rows.map((row) => row.errors)).toEqual([
       [],
       ['החייל מופיע פעמיים בקובץ'],
-      ['חסר שם מלא', 'מין לא מוכר (בן או בת)', 'מתפלל: כן או ריק', 'כ"מ: 1, 2 או ריק', 'חסרה פלוגה'],
+      ['חסר שם מלא', 'מין לא מוכר (בן או בת)', 'מתפלל: כן או ריק', 'כ"מ: 1, 2, 1+0, 2+0 או ריק', 'חסרה פלוגה'],
       // Team 11 of company ב is another team than 11 of company א.
       [],
     ])
@@ -105,6 +105,26 @@ describe('replaceRoster', () => {
       ['אורי לוי', null, 'M', false, 2],
       ['דנה כהן', 4, 'F', true, 1],
     ])
+  })
+
+  it('reads כ"מ 1+0 and 2+0 as the level and exempt from push-ups', async () => {
+    const { testId } = await createTestWithTeams({ א: ['11'] })
+    await replaceRoster(
+      testId,
+      readableRows([
+        HEADER,
+        ['גיל בר', '11', 'א', 'בן', '', '1+0', '', ''],
+        ['נוי טל', '11', 'א', 'בת', '', 'כ"מ 2 + 0', '', ''],
+        ['רון שגיא', '11', 'א', 'בן', '', '2', '', ''],
+      ]),
+    )
+    const saved = await database.soldiers.where('testId').equals(testId).toArray()
+    const byName = Object.fromEntries(saved.map((soldier) => [soldier.name, soldier]))
+    expect(byName['גיל בר']).toMatchObject({ limitedFitnessLevel: 1, isPushUpsExempt: true })
+    expect(byName['נוי טל']).toMatchObject({ limitedFitnessLevel: 2, isPushUpsExempt: true })
+    expect(byName['רון שגיא']).toMatchObject({ limitedFitnessLevel: 2, isPushUpsExempt: false })
+    const wrong = buildRosterPreview([HEADER, ['טל לוי', '11', 'א', 'בן', '', '+0', '', '']])
+    expect(wrong.isReadable && wrong.rows[0].errors.join()).toContain('כ"מ')
   })
 
   it('reads battalion and test level, and keeps results recorded before a new list', async () => {

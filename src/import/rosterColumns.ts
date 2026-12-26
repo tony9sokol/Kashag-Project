@@ -57,7 +57,7 @@ export const ROSTER_COLUMNS: RosterColumn[] = [
     alternativeHeaders: ['כמ', 'כושר מוגבל'],
     isRequired: false,
     width: 8,
-    explanation: 'כושר מוגבל: 1 או 2. ריק לשאר',
+    explanation: 'כושר מוגבל: 1, 2, 1+0 או 2+0 (פטור משכיבות). ריק לשאר',
   },
   {
     field: 'battalionText',

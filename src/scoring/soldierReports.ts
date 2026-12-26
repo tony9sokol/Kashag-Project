@@ -54,7 +54,7 @@ function buildSoldierReport(testData: TestData, soldier: Soldier, team: Team | u
   const runSeconds = elapsedSeconds(finish, wave)
   let score = scoreSoldier(testData.test, soldier, runSeconds)
   if (finish && !wave) score.status = 'toReview'
-  const isPushUpsOnly = score.grade === 'pushUpsOnly'
+  const isPushUpsOnly = score.grade === 'pushUpsOnly' || score.grade === 'exempt'
   const combat =
     score.grade === 'walking' || isPushUpsOnly ? null : buildCombatReport(testData.test, soldier, runSeconds)
   if (combat && runSeconds !== null && score.status !== 'toReview') score = scoreOfCombat(combat)

@@ -18,6 +18,7 @@ const GRADE_FILL_COLORS: Record<Grade, string> = {
   fail: 'FFFFC7CE',
   walking: 'FFBDD7EE',
   pushUpsOnly: 'FFBDD7EE',
+  exempt: 'FFE0E0E0',
   missing: 'FFE0E0E0',
   pending: 'FFF2F2F2',
 }
@@ -25,6 +26,7 @@ const GRADE_FILL_COLORS: Record<Grade, string> = {
 const STATUS_GRADES: Record<ThresholdStatus, Grade> = {
   passed: 'pass',
   failed: 'fail',
+  exempt: 'exempt',
   missingResults: 'missing',
   toReview: 'missing',
   pending: 'pending',

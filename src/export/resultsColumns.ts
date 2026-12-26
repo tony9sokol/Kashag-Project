@@ -30,7 +30,9 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
           ? 'הליכה'
           : score.grade === 'pushUpsOnly'
             ? 'כ"מ 2'
-            : 'ריצה',
+            : score.grade === 'exempt'
+              ? 'כ"מ 2+0'
+              : 'ריצה',
   },
   {
     header: 'זמן',

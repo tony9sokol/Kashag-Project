@@ -5,6 +5,7 @@ import {
   allowedTestLevel,
   parseBattalion,
   parseGender,
+  isPushUpsExemptText,
   parseLimitedFitnessLevel,
   parsePraying,
   parseTestLevel,
@@ -86,7 +87,8 @@ function buildSoldier(testId: string, row: PreviewRow, teams: Team[], existing: 
     roleType: level ? null : allowedRoleType(battalion, existing?.roleType ?? null),
     // Results recorded before a new list keep their soldier.
     pushUps: existing?.pushUps ?? null,
-    isPushUpsExempt: existing?.isPushUpsExempt ?? false,
+    // כ"מ 1+0 and 2+0 in the list are exempt from push-ups; otherwise a station's mark stays.
+    isPushUpsExempt: isPushUpsExemptText(values.limitedFitnessText) || (existing?.isPushUpsExempt ?? false),
     sprintSeconds: existing?.sprintSeconds ?? null,
     pullUps: existing?.pullUps ?? null,
     pressReps: existing?.pressReps ?? null,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Soldier, TestData } from '../db/schema'
+import { finalOutcome, finalStatusLabel } from '../export/resultsColumns'
 import { buildSoldierReports, calculateRunSeconds } from './soldierReports'
 
 const START_TIME = 1_000_000
@@ -133,6 +134,24 @@ describe('buildSoldierReports', () => {
     const report = buildSoldierReports(data).find((each) => each.soldier.name === 'בני')!
     expect(report).toMatchObject({ pushUpsScore: 70, finalScore: 70, timingIssue: null })
     expect(report.score).toMatchObject({ grade: 'pushUpsOnly', status: 'passed' })
+  })
+
+  it('passes or fails כ"מ 1+0 by the walk alone, and exempts כ"מ 2+0 from the whole test', () => {
+    const data = buildTestData()
+    data.soldiers[0] = { ...data.soldiers[0], limitedFitnessLevel: 1, isPushUpsExempt: true }
+    data.soldiers[2] = { ...data.soldiers[2], limitedFitnessLevel: 2, isPushUpsExempt: true }
+    data.finishes[0] = { ...data.finishes[0], finishedAt: START_TIME + 62 * 60_000 }
+    const byName = (name: string) => buildSoldierReports(data).find((each) => each.soldier.name === name)!
+    expect(byName('דנה')).toMatchObject({ pushUps: 'exempt', score: { grade: 'walking', status: 'passed' } })
+    expect(finalOutcome(byName('דנה'))).toBe('passed')
+    data.finishes[0] = { ...data.finishes[0], finishedAt: START_TIME + 67 * 60_000 }
+    expect(finalOutcome(byName('דנה'))).toBe('failed')
+    expect(byName('בני')).toMatchObject({
+      finalScore: null,
+      timingIssue: null,
+      score: { grade: 'exempt', status: 'exempt' },
+    })
+    expect(finalStatusLabel(byName('בני'))).toBe('פטור מהמבחן')
   })
 
   it('gives a passed walk the push-up score as the final score, and a failed walk none', () => {
