@@ -29,12 +29,12 @@ export function CadetResultsCard({ test, isReadOnly, link }: CadetResultsCardPro
   }
 
   return (
-    <div className={`card cadet-results-card ${isShown ? 'is-shown' : ''}`.trim()}>
-      <label className="switch-row cadet-switch">
+    <div className="card-stack">
+      <label className="switch-row">
         <span>
-          <b>הצגה לצוערים</b>
-          <span className="hint-text">
-            {isShown ? `מוצג בבה״ד 360 עד ${formatShownUntil(test.publishedUntil!)}` : 'לא מוצג לצוערים'}
+          <b>{isShown ? 'התוצאות מוצגות' : 'התוצאות לא מוצגות'}</b>
+          <span className="hint-text switch-detail">
+            {isShown ? `בבה״ד 360 עד ${formatShownUntil(test.publishedUntil!)}` : 'הדלקה מציגה אותן ל-48 שעות'}
           </span>
         </span>
         <input
@@ -46,8 +46,10 @@ export function CadetResultsCard({ test, isReadOnly, link }: CadetResultsCardPro
           onChange={(event) => void setShownToCadets(test.id, event.target.checked)}
         />
       </label>
-      <p className="hint-text">מוצגים רק שם, צוות, זמן וציון, ל-48 שעות. זמנים שמחכים לבדיקה והערות לא מוצגים.</p>
-      <button type="button" className="wide-button secondary" onClick={() => void copyLink()}>
+      <p className="hint-text">
+        כל צוער/ת רואה רק את התוצאה של עצמו/ה, לפי שם מלא. זמנים שמחכים לבדיקה והערות לא מוצגים.
+      </p>
+      <button type="button" className="button" onClick={() => void copyLink()}>
         {copyState === 'copied' ? '✓ הקישור הועתק' : 'העתקת הקישור לצוערים'}
       </button>
       {copyState === 'failed' && (

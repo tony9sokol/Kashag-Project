@@ -1,25 +1,31 @@
+import { StatusTag } from '../../components/StatusTag'
 import { formatSeconds } from '../../lib/timeFormatting'
 import type { SoldierReport } from '../../scoring/soldierReports'
-import { GRADE_LABELS, STATUS_LABELS } from '../../scoring/types'
+import { describeResult } from './resultStatus'
 
-export function ResultRow({ report }: { report: SoldierReport }) {
+export function ResultRow({ report, onOpen }: { report: SoldierReport; onOpen: () => void }) {
   const { soldier, score, combat } = report
+  const result = describeResult(report)
   // A combat soldier's result is the weighted score of five exercises against their track.
-  const resultText =
-    combat && combat.finalScore !== null
-      ? `${combat.finalScore} / סף ${combat.track.thresholdScore}`
-      : GRADE_LABELS[score.grade]
+  const combatPart =
+    combat && combat.finalScore !== null ? ` · סופי ${combat.finalScore}, סף ${combat.track.thresholdScore}` : ''
   return (
-    <tr>
-      <td>{soldier.bib ?? ''}</td>
-      <td className="name-cell">{soldier.name}</td>
-      <td>{report.teamName}</td>
-      <td className={`grade-${score.grade}`}>{formatSeconds(report.runSeconds)}</td>
-      <td>{score.runScore ?? ''}</td>
-      <td className={`grade-${score.grade}`} title={combat?.track.label}>
-        {resultText}
-      </td>
-      <td className={`status-${score.status}`}>{STATUS_LABELS[score.status]}</td>
-    </tr>
+    <button type="button" className="row result-row" aria-label={`פרטים על ${soldier.name}`} onClick={onOpen}>
+      <span className="row-text">
+        <span className="row-title">{soldier.name}</span>
+        <span className="detail-text">
+          {describeNumber(report)}
+          {combatPart}
+        </span>
+      </span>
+      <span className="result-time number">{report.runSeconds === null ? '–' : formatSeconds(report.runSeconds)}</span>
+      <span className="result-score number">{score.runScore ?? '–'}</span>
+      <StatusTag tone={result.tone} label={result.label} />
+    </button>
   )
+}
+
+function describeNumber({ soldier, score }: SoldierReport): string {
+  if (score.grade === 'pushUpsOnly') return 'כ״מ 2, לפי שכיבות'
+  return soldier.bib === null ? 'בלי מספר' : `מספר ${soldier.bib}`
 }

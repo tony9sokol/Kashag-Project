@@ -15,7 +15,7 @@ describe('PendingChangesNotice', () => {
     act(() => setPendingChangeCount(3))
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     act(() => vi.advanceTimersByTime(9000))
-    expect(screen.getByRole('status')).toHaveTextContent('3 שינויים שמורים בטלפון וממתינים לשליחה')
+    expect(screen.getByRole('status')).toHaveTextContent('3 שינויים ממתינים לשליחה')
     act(() => setPendingChangeCount(0))
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })

@@ -2,6 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
+import { FieldMessage } from '../../components/FieldMessage'
+import { fieldClass } from '../../components/fieldErrors'
 import { createTest } from '../../db/testsRepository'
 
 const createTestSchema = z.object({
@@ -23,15 +25,15 @@ export function CreateTestForm() {
   }
 
   return (
-    <form className="card stacked-form" onSubmit={handleSubmit(handleCreate)}>
-      <label htmlFor="new-test-name">מבחן חדש</label>
-      <div className="inline-form">
-        <input id="new-test-name" placeholder="שם המבחן" {...register('name')} />
-        <button type="submit" disabled={formState.isSubmitting}>
-          יצירה
-        </button>
-      </div>
-      {formState.errors.name && <p className="field-error">{formState.errors.name.message}</p>}
+    <form className="form" onSubmit={handleSubmit(handleCreate)}>
+      <label className={fieldClass('form-field', formState.errors.name?.message)}>
+        <span>שם המבחן</span>
+        <input aria-label="שם המבחן" autoFocus autoComplete="off" {...register('name')} />
+        <FieldMessage id="new-test-name-error" message={formState.errors.name?.message} />
+      </label>
+      <button type="submit" className="button primary" disabled={formState.isSubmitting}>
+        יצירה
+      </button>
     </form>
   )
 }

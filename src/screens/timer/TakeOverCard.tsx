@@ -19,16 +19,12 @@ export function TakeOverCard({ testData }: { testData: TestData }) {
   }
 
   return (
-    <div className="card take-over-card">
-      <p className="section-hint">
+    <div className="card card-stack">
+      <p className="hint-text">
         הטיימר פועל בטלפון אחר, וכאן רק צופים. אם הוא נתקע או שהסוללה נגמרה, אפשר להעביר את המדידה לטלפון הזה.
         {lastBib > 0 && ` ההגעה האחרונה שהגיעה לכאן: מספר ${lastBib}.`}
       </p>
-      <button
-        type="button"
-        className={`wide-button secondary ${armedValue ? 'armed-wide' : ''}`.trim()}
-        onClick={handleClick}
-      >
+      <button type="button" className={`button ${armedValue ? 'armed' : ''}`.trim()} onClick={handleClick}>
         {armedValue ? 'לחיצה נוספת: המדידה עוברת לטלפון הזה' : 'לקחת את הטיימר לטלפון הזה'}
       </button>
     </div>

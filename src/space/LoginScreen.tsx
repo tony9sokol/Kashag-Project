@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { AppMark } from '../components/AppMark'
 import { describeSpaceCodeProblem, normalizeSpaceCode } from './spaceCode'
 
 interface LoginScreenProps {
@@ -32,9 +33,12 @@ export function LoginScreen({ checkSpace, onLogin }: LoginScreenProps) {
   }
 
   return (
-    <main className="app">
+    <main className="app login-screen">
+      <span className="login-mark">
+        <AppMark />
+      </span>
       <h1>ניהול כש"ג</h1>
-      <form className="login-form" onSubmit={(event) => void handleSubmit(event)}>
+      <form className="form" onSubmit={(event) => void handleSubmit(event)}>
         <label htmlFor="space-code">קוד צוות</label>
         <input
           id="space-code"
@@ -49,11 +53,11 @@ export function LoginScreen({ checkSpace, onLogin }: LoginScreenProps) {
             {error}
           </p>
         )}
-        <button type="submit" className="wide-button" disabled={isChecking || text.trim() === ''}>
+        <button type="submit" className="button primary" disabled={isChecking || text.trim() === ''}>
           {isChecking ? 'בודקים…' : 'כניסה'}
         </button>
       </form>
-      <p className="hint-text">כל מי שמקבל את הקוד רואה ועורך את אותם מבחנים מכל טלפון.</p>
+      <p className="hint-text login-note">כל מי שמקבל את הקוד רואה ועורך את אותם מבחנים מכל טלפון.</p>
     </main>
   )
 }

@@ -14,7 +14,7 @@ async function openSettingsOfNewTest() {
       <RouterProvider router={router} />
     </ToastProvider>,
   )
-  fireEvent.click(await screen.findByRole('button', { name: '+ הוספת חיילים ידנית' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'הוספת חייל' }))
   return testId
 }
 
@@ -50,7 +50,7 @@ describe('ManualSoldierForm', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
     expect(await within(form).findByText('✓ אורי לוי נוסף/ה')).toBeInTheDocument()
     expect(within(form).getByRole('status')).toHaveTextContent('2 נוספו עכשיו')
-    expect(within(form).getByRole('button', { name: 'סיימתי להוסיף' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'סיימתי להוסיף' })).toBeInTheDocument()
 
     const roster = screen.getByRole('list', { name: 'רשומים' })
     expect(within(roster).getByText('דנה כהן')).toBeInTheDocument()
@@ -72,7 +72,8 @@ describe('ManualSoldierForm', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
 
     const roster = await screen.findByRole('list', { name: 'רשומים' })
-    expect(await within(roster).findByText(/גדוד הדס · רמה 2/)).toBeInTheDocument()
+    expect(await within(roster).findByText('גדוד הדס')).toBeInTheDocument()
+    expect(within(roster).getByText('רמה 2')).toBeInTheDocument()
     expect(within(roster).getByText('פקטור 3')).toBeInTheDocument()
     const [soldier] = await database.soldiers.where('testId').equals(testId).toArray()
     expect(soldier).toMatchObject({ battalion: 'הדס', testLevel: 2, notes: 'פקטור 3' })
@@ -141,9 +142,11 @@ describe('ManualSoldierForm', () => {
     const form = fillSoldier('דנה כהן', '11', 'א')
     fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
+    const roster = await screen.findByRole('list', { name: 'רשומים' })
+    fireEvent.click(within(roster).getByRole('button', { name: /דנה כהן/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'הסרת דנה כהן' }))
     fireEvent.click(screen.getByRole('button', { name: 'להסיר?' }))
-    await screen.findByText('אין עדיין רשימה. מעלים קובץ או מוסיפים חיילים ידנית.')
+    await screen.findByText('אין עדיין רשימה.')
     expect(await database.soldiers.where('testId').equals(testId).count()).toBe(0)
   })
 

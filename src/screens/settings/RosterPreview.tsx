@@ -34,7 +34,7 @@ export function RosterPreview({ preview, testData, onReplace, onCancel }: Roster
         </p>
       )}
       {errorRows.length > 0 && <PreviewErrorTable rows={errorRows} />}
-      <div className="control-row">
+      <div className="button-row">
         {/* Only an upload that removes soldiers can lose numbers, so only that one asks again. */}
         {plan.removed.length > 0 ? (
           <ConfirmButton
@@ -42,13 +42,14 @@ export function RosterPreview({ preview, testData, onReplace, onCancel }: Roster
             confirmationLabel={`להחליף? ${plan.removed.length} יוסרו`}
             onConfirm={onReplace}
             isDisabled={isDisabled}
+            isDanger
           />
         ) : (
-          <button type="button" className="control-button" disabled={isDisabled} onClick={onReplace}>
+          <button type="button" className="button primary" disabled={isDisabled} onClick={onReplace}>
             {testData.soldiers.length === 0 ? 'טעינת הרשימה' : 'עדכון הרשימה'}
           </button>
         )}
-        <button type="button" className="control-button" onClick={onCancel}>
+        <button type="button" className="button" onClick={onCancel}>
           ביטול
         </button>
       </div>

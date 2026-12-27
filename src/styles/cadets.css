@@ -1,0 +1,393 @@
+/* Cadets' results page: a stopwatch dial, in the same black-and-sand look as the app,
+   shown only to whoever types their own name. */
+.cadet-page {
+  --cadet-field: #0a0a0a;
+  --cadet-card: var(--surface);
+  --cadet-ink: var(--text);
+  --cadet-mute: var(--text-2);
+  --cadet-accent: var(--signal);
+  --cadet-line: var(--line);
+  --cadet-fact: var(--raised);
+  --cadet-input: #0a0a0a;
+  --cadet-on-field: #f2efe8;
+  --cadet-error: var(--fail);
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--cadet-field);
+  color: var(--cadet-ink);
+  font:
+    16px/1.55 Heebo,
+    system-ui,
+    sans-serif;
+}
+
+.cadet-wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: clamp(28px, 6vw, 56px) 16px 48px;
+}
+
+.cadet-header {
+  color: var(--cadet-on-field);
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.cadet-header small {
+  display: block;
+  font-size: 15px;
+  opacity: 0.8;
+}
+
+.cadet-header h1 {
+  margin: 6px 0 0;
+  font:
+    700 clamp(24px, 7vw, 28px) / 1.2 Heebo,
+    sans-serif;
+  letter-spacing: -0.3px;
+  text-wrap: balance;
+}
+
+.cadet-on-field {
+  color: var(--cadet-on-field);
+  text-align: center;
+  opacity: 0.8;
+}
+
+.cadet-card {
+  background: var(--cadet-card);
+  color: var(--cadet-ink);
+  border: 1px solid var(--cadet-line);
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.cadet-empty {
+  text-align: center;
+}
+
+.cadet-empty b {
+  font:
+    700 24px/1.2 Heebo,
+    sans-serif;
+  letter-spacing: -0.4px;
+}
+
+.cadet-empty p {
+  margin: 6px 0 0;
+  color: var(--cadet-mute);
+}
+
+.cadet-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cadet-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cadet-choice b {
+  font:
+    700 22px/1.2 Heebo,
+    sans-serif;
+  letter-spacing: -0.4px;
+}
+
+.cadet-choice span {
+  color: var(--cadet-mute);
+}
+
+.cadet-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cadet-form label {
+  width: 100%;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.cadet-form input {
+  flex: 1 1 200px;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--cadet-input);
+  color: var(--cadet-ink);
+  font: inherit;
+  font-size: 17px;
+}
+
+.cadet-form button,
+.cadet-again {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cadet-ink);
+  color: var(--on-accent);
+  font:
+    700 17px Heebo,
+    sans-serif;
+  cursor: pointer;
+}
+
+.cadet-page input:focus-visible,
+.cadet-page button:focus-visible {
+  outline: 3px solid var(--cadet-accent);
+  outline-offset: 2px;
+}
+
+.cadet-message {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--cadet-mute);
+}
+
+.cadet-message.is-error {
+  color: var(--cadet-error);
+  font-weight: 500;
+}
+
+.cadet-result {
+  margin-top: 18px;
+  animation: cadet-up 0.5s ease both;
+}
+
+.cadet-result + .cadet-result {
+  padding-top: 18px;
+  border-top: 2px solid var(--cadet-line);
+}
+
+@keyframes cadet-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.cadet-who {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.cadet-who b {
+  display: block;
+  font:
+    700 24px/1.2 Heebo,
+    sans-serif;
+  letter-spacing: -0.4px;
+}
+
+.cadet-who span {
+  color: var(--cadet-mute);
+  font-size: 15px;
+}
+
+.cadet-dial {
+  position: relative;
+  width: min(320px, 82vw);
+  aspect-ratio: 1;
+  margin: 14px auto 4px;
+}
+
+.cadet-mark {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 12px;
+}
+
+/* The result is the page, not a box on it. */
+.cadet-card.has-result {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.cadet-dial > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cadet-tick {
+  stroke: #3a3935;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+  transition: stroke 0.25s ease;
+}
+
+.cadet-tick.is-lit {
+  stroke: var(--cadet-accent);
+}
+
+.cadet-dial-middle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.cadet-dial-time {
+  direction: ltr;
+  font:
+    300 clamp(52px, 15vw, 70px) / 1 Heebo,
+    sans-serif;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cadet-dial-label {
+  margin-top: 4px;
+  color: var(--cadet-mute);
+  font-size: 14px;
+}
+
+.cadet-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: center;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: var(--cadet-fact);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cadet-pill.is-full {
+  background: var(--cadet-accent);
+  color: var(--on-accent);
+}
+
+.cadet-pill.is-pass {
+  color: var(--pass);
+}
+
+.cadet-pill.is-fail {
+  color: var(--fail);
+}
+
+.cadet-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cadet-facts > div {
+  padding: 12px 8px;
+  border-radius: 14px;
+  background: var(--cadet-fact);
+  text-align: center;
+}
+
+.cadet-facts b {
+  display: block;
+  font:
+    700 24px/1.2 Heebo,
+    sans-serif;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+}
+
+.cadet-events {
+  margin-top: 18px;
+}
+
+.cadet-events li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 6px;
+  align-items: baseline;
+  padding: 10px 2px;
+}
+
+.cadet-event-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--cadet-fact);
+}
+
+.cadet-event-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--cadet-accent);
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s;
+}
+
+.cadet-events b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cadet-final-row {
+  grid-template-columns: 1fr;
+}
+
+.cadet-facts + .cadet-facts {
+  margin-top: 10px;
+}
+
+.cadet-facts .is-final {
+  background: transparent;
+  border: 1px solid var(--cadet-accent);
+}
+
+.cadet-facts .is-final b {
+  color: var(--cadet-accent);
+}
+
+.cadet-facts span {
+  font-size: 13px;
+  color: var(--cadet-mute);
+}
+
+.cadet-note {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--cadet-mute);
+  text-align: center;
+}
+
+.cadet-again {
+  display: block;
+  margin: 16px auto 0;
+  background: transparent;
+  color: var(--cadet-ink);
+  border: 2px solid var(--cadet-line);
+}
+
+.cadet-footer {
+  margin-top: 20px;
+  color: var(--cadet-on-field);
+  opacity: 0.7;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cadet-tick {
+    transition-delay: 0s !important;
+  }
+}

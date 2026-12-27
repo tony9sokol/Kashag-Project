@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { MoreDetails } from '../../components/MoreDetails'
 import { FieldMessage } from '../../components/FieldMessage'
 import { TestLevelField } from '../../components/TestLevelField'
 import { allowedTestLevel } from '../../db/soldierValidation'
@@ -83,13 +84,13 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
     <form
       ref={formRef}
       noValidate
-      className="manual-soldier-form quick-soldier-form"
+      className="form assign-form"
       aria-label={`חייל חדש למספר ${bib}`}
       onSubmit={(event) => void handleSubmit(event)}
     >
-      <div className="form-heading">
+      <div className="title-row">
         <b>חדש/ה במספר {bib}</b>
-        <button type="button" className="link-button" onClick={onCancel}>
+        <button type="button" className="button compact" onClick={onCancel}>
           ביטול
         </button>
       </div>
@@ -138,76 +139,84 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
         />
       )}
 
-      <div className="form-pair">
-        <label className={fieldClass('form-field', errors.team)} data-field="team">
-          <span>צוות (לא חובה)</span>
-          <input
-            aria-label="צוות"
-            value={teamName}
-            list="quick-team-names"
-            inputMode="numeric"
-            autoComplete="off"
-            onChange={(event) => {
-              setTeamName(event.target.value)
-              clearError('company')
-            }}
-          />
-          <datalist id="quick-team-names">
-            {testData.teams
-              .filter((team) => team.name !== QUICK_TEAM_NAME)
-              .map((team) => (
-                <option key={team.id} value={team.name} />
-              ))}
-          </datalist>
-        </label>
-        <label className={fieldClass('form-field', errors.company)} data-field="company">
-          <span>פלוגה</span>
-          <input
-            aria-label="פלוגה"
-            value={company}
-            list="quick-companies"
-            autoComplete="off"
-            aria-invalid={errors.company ? true : undefined}
-            onChange={(event) => {
-              setTypedCompany(event.target.value)
-              clearError('company')
-            }}
-          />
-          <datalist id="quick-companies">
-            {listCompanies(testData.teams)
-              .filter((listed) => listed !== QUICK_COMPANY)
-              .map((listed) => (
-                <option key={listed} value={listed} />
-              ))}
-          </datalist>
-          <FieldMessage id="quick-company-error" message={errors.company} />
-        </label>
-      </div>
+      {/* Only what the score needs is above; the rest can wait. An error inside opens it. */}
+      <MoreDetails description="צוות, פלוגה, גדוד, רמת מבחן, הערות" hasError={Boolean(errors.team || errors.company)}>
+        <div className="form-pair">
+          <label className={fieldClass('form-field', errors.team)} data-field="team">
+            <span>צוות (לא חובה)</span>
+            <input
+              aria-label="צוות"
+              value={teamName}
+              list="quick-team-names"
+              inputMode="numeric"
+              autoComplete="off"
+              onChange={(event) => {
+                setTeamName(event.target.value)
+                clearError('company')
+              }}
+            />
+            <datalist id="quick-team-names">
+              {testData.teams
+                .filter((team) => team.name !== QUICK_TEAM_NAME)
+                .map((team) => (
+                  <option key={team.id} value={team.name} />
+                ))}
+            </datalist>
+          </label>
+          <label className={fieldClass('form-field', errors.company)} data-field="company">
+            <span>פלוגה</span>
+            <input
+              aria-label="פלוגה"
+              value={company}
+              list="quick-companies"
+              autoComplete="off"
+              aria-invalid={errors.company ? true : undefined}
+              onChange={(event) => {
+                setTypedCompany(event.target.value)
+                clearError('company')
+              }}
+            />
+            <datalist id="quick-companies">
+              {listCompanies(testData.teams)
+                .filter((listed) => listed !== QUICK_COMPANY)
+                .map((listed) => (
+                  <option key={listed} value={listed} />
+                ))}
+            </datalist>
+            <FieldMessage id="quick-company-error" message={errors.company} />
+          </label>
+        </div>
 
-      <div className="form-pair">
+        <div className="form-pair">
+          <label className="form-field">
+            <span>גדוד (לא חובה)</span>
+            <select
+              value={battalion ?? ''}
+              onChange={(event) => setBattalion((event.target.value || null) as Battalion | null)}
+            >
+              <option value="">ללא</option>
+              {BATTALIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </label>
+          <TestLevelField battalion={battalion} gender={gender} value={testLevel} onChange={setTestLevel} />
+        </div>
+
         <label className="form-field">
-          <span>גדוד (לא חובה)</span>
-          <select
-            value={battalion ?? ''}
-            onChange={(event) => setBattalion((event.target.value || null) as Battalion | null)}
-          >
-            <option value="">ללא</option>
-            {BATTALIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
+          <span>הערות (לא חובה)</span>
+          <textarea
+            value={notes}
+            rows={2}
+            placeholder="למשל פקטור"
+            onChange={(event) => setNotes(event.target.value)}
+          />
         </label>
-        <TestLevelField battalion={battalion} gender={gender} value={testLevel} onChange={setTestLevel} />
-      </div>
+      </MoreDetails>
 
-      <label className="form-field">
-        <span>הערות (לא חובה)</span>
-        <textarea value={notes} rows={2} placeholder="למשל פקטור" onChange={(event) => setNotes(event.target.value)} />
-      </label>
-
-      <button type="submit" className="wide-button" disabled={isSaving}>
+      <button type="submit" className="button primary" disabled={isSaving}>
         הוספה ומספר {bib}
       </button>
     </form>

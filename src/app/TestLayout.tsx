@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, useParams } from 'react-router'
 import { useTestData } from '../db/hooks'
 import type { TestData } from '../db/schema'
+import { countUnnamedFinishes } from '../screens/testProgress'
 import { useSyncStatus } from '../sync/syncStatus'
 import { LoadingScreen } from './LoadingScreen'
 import { MissingTestRedirect } from './MissingTestRedirect'
@@ -27,9 +28,9 @@ export function TestLayout() {
   }
   return (
     <main className="app with-navigation">
-      <TestHeader test={testData.test} />
+      <TestHeader testData={testData} />
       <Outlet context={buildTestContext(testData)} />
-      <TestNavigation />
+      <TestNavigation unnamedCount={countUnnamedFinishes(testData)} />
     </main>
   )
 }

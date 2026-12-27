@@ -27,11 +27,11 @@ export function ExportButton({ testData, label, exportFile, isPrimary = false }:
   return (
     <button
       type="button"
-      className={`wide-button ${isPrimary ? '' : 'secondary'}`.trim()}
+      className={`button ${isPrimary ? 'primary' : ''}`.trim()}
       disabled={isExporting || testData.soldiers.length === 0}
       onClick={() => void handleClick()}
     >
-      {isExporting ? 'מכין קובץ...' : label}
+      {isExporting ? 'מכינים את הקובץ…' : label}
     </button>
   )
 }

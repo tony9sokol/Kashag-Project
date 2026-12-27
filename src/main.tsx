@@ -1,5 +1,5 @@
 // Both subsets: the Hebrew one has no digits, and the app is mostly times and numbers.
-import '@fontsource/heebo/200.css'
+import '@fontsource/heebo/300.css'
 import '@fontsource/heebo/400.css'
 import '@fontsource/heebo/500.css'
 import '@fontsource/heebo/700.css'
@@ -17,6 +17,8 @@ import { LoginScreen } from './space/LoginScreen'
 import { readSpaceCode, saveSpaceCode } from './space/spaceCode'
 import { isFirebaseConfigured } from './sync/firebaseConfig'
 import './styles/app.css'
+import './styles/screens.css'
+import './styles/cadets.css'
 
 // The app started, so a later deploy may again clear the offline cache once (see index.html).
 sessionStorage.removeItem('kashag.reloadedAfterUpdate')

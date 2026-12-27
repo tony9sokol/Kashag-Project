@@ -7,10 +7,12 @@ const ACTIVATION_KEYS = ['Enter', ' ']
 interface FinishButtonProps {
   isEnabled: boolean
   nextBib: number
+  // Said on the button while it cannot be pressed.
+  disabledReason: string
   onFinish: () => void
 }
 
-export function FinishButton({ isEnabled, nextBib, onFinish }: FinishButtonProps) {
+export function FinishButton({ isEnabled, nextBib, disabledReason, onFinish }: FinishButtonProps) {
   function recordFinish() {
     onFinish()
     vibrate(FINISH_VIBRATION_MILLISECONDS)
@@ -30,13 +32,13 @@ export function FinishButton({ isEnabled, nextBib, onFinish }: FinishButtonProps
   return (
     <button
       type="button"
-      className="finish-button"
+      className="dock-button"
       disabled={!isEnabled}
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
     >
       <b>סיום</b>
-      <small>{isEnabled ? `מספר ${nextBib}` : 'אחרי ההזנקה הראשונה'}</small>
+      <small>{isEnabled ? `מספר ${nextBib}` : disabledReason}</small>
     </button>
   )
 }

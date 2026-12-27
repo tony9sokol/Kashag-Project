@@ -1,9 +1,9 @@
 import { useTestContext } from '../../app/testContext'
-import { getDeviceId } from '../../db/deviceId'
-import type { StartWave, TestData } from '../../db/schema'
+import type { StartWave } from '../../db/schema'
 import { getActiveWaves, getCountdownWave, getStartedWaves } from '../../db/timerSelectors'
 import { unlockAudio } from '../../lib/deviceFeedback'
 import { useScreenWakeLock } from '../../lib/useScreenWakeLock'
+import { isTimerOnOtherDevice } from '../testProgress'
 import { MeasurementSummary } from './MeasurementSummary'
 import { RunningTimer } from './RunningTimer'
 import { TakeOverCard } from './TakeOverCard'
@@ -24,7 +24,7 @@ export function TimerScreen() {
 
   if (testData.test.timerEndedAt !== null) return <MeasurementSummary testData={testData} isReadOnly={isReadOnly} />
   return (
-    <section aria-label="טיימר" onPointerDownCapture={unlockAudio}>
+    <section className="screen timer-screen" aria-label="טיימר" onPointerDownCapture={unlockAudio}>
       {isWatching && !isReadOnly && <TakeOverCard testData={testData} />}
       <RunningTimer
         testData={testData}
@@ -32,6 +32,7 @@ export function TimerScreen() {
         countdownWave={countdownWave}
         isRunning={isRunning}
         isReadOnly={isReadOnly || isWatching}
+        readOnlyReason={isReadOnly ? 'המבחן סגור לעריכה' : 'הטיימר בטלפון אחר'}
       />
     </section>
   )
@@ -40,10 +41,6 @@ export function TimerScreen() {
 function findLatestStartTime(waves: StartWave[]): number | null {
   const startTimes = getActiveWaves(waves).map((wave) => wave.startedAt)
   return startTimes.length === 0 ? null : Math.max(...startTimes)
-}
-
-function isTimerOnOtherDevice(testData: TestData): boolean {
-  return testData.test.timerDeviceId !== null && testData.test.timerDeviceId !== getDeviceId()
 }
 
 function findSignalledWave(waves: StartWave[], currentTime: number): StartWave | null {

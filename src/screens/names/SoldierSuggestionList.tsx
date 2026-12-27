@@ -1,7 +1,7 @@
 import type { MouseEvent, PointerEvent } from 'react'
 import type { Soldier, Team } from '../../db/schema'
 import { describeSoldierMarks } from '../../db/soldierValidation'
-import { findTeamName } from '../teamGrouping'
+import { findTeamLabel } from '../teamGrouping'
 
 interface SoldierSuggestionListProps {
   soldiers: Soldier[]
@@ -16,12 +16,16 @@ export function SoldierSuggestionList({ soldiers, teams, onChoose }: SoldierSugg
         <li key={soldier.id} role="option" aria-selected={false}>
           <button
             type="button"
+            className="row"
             onPointerDown={keepInputFocused}
             onMouseDown={keepInputFocused}
             onClick={() => onChoose(soldier)}
           >
-            <b>{soldier.name}</b>
-            <span className="hint-text">{describeSoldier(soldier, teams)}</span>
+            <span className="row-text">
+              <span className="row-title">{soldier.name}</span>
+              <span className="detail-text">{describeSoldier(soldier, teams)}</span>
+            </span>
+            {soldier.bib !== null && <span className="taken-number">כבר במספר {soldier.bib}</span>}
           </button>
         </li>
       ))}
@@ -35,6 +39,5 @@ function keepInputFocused(event: PointerEvent<HTMLButtonElement> | MouseEvent<HT
 }
 
 function describeSoldier(soldier: Soldier, teams: Team[]): string {
-  const numberPart = soldier.bib === null ? [] : [`מספר ${soldier.bib}`]
-  return [...numberPart, `צוות ${findTeamName(teams, soldier.teamId)}`, ...describeSoldierMarks(soldier)].join(' · ')
+  return [findTeamLabel(teams, soldier.teamId), ...describeSoldierMarks(soldier)].join(' · ')
 }

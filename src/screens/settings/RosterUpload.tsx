@@ -8,7 +8,12 @@ import { buildRosterPreview, type RosterPreview as RosterPreviewData } from '../
 import { downloadFile } from '../../lib/downloadFile'
 import { RosterPreview } from './RosterPreview'
 
-export function RosterUpload({ testData }: { testData: TestData }) {
+interface RosterUploadProps {
+  testData: TestData
+  onReplaced: () => void
+}
+
+export function RosterUpload({ testData, onReplaced }: RosterUploadProps) {
   const showToast = useToast()
   const [preview, setPreview] = useState<RosterPreviewData | null>(null)
 
@@ -28,15 +33,16 @@ export function RosterUpload({ testData }: { testData: TestData }) {
     await replaceRoster(testData.test.id, preview.rows)
     showToast(`הרשימה הוחלפה: ${preview.rows.length} חיילים`)
     setPreview(null)
+    onReplaced()
   }
 
   return (
     <div className="roster-upload">
-      <div className="control-row">
-        <button type="button" className="control-button" onClick={() => void downloadTemplate()}>
+      <div className="button-row">
+        <button type="button" className="button" onClick={() => void downloadTemplate()}>
           הורדת תבנית
         </button>
-        <label className="control-button file-button">
+        <label className="button primary file-button">
           העלאת קובץ
           <input
             type="file"

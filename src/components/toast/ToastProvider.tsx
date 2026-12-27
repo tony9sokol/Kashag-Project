@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Icon } from '../Icon'
 import { ToastContext, type ToastTone } from './toastContext'
 
 const TOAST_DURATION_MILLISECONDS = 3500
@@ -28,7 +29,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="toast-area" aria-live="polite">
         {toast && (
           <div key={toast.id} className={`toast ${toast.tone}`} role={toast.tone === 'error' ? 'alert' : 'status'}>
-            {toast.message}
+            <Icon name={toast.tone === 'error' ? 'alert' : 'check'} size={18} strokeWidth={2.2} />
+            <span>{toast.message}</span>
           </div>
         )}
       </div>

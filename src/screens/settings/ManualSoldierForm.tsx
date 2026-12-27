@@ -1,5 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { FieldMessage } from '../../components/FieldMessage'
+import { MoreDetails } from '../../components/MoreDetails'
+import { Sheet } from '../../components/Sheet'
 import { TestLevelField } from '../../components/TestLevelField'
 import { allowedTestLevel } from '../../db/soldierValidation'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
@@ -29,8 +31,12 @@ const LIMITED_FITNESS_OPTIONS: Array<{ value: LimitedFitnessLevel | null; label:
   { value: 2, label: 'כ"מ 2' },
 ]
 
-export function ManualSoldierForm({ testData }: { testData: TestData }) {
-  const [isOpen, setIsOpen] = useState(false)
+interface ManualSoldierFormProps {
+  testData: TestData
+  onClose: () => void
+}
+
+export function ManualSoldierForm({ testData, onClose }: ManualSoldierFormProps) {
   const [name, setName] = useState('')
   const [teamName, setTeamName] = useState('')
   const [typedCompany, setTypedCompany] = useState<string | null>(null)
@@ -58,13 +64,6 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
     teamName.trim() && company.trim()
       ? findTeam(testData.teams, { name: teamName, company, battalion: teamBattalion })
       : undefined
-
-  if (!isOpen)
-    return (
-      <button type="button" className="wide-button secondary add-soldier-toggle" onClick={() => setIsOpen(true)}>
-        + הוספת חיילים ידנית
-      </button>
-    )
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -107,196 +106,204 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
     nameInputRef.current?.focus()
   }
 
+  // What was filled in there, so a battalion kept for the next soldier is not forgotten.
+  function describeExtras(): string {
+    const filled = [
+      limitedFitnessLevel === null ? null : `כ"מ ${limitedFitnessLevel}`,
+      teamBattalion ? `גדוד ${teamBattalion}` : null,
+      testLevel === null ? null : `רמה ${testLevel}`,
+      isPraying ? 'מתפלל/ת' : null,
+      notes.trim() ? 'הערה' : null,
+    ].filter((part) => part !== null)
+    return filled.length > 0 ? filled.join(' · ') : 'כושר מוגבל, גדוד, רמת מבחן, מתפלל/ת, הערות'
+  }
+
   function showErrors(found: Partial<Record<Field, string>>) {
     setErrors(found)
     requestAnimationFrame(() => focusFirstInvalid(FIELD_ORDER, found, formRef.current))
   }
 
   return (
-    <form
-      ref={formRef}
-      className="manual-soldier-form"
-      aria-label="הוספת חייל"
-      noValidate
-      onSubmit={(event) => void handleSubmit(event)}
-    >
-      <div className="form-heading">
-        <b>הוספת חייל</b>
-        <button
-          type="button"
-          className="small-button"
-          onClick={() => {
-            setIsOpen(false)
-            setAddedNames([])
-          }}
-        >
-          {addedNames.length > 0 ? 'סיימתי להוסיף' : 'סגירה'}
-        </button>
-      </div>
-      {addedNames.length > 0 && (
-        // The form stays open for the next soldier, so this says the last one was saved.
-        <p key={addedNames.length} className="added-banner" role="status">
-          <b>✓ {addedNames.at(-1)} נוסף/ה</b>
-          <span>
-            {addedNames.length === 1 ? 'אפשר להוסיף את הבא' : `${addedNames.length} נוספו עכשיו · אפשר להוסיף את הבא`}
-          </span>
-        </p>
-      )}
+    <Sheet title="הוספת חייל" closeLabel={addedNames.length > 0 ? 'סיימתי להוסיף' : 'סגירה'} onClose={onClose}>
+      <form
+        ref={formRef}
+        className="form"
+        aria-label="הוספת חייל"
+        noValidate
+        onSubmit={(event) => void handleSubmit(event)}
+      >
+        {addedNames.length > 0 && (
+          // The form stays open for the next soldier, so this says the last one was saved.
+          <p key={addedNames.length} className="added-banner" role="status">
+            <b>✓ {addedNames.at(-1)} נוסף/ה</b>
+            <span>
+              {addedNames.length === 1 ? 'אפשר להוסיף את הבא' : `${addedNames.length} נוספו עכשיו · אפשר להוסיף את הבא`}
+            </span>
+          </p>
+        )}
 
-      <label className={fieldClass('form-field', errors.name)} data-field="name">
-        <span>שם מלא</span>
-        <input
-          ref={nameInputRef}
-          aria-label="שם מלא"
-          value={name}
-          autoComplete="off"
-          enterKeyHint="done"
-          aria-invalid={errors.name ? true : undefined}
-          aria-describedby={errors.name ? 'manual-name-error' : undefined}
-          onChange={(event) => {
-            setName(event.target.value)
-            clearError('name')
-          }}
-        />
-        <FieldMessage id="manual-name-error" message={errors.name} />
-      </label>
-
-      <div className="form-pair">
-        <label className={fieldClass('form-field', errors.team)} data-field="team">
-          <span>צוות</span>
+        <label className={fieldClass('form-field', errors.name)} data-field="name">
+          <span>שם מלא</span>
           <input
-            value={teamName}
-            list="manual-team-names"
-            aria-label="צוות"
-            inputMode="numeric"
+            ref={nameInputRef}
+            aria-label="שם מלא"
+            value={name}
             autoComplete="off"
-            aria-invalid={errors.team ? true : undefined}
+            enterKeyHint="done"
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? 'manual-name-error' : undefined}
             onChange={(event) => {
-              setTeamName(event.target.value)
-              clearError('team')
-              clearError('company')
+              setName(event.target.value)
+              clearError('name')
             }}
           />
-          <FieldMessage id="manual-team-error" message={errors.team} />
-          <datalist id="manual-team-names">
-            {testData.teams.map((team) => (
-              <option key={team.id} value={team.name} />
-            ))}
-          </datalist>
+          <FieldMessage id="manual-name-error" message={errors.name} />
         </label>
-        <label className={fieldClass('form-field', errors.company)} data-field="company">
-          <span>פלוגה</span>
-          <input
-            value={company}
-            list="manual-companies"
-            aria-label="פלוגה"
-            autoComplete="off"
-            aria-invalid={errors.company ? true : undefined}
-            onChange={(event) => {
-              setTypedCompany(event.target.value)
-              clearError('company')
-            }}
-          />
-          <FieldMessage id="manual-company-error" message={errors.company} />
-          <datalist id="manual-companies">
-            {listCompanies(testData.teams).map((companyName) => (
-              <option key={companyName} value={companyName} />
-            ))}
-          </datalist>
-        </label>
-      </div>
-      {teamName.trim() !== '' && (
-        <p className="hint-text form-note">
-          {existingTeam
-            ? `צוות ${existingTeam.name}, פלוגה ${existingTeam.company}${existingTeam.battalion ? `, ${existingTeam.battalion}` : ''}: קיים`
-            : company.trim()
-              ? `צוות חדש: ${teamName.trim()}, פלוגה ${company.trim()}`
-              : 'בוחרים פלוגה'}
-        </p>
-      )}
 
-      <div className={fieldClass('form-field', errors.gender)} data-field="gender">
-        <span>מין</span>
-        <div
-          className="segmented-control"
-          role="radiogroup"
-          aria-label="מין"
-          aria-invalid={errors.gender ? true : undefined}
-        >
-          {GENDER_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              aria-checked={gender === option.value}
-              className={`segment ${gender === option.value ? 'selected' : ''}`}
-              onClick={() => {
-                setGender(option.value)
-                clearError('gender')
+        <div className="form-pair">
+          <label className={fieldClass('form-field', errors.team)} data-field="team">
+            <span>צוות</span>
+            <input
+              value={teamName}
+              list="manual-team-names"
+              aria-label="צוות"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-invalid={errors.team ? true : undefined}
+              onChange={(event) => {
+                setTeamName(event.target.value)
+                clearError('team')
+                clearError('company')
               }}
-            >
-              {option.label}
-            </button>
-          ))}
+            />
+            <FieldMessage id="manual-team-error" message={errors.team} />
+            <datalist id="manual-team-names">
+              {testData.teams.map((team) => (
+                <option key={team.id} value={team.name} />
+              ))}
+            </datalist>
+          </label>
+          <label className={fieldClass('form-field', errors.company)} data-field="company">
+            <span>פלוגה</span>
+            <input
+              value={company}
+              list="manual-companies"
+              aria-label="פלוגה"
+              autoComplete="off"
+              aria-invalid={errors.company ? true : undefined}
+              onChange={(event) => {
+                setTypedCompany(event.target.value)
+                clearError('company')
+              }}
+            />
+            <FieldMessage id="manual-company-error" message={errors.company} />
+            <datalist id="manual-companies">
+              {listCompanies(testData.teams).map((companyName) => (
+                <option key={companyName} value={companyName} />
+              ))}
+            </datalist>
+          </label>
         </div>
-        <FieldMessage id="manual-gender-error" message={errors.gender} />
-      </div>
+        {teamName.trim() !== '' && (
+          <p className="hint-text form-note">
+            {existingTeam
+              ? `צוות ${existingTeam.name}, פלוגה ${existingTeam.company}${existingTeam.battalion ? `, ${existingTeam.battalion}` : ''}: קיים`
+              : company.trim()
+                ? `צוות חדש: ${teamName.trim()}, פלוגה ${company.trim()}`
+                : 'בוחרים פלוגה'}
+          </p>
+        )}
 
-      <div className="form-field">
-        <span>כושר מוגבל</span>
-        <div className="segmented-control" role="radiogroup" aria-label="כושר מוגבל">
-          {LIMITED_FITNESS_OPTIONS.map((option) => (
-            <button
-              key={option.label}
-              type="button"
-              role="radio"
-              aria-checked={limitedFitnessLevel === option.value}
-              className={`segment ${limitedFitnessLevel === option.value ? 'selected' : ''}`}
-              onClick={() => setLimitedFitnessLevel(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="form-pair">
-        <label className="form-field">
-          <span>גדוד (לא חובה)</span>
-          <select
-            value={teamBattalion ?? ''}
-            onChange={(event) => setBattalion((event.target.value || null) as Battalion | null)}
+        <div className={fieldClass('form-field', errors.gender)} data-field="gender">
+          <span>מין</span>
+          <div
+            className="segmented-control"
+            role="radiogroup"
+            aria-label="מין"
+            aria-invalid={errors.gender ? true : undefined}
           >
-            <option value="">ללא</option>
-            {BATTALIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
+            {GENDER_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={gender === option.value}
+                className={`segment ${gender === option.value ? 'selected' : ''}`}
+                onClick={() => {
+                  setGender(option.value)
+                  clearError('gender')
+                }}
+              >
+                {option.label}
+              </button>
             ))}
-          </select>
-        </label>
-        <TestLevelField battalion={teamBattalion} gender={gender} value={testLevel} onChange={setTestLevel} />
-      </div>
+          </div>
+          <FieldMessage id="manual-gender-error" message={errors.gender} />
+        </div>
 
-      <label className="form-field">
-        <span>הערות (לא חובה)</span>
-        <textarea value={notes} rows={2} placeholder="למשל פקטור" onChange={(event) => setNotes(event.target.value)} />
-      </label>
+        <MoreDetails description={describeExtras()}>
+          <div className="form-field">
+            <span>כושר מוגבל</span>
+            <div className="segmented-control" role="radiogroup" aria-label="כושר מוגבל">
+              {LIMITED_FITNESS_OPTIONS.map((option) => (
+                <button
+                  key={option.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={limitedFitnessLevel === option.value}
+                  className={`segment ${limitedFitnessLevel === option.value ? 'selected' : ''}`}
+                  onClick={() => setLimitedFitnessLevel(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
-      <label className="switch-row">
-        <span>מתפלל/ת</span>
-        <input
-          type="checkbox"
-          role="switch"
-          checked={isPraying}
-          onChange={(event) => setIsPraying(event.target.checked)}
-        />
-      </label>
+          <div className="form-pair">
+            <label className="form-field">
+              <span>גדוד (לא חובה)</span>
+              <select
+                value={teamBattalion ?? ''}
+                onChange={(event) => setBattalion((event.target.value || null) as Battalion | null)}
+              >
+                <option value="">ללא</option>
+                {BATTALIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <TestLevelField battalion={teamBattalion} gender={gender} value={testLevel} onChange={setTestLevel} />
+          </div>
 
-      <button type="submit" className="wide-button" disabled={isSaving}>
-        הוספה לרשימה
-      </button>
-    </form>
+          <label className="form-field">
+            <span>הערות (לא חובה)</span>
+            <textarea
+              value={notes}
+              rows={2}
+              placeholder="למשל פקטור"
+              onChange={(event) => setNotes(event.target.value)}
+            />
+          </label>
+
+          <label className="switch-row">
+            <span>מתפלל/ת</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={isPraying}
+              onChange={(event) => setIsPraying(event.target.checked)}
+            />
+          </label>
+        </MoreDetails>
+
+        <button type="submit" className="button primary" disabled={isSaving}>
+          הוספה לרשימה
+        </button>
+      </form>
+    </Sheet>
   )
 }
 

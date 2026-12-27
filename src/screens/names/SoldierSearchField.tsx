@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Soldier, Team } from '../../db/schema'
+import { Icon } from '../../components/Icon'
 import { SoldierSuggestionList } from './SoldierSuggestionList'
 import { findSuggestions, findUniqueExactMatch } from './soldierSearch'
 import { normalizeSoldierName } from '../../db/soldiersRepository'
@@ -8,6 +9,8 @@ interface SoldierSearchFieldProps {
   soldiers: Soldier[]
   teams: Team[]
   noMatchMessage: string
+  // What the field is naming; a change empties it without replacing the element.
+  resetKey?: number
   onChoose: (soldier: Soldier) => void
   // Offered under the suggestions for a name that is not on the list.
   onAddNew?: (name: string) => void
@@ -15,8 +18,16 @@ interface SoldierSearchFieldProps {
 
 export const LIST_CLOSE_DELAY_MILLISECONDS = 300
 
-export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose, onAddNew }: SoldierSearchFieldProps) {
-  const [query, setQuery] = useState('')
+export function SoldierSearchField({
+  soldiers,
+  teams,
+  noMatchMessage,
+  resetKey,
+  onChoose,
+  onAddNew,
+}: SoldierSearchFieldProps) {
+  const [typed, setTyped] = useState<{ key?: number; text: string }>({ key: resetKey, text: '' })
+  const query = typed.key === resetKey ? typed.text : ''
   const [isListOpen, setIsListOpen] = useState(false)
   const hasQuery = query.trim() !== ''
   // An empty field shows no list: the whole roster under every opened number would push the
@@ -35,7 +46,7 @@ export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose, 
   // lets iPhone keep its keyboard open.
   useLayoutEffect(() => {
     inputRef.current?.focus({ preventScroll: true })
-  }, [])
+  }, [resetKey])
 
   function cancelPendingClose() {
     if (closeTimeoutRef.current !== null) window.clearTimeout(closeTimeoutRef.current)
@@ -51,7 +62,7 @@ export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose, 
   }
 
   function handleQueryChange(nextQuery: string) {
-    setQuery(nextQuery)
+    setTyped({ key: resetKey, text: nextQuery })
     setIsListOpen(true)
     const exactMatch = findUniqueExactMatch(soldiers, nextQuery)
     if (exactMatch) onChoose(exactMatch)
@@ -62,7 +73,7 @@ export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose, 
       <input
         ref={inputRef}
         aria-label="שם מלא"
-        placeholder="שם מלא"
+        placeholder="מקלידים שם"
         autoComplete="off"
         aria-expanded={isListOpen}
         value={query}
@@ -73,13 +84,16 @@ export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose, 
         }}
         onBlur={closeListSoon}
       />
-      {hasNoMatch && !canAddNew && <p className="hint-text">{noMatchMessage}</p>}
+      {hasNoMatch && !canAddNew && <p className="hint-text search-message">{noMatchMessage}</p>}
       {isListOpen && suggestions.length > 0 && (
         <SoldierSuggestionList soldiers={suggestions} teams={teams} onChoose={onChoose} />
       )}
       {canAddNew && (
         <button type="button" className="add-new-button" onClick={() => onAddNew(typedName)}>
-          <span aria-hidden="true">+</span> {hasNoMatch ? 'לא ברשימה: ' : ''}הוספת "{typedName}"
+          <Icon name="plus" size={20} />
+          <span>
+            {hasNoMatch ? 'לא ברשימה: ' : ''}הוספת "{typedName}"
+          </span>
         </button>
       )}
     </div>

@@ -1,16 +1,25 @@
 import { useState } from 'react'
-import { MAXIMUM_WAVES, type Team, type TestData } from '../../db/schema'
-import { START_GROUP_IDS } from '../../db/soldierValidation'
+import { Icon } from '../../components/Icon'
+import { MAXIMUM_WAVES, type TestData } from '../../db/schema'
 import { COUNTDOWN_SECONDS, startWave } from '../../db/timerRepository'
-import { findOpenWave, getActiveWaves, getStartedMarkGroups, getStartedTeamIds } from '../../db/timerSelectors'
-import { ChoiceChipRow } from './ChoiceChipRow'
+import { getActiveWaves } from '../../db/timerSelectors'
+import { countSoldiers } from '../testProgress'
+import { GroupTiles } from './GroupTiles'
 import { findWaitingCompanies } from './waitingCompanies'
-import { buildWaveLabel, findMarkLabel } from './waveSelection'
+import { countInSelection, findWaitingMarks, findWaitingTeams } from './waitingSoldiers'
+import { buildWaveLabel, describeWave, findMarkLabel } from './waveSelection'
 
 // Everyone still waiting, in one start: also whoever is added to the list later.
 const EVERYONE_LABEL = 'כולם'
 
-export function WavePicker({ testData }: { testData: TestData }) {
+interface WavePickerProps {
+  testData: TestData
+  // Before the first start the picker is the whole screen, and its button sits where the
+  // finish button will be. Later it opens above the finish button, which stays in reach.
+  onClose?: () => void
+}
+
+export function WavePicker({ testData, onClose }: WavePickerProps) {
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([])
   const [selectedMarks, setSelectedMarks] = useState<string[]>([])
   const waitingCompanies = findWaitingCompanies(testData)
@@ -43,59 +52,88 @@ export function WavePicker({ testData }: { testData: TestData }) {
     await startWave(testData.test, selection)
     setSelectedCompanies([])
     setSelectedMarks([])
+    onClose?.()
   }
 
   if (waitingCompanies.length + waitingMarks.length === 0) return null
+
+  const isDisabled = !hasSelection || hasReachedWaveLimit
+  const startName = isEveryoneSelected ? EVERYONE_LABEL : describeWave(companiesToStart, marksToStart, waveLabel)
+  const startCount = countInSelection(testData, companiesToStart, marksToStart, isEveryoneSelected)
+  const startDetail = hasReachedWaveLimit
+    ? `הגעתם ל-${MAXIMUM_WAVES} הזנקות`
+    : hasSelection
+      ? `${startName}${startCount > 0 ? ` · ${countSoldiers(startCount)}` : ''}`
+      : 'בוחרים מי מזנק'
+  const startAriaLabel = isDisabled ? undefined : `הזנקה: ${waveLabel}`
+
   return (
-    <div className="card">
-      <p className="section-hint">
-        בוחרים מי מזנק, גם בלי רשימה: את השמות אפשר להוסיף על מספרי ההגעה. אחרי הלחיצה יש {COUNTDOWN_SECONDS} שניות
-        ספירה לאחור.
-      </p>
-      <button
-        type="button"
-        aria-pressed={isEveryoneSelected}
-        className={`chip everyone-chip ${isEveryoneSelected ? 'selected' : ''}`.trim()}
-        onClick={toggleEveryone}
-      >
-        כולם ביחד
-      </button>
-      <ChoiceChipRow
+    <div className={onClose ? 'wave-picker is-inline' : 'wave-picker'}>
+      <div className="title-row">
+        <h2 className="screen-title">מי מזנק עכשיו?</h2>
+        <button
+          type="button"
+          aria-pressed={isEveryoneSelected}
+          className={`chip ${isEveryoneSelected ? 'selected' : ''}`.trim()}
+          onClick={toggleEveryone}
+        >
+          כולם ביחד
+        </button>
+        {onClose && (
+          <button type="button" className="icon-button" aria-label="סגירת הבחירה" onClick={onClose}>
+            <Icon name="close" />
+          </button>
+        )}
+      </div>
+      <GroupTiles
         label="פלוגות"
-        choices={waitingCompanies.map((company) => ({ value: company, label: company }))}
+        choices={waitingCompanies.map((company) => ({
+          value: company,
+          label: company,
+          soldierCount: countInSelection(testData, [company], [], false),
+        }))}
         selectedValues={selectedCompanies}
         onSelectionChange={setSelectedCompanies}
       />
-      <ChoiceChipRow
-        label="סימונים"
-        choices={waitingMarks.map((mark) => ({ value: mark, label: findMarkLabel(mark) }))}
+      <GroupTiles
+        label="קבוצות שמזנקות בנפרד"
+        choices={waitingMarks.map((mark) => ({
+          value: mark,
+          label: findMarkLabel(mark),
+          soldierCount: countInSelection(testData, [], [mark], false),
+        }))}
         selectedValues={selectedMarks}
         onSelectionChange={setSelectedMarks}
       />
-      <button
-        type="button"
-        className="wide-button start-button"
-        disabled={!hasSelection || hasReachedWaveLimit}
-        onClick={() => void handleStart()}
-      >
-        {describeStartButton(hasSelection, waveLabel, hasReachedWaveLimit)}
-      </button>
+      {onClose ? (
+        <button
+          type="button"
+          className="button start-wave-button"
+          disabled={isDisabled}
+          aria-label={startAriaLabel}
+          onClick={() => void handleStart()}
+        >
+          {isDisabled ? startDetail : `הזנקה: ${startDetail}`}
+        </button>
+      ) : (
+        <>
+          <p className="hint-text timer-hint">
+            אחרי הלחיצה יש {COUNTDOWN_SECONDS} שניות ספירה לאחור, ואפשר לבטל. אפשר להזניק גם בלי רשימה.
+          </p>
+          <div className="timer-dock">
+            <button
+              type="button"
+              className="dock-button"
+              disabled={isDisabled}
+              aria-label={startAriaLabel}
+              onClick={() => void handleStart()}
+            >
+              <b>הזנקה</b>
+              <small>{startDetail}</small>
+            </button>
+          </div>
+        </>
+      )}
     </div>
   )
-}
-
-function findWaitingTeams(testData: TestData): Team[] {
-  const startedTeamIds = getStartedTeamIds(testData.waves)
-  return testData.teams.filter((team) => !startedTeamIds.has(team.id))
-}
-
-function findWaitingMarks(testData: TestData): string[] {
-  if (findOpenWave(testData.waves)) return []
-  const startedMarks = getStartedMarkGroups(testData.waves)
-  return START_GROUP_IDS.filter((startGroupId) => !startedMarks.has(startGroupId))
-}
-
-function describeStartButton(hasSelection: boolean, waveLabel: string, hasReachedWaveLimit: boolean): string {
-  if (hasReachedWaveLimit) return `הגעתם ל-${MAXIMUM_WAVES} הזנקות`
-  return hasSelection ? `הזנקה: ${waveLabel}` : 'בוחרים מי מזנק'
 }

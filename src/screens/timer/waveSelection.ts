@@ -13,3 +13,11 @@ export function buildWaveLabel(companies: string[], marks: string[]): string {
 export function findMarkLabel(startGroupId: string): string {
   return ALON_RULES.startGroups.find((group) => group.id === startGroupId)?.label ?? startGroupId
 }
+
+// A wave's label for reading: companies are kept as bare letters ("א, ב").
+export function describeWave(companies: string[], marks: string[], label: string): string {
+  if (companies.length + marks.length === 0) return label
+  const companyPart =
+    companies.length === 0 ? [] : [`${companies.length === 1 ? 'פלוגה' : 'פלוגות'} ${companies.join(', ')}`]
+  return [...companyPart, ...marks.map(findMarkLabel)].join(', ')
+}

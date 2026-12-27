@@ -19,3 +19,22 @@ export function filterSoldiersByCompany(soldiers: Soldier[], teams: Team[], comp
 export function findTeamName(teams: Team[], teamId: string): string {
   return teams.find((team) => team.id === teamId)?.name ?? ''
 }
+
+// "פלוגה א · צוות 11"; the shared team of runners added without one has a name of its own.
+export function findTeamLabel(teams: Team[], teamId: string): string {
+  const team = teams.find((other) => other.id === teamId)
+  if (!team) return ''
+  const teamPart = /^\d/.test(team.name) ? `צוות ${team.name}` : team.name
+  const companyPart = team.company.length <= 2 ? `פלוגה ${team.company}` : team.company
+  return `${companyPart} · ${teamPart}`
+}
+
+// Splits a list that is already in team order into its teams, keeping that order.
+export function groupByTeam<Item>(
+  items: Item[],
+  teamIdOf: (item: Item) => string,
+): Array<{ teamId: string; items: Item[] }> {
+  const groups = new Map<string, Item[]>()
+  for (const item of items) groups.set(teamIdOf(item), [...(groups.get(teamIdOf(item)) ?? []), item])
+  return [...groups].map(([teamId, teamItems]) => ({ teamId, items: teamItems }))
+}

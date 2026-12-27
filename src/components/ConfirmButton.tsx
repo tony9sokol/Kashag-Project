@@ -1,7 +1,8 @@
+import type { ReactNode } from 'react'
 import { useTemporaryArming } from '../lib/useTemporaryArming'
 
 interface ConfirmButtonProps {
-  label: string
+  label: ReactNode
   confirmationLabel: string
   onConfirm: () => void
   isDanger?: boolean
@@ -25,7 +26,7 @@ export function ConfirmButton(props: ConfirmButtonProps) {
     onConfirm()
   }
 
-  const classNames = [props.className ?? 'control-button', isDanger ? 'danger' : '', isArmed ? 'armed' : '']
+  const classNames = [props.className ?? 'button', isDanger ? 'danger' : '', isArmed ? 'armed' : '']
   return (
     <button
       type="button"

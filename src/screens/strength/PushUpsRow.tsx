@@ -1,4 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
+import { Icon } from '../../components/Icon'
+import { Sheet } from '../../components/Sheet'
+import { StatusTag } from '../../components/StatusTag'
 import { setPushUps, setPushUpsExempt } from '../../db/pushUpsRepository'
 import type { Soldier, Test } from '../../db/schema'
 import { parsePushUps, pushUpsScore, pushUpsStatus } from '../../scoring/pushUps'
@@ -6,16 +9,17 @@ import { parsePushUps, pushUpsScore, pushUpsStatus } from '../../scoring/pushUps
 interface PushUpsRowProps {
   test: Test
   soldier: Soldier
+  // Which team, when the list shows more than one.
+  teamLabel: string | null
   isReadOnly: boolean
   inputRef: (input: HTMLInputElement | null) => void
   onSaved: () => void
 }
 
-const STATUS_LABELS = { passed: 'עבר', failed: 'מתחת לסף', exempt: 'פטור', missing: '' } as const
-
-export function PushUpsRow({ test, soldier, isReadOnly, inputRef, onSaved }: PushUpsRowProps) {
+export function PushUpsRow({ test, soldier, teamLabel, isReadOnly, inputRef, onSaved }: PushUpsRowProps) {
   const saved = soldier.pushUps ?? null
   const [draft, setDraft] = useState<string | null>(null)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isInvalid, setIsInvalid] = useState(false)
   const status = pushUpsStatus(test, soldier)
   const score = pushUpsScore(test, soldier)
@@ -43,49 +47,75 @@ export function PushUpsRow({ test, soldier, isReadOnly, inputRef, onSaved }: Pus
   }
 
   return (
-    <li className={`strength-row is-${status}`}>
-      <div className="strength-who">
-        <b>{soldier.name}</b>
+    <li className="strength-row">
+      <div className="row-text">
+        <b className="row-title">{soldier.name}</b>
         <span className="strength-status">
-          {STATUS_LABELS[status]}
-          {score !== null && ` · ציון ${score}`}
+          {(status === 'passed' || status === 'failed') && (
+            <StatusTag tone={status === 'passed' ? 'pass' : 'fail'} label={status === 'passed' ? 'עבר' : 'לא עבר'} />
+          )}
+          <span className="detail-text">
+            {[status === 'missing' ? 'עוד לא הוזן' : null, score === null ? null : `ציון ${score}`, teamLabel]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
         </span>
       </div>
       {soldier.isPushUpsExempt ? (
+        <span className="exempt-box">פטור</span>
+      ) : (
+        <input
+          ref={inputRef}
+          className={`result-cell ${isInvalid ? 'is-invalid' : ''}`.trim()}
+          type="text"
+          inputMode="numeric"
+          enterKeyHint="next"
+          autoComplete="off"
+          aria-label={`שכיבות סמיכה של ${soldier.name}`}
+          aria-invalid={isInvalid || undefined}
+          placeholder="–"
+          value={shownText}
+          disabled={isReadOnly}
+          onChange={(event) => setDraft(event.target.value.replace(/\D/g, '').slice(0, 3))}
+          onKeyDown={handleKeyDown}
+          onBlur={() => void save()}
+          onFocus={(event) => event.target.select()}
+        />
+      )}
+      {!isReadOnly && (
         <button
           type="button"
-          className="small-button"
-          disabled={isReadOnly}
-          onClick={() => void setPushUpsExempt(soldier.id, false)}
+          className="icon-button"
+          aria-label={`אפשרויות של ${soldier.name}`}
+          onClick={() => setIsMenuOpen(true)}
         >
-          ביטול פטור
+          <Icon name="more" />
         </button>
-      ) : (
-        <div className="strength-entry">
-          {!isReadOnly && saved === null && (
-            <button type="button" className="strength-exempt" onClick={() => void setPushUpsExempt(soldier.id, true)}>
-              פטור
-            </button>
-          )}
-          <input
-            ref={inputRef}
-            className={isInvalid ? 'is-invalid' : undefined}
-            type="text"
-            inputMode="numeric"
-            enterKeyHint="next"
-            autoComplete="off"
-            aria-label={`שכיבות סמיכה של ${soldier.name}`}
-            aria-invalid={isInvalid || undefined}
-            placeholder="–"
-            value={shownText}
-            disabled={isReadOnly}
-            onChange={(event) => setDraft(event.target.value.replace(/\D/g, '').slice(0, 3))}
-            onKeyDown={handleKeyDown}
-            onBlur={() => void save()}
-            onFocus={(event) => event.target.select()}
-          />
-        </div>
+      )}
+      {isMenuOpen && (
+        <Sheet title={soldier.name} onClose={() => setIsMenuOpen(false)}>
+          <p className="hint-text">{describeExemption(soldier, saved)}</p>
+          <button
+            type="button"
+            className="button"
+            // As before, a count that was typed is cleared by hand first, never by this button.
+            disabled={saved !== null}
+            onClick={() => {
+              setIsMenuOpen(false)
+              void setPushUpsExempt(soldier.id, !soldier.isPushUpsExempt)
+            }}
+          >
+            {soldier.isPushUpsExempt ? 'ביטול פטור' : 'פטור משכיבות סמיכה'}
+          </button>
+        </Sheet>
       )}
     </li>
   )
+}
+
+function describeExemption(soldier: Soldier, saved: number | null): string {
+  if (soldier.isPushUpsExempt) return 'יש פטור משכיבות סמיכה. ביטול הפטור מחזיר את התיבה להזנה.'
+  if (saved !== null) return `כבר הוזנו ${saved} שכיבות. כדי לסמן פטור, מוחקים קודם את המספר.`
+  if (soldier.limitedFitnessLevel === 2) return 'בכ״מ 2 אין ריצה, ולכן פטור משכיבות הוא פטור מכל המבחן.'
+  return 'עם פטור, הציון הסופי הוא ציון הריצה בלבד.'
 }

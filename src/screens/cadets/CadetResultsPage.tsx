@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { AppMark } from '../../components/AppMark'
 import { formatDayMonthYear } from '../../lib/timeFormatting'
 import { findCadetResults, isPublished, type CadetResult, type PublishedTest } from '../../publish/publishedResults'
 import { CadetResultCard } from './CadetResultCard'
@@ -44,6 +45,9 @@ export function CadetResultsPage({ token, watch = watchFromFirestore, now = Date
     <div className="cadet-page">
       <div className="cadet-wrap">
         <header className="cadet-header">
+          <span className="cadet-mark">
+            <AppMark />
+          </span>
           <small>{chosenTest ? formatDayMonthYear(new Date(chosenTest.testDate)) : 'בה״ד 1 · גדוד אלון'}</small>
           <h1>{chosenTest ? `התוצאה שלך ב${chosenTest.name}` : 'תוצאות כש״ג'}</h1>
         </header>
@@ -119,21 +123,26 @@ function NameLookup({ test, onBack }: { test: PublishedTest; onBack?: () => void
   }
 
   return (
-    <div className="cadet-card">
-      <form className="cadet-form" autoComplete="off" onSubmit={(event) => void handleSubmit(event)}>
-        <label htmlFor="cadet-name">שם מלא (פרטי ומשפחה)</label>
-        <input
-          id="cadet-name"
-          value={name}
-          placeholder="לדוגמה: ישראל ישראלי"
-          required
-          onChange={(event) => setName(event.target.value)}
-        />
-        <button type="submit">הצג</button>
-      </form>
-      <p className={`cadet-message ${message.isError ? 'is-error' : ''}`.trim()} aria-live="polite">
-        {message.text}
-      </p>
+    <div className={results ? 'cadet-card has-result' : 'cadet-card'}>
+      {/* Once found, the result has the whole page; another name is one tap away. */}
+      {!results && (
+        <form className="cadet-form" autoComplete="off" onSubmit={(event) => void handleSubmit(event)}>
+          <label htmlFor="cadet-name">שם מלא (פרטי ומשפחה)</label>
+          <input
+            id="cadet-name"
+            value={name}
+            placeholder="לדוגמה: ישראל ישראלי"
+            required
+            onChange={(event) => setName(event.target.value)}
+          />
+          <button type="submit">הצג</button>
+        </form>
+      )}
+      {message.text && (
+        <p className={`cadet-message ${message.isError ? 'is-error' : ''}`.trim()} aria-live="polite">
+          {message.text}
+        </p>
+      )}
       {results && (
         <section aria-label="התוצאה">
           {results.map((result) => (

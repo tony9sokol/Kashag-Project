@@ -28,7 +28,7 @@ describe('opening a test', () => {
     const router = renderAt('/tests/no-such-test/timer')
     expect(await screen.findByText('המבחן לא נמצא, חזרה לרשימת המבחנים')).toBeInTheDocument()
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
-    expect(await screen.findByLabelText('מבחן חדש')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'מבחן חדש' })).toBeInTheDocument()
   })
 
   it('waits for the team to finish downloading before deciding the test is missing', async () => {
@@ -89,7 +89,8 @@ describe('a closed test', () => {
     })
     await closeTest(testId)
     renderAt('/')
-    fireEvent.click(await screen.findByRole('button', { name: 'מחיקת כש"ג ישן' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'אפשרויות של כש"ג ישן' }))
+    fireEvent.click(screen.getByRole('button', { name: 'מחיקת המבחן' }))
     fireEvent.click(screen.getByRole('button', { name: 'למחוק לתמיד?' }))
     await vi.waitFor(() => expect(screen.queryByText('כש"ג ישן')).toBeNull())
     expect(await database.tests.get(testId)).toBeUndefined()
@@ -99,7 +100,8 @@ describe('a closed test', () => {
   it('cannot be deleted while it is open', async () => {
     await createTest({ name: 'כש"ג פתוח', kind: 'alon' })
     renderAt('/')
-    await screen.findByText('כש"ג פתוח')
+    fireEvent.click(await screen.findByRole('button', { name: 'אפשרויות של כש"ג פתוח' }))
+    expect(screen.getByRole('button', { name: 'סגירת המבחן' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /מחיקת/ })).toBeNull()
   })
 
@@ -107,7 +109,9 @@ describe('a closed test', () => {
     const testId = await createTest({ name: 'כש"ג פתיחה', kind: 'alon' })
     await closeTest(testId)
     renderAt('/')
-    fireEvent.click(await screen.findByRole('button', { name: 'פתיחה מחדש' }))
-    expect(await screen.findByRole('button', { name: 'סגירה' })).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'אפשרויות של כש"ג פתיחה' }))
+    fireEvent.click(screen.getByRole('button', { name: 'פתיחה מחדש' }))
+    expect(await screen.findByRole('heading', { name: 'מבחן פתוח' })).toBeInTheDocument()
+    expect((await database.tests.get(testId))?.status).toBe('open')
   })
 })

@@ -1,8 +1,10 @@
+import { useState } from 'react'
+import { Sheet } from '../../components/Sheet'
 import type { StartWave } from '../../db/schema'
 import { cancelWave } from '../../db/timerRepository'
 import { getStartedWaves } from '../../db/timerSelectors'
-import { formatElapsedTime } from '../../lib/timeFormatting'
-import { useTemporaryArming } from '../../lib/useTemporaryArming'
+import { formatClockTime, formatElapsedTime } from '../../lib/timeFormatting'
+import { describeWave } from './waveSelection'
 
 interface StartedWaveListProps {
   waves: StartWave[]
@@ -11,40 +13,44 @@ interface StartedWaveListProps {
 }
 
 export function StartedWaveList({ waves, currentTime, isReadOnly }: StartedWaveListProps) {
-  const { armedValue: waveArmedForCancel, arm, disarm } = useTemporaryArming<string>()
+  const [openWaveId, setOpenWaveId] = useState<string | null>(null)
   const startedWaves = getStartedWaves(waves, currentTime)
-
-  function handleWaveClick(waveId: string) {
-    if (waveArmedForCancel !== waveId) {
-      arm(waveId)
-      return
-    }
-    disarm()
-    void cancelWave(waveId)
-  }
+  const openWave = startedWaves.find((wave) => wave.id === openWaveId)
+  const nameOf = (wave: StartWave) => describeWave(wave.companies ?? [], wave.markGroups, wave.label)
 
   if (startedWaves.length === 0) return null
   return (
-    <div className="card chip-list" aria-label="הזנקות">
-      {startedWaves.map((wave) => {
-        const isArmed = waveArmedForCancel === wave.id
-        return (
+    <>
+      <ul className="wave-row" aria-label="הזנקות">
+        {startedWaves.map((wave) => (
+          <li key={wave.id}>
+            <button type="button" className="wave-tile" disabled={isReadOnly} onClick={() => setOpenWaveId(wave.id)}>
+              <span className="wave-name">{nameOf(wave)}</span>
+              <span className="wave-clock">{formatElapsedTime(currentTime - wave.startedAt)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {openWave && !isReadOnly && (
+        <Sheet title={nameOf(openWave)} onClose={() => setOpenWaveId(null)}>
+          <p>
+            ההזנקה הייתה בשעה <span className="number">{formatClockTime(openWave.startedAt)}</span>.
+          </p>
+          <p className="hint-text">
+            ביטול מיועד להזנקה בטעות. מי שזינק בה יישאר בלי זמן ריצה עד שמזניקים אותו שוב. מספרי הסיום שנרשמו נשארים.
+          </p>
           <button
-            key={wave.id}
             type="button"
-            className={isArmed ? 'chip armed' : 'chip started'}
-            disabled={isReadOnly}
-            onClick={() => handleWaveClick(wave.id)}
+            className="button danger"
+            onClick={() => {
+              setOpenWaveId(null)
+              void cancelWave(openWave.id)
+            }}
           >
-            <bdi>{wave.label}</bdi>
-            {isArmed ? (
-              <bdi>לבטל הזנקה?</bdi>
-            ) : (
-              <span className="chip-clock">{formatElapsedTime(currentTime - wave.startedAt)}</span>
-            )}
+            ביטול ההזנקה
           </button>
-        )
-      })}
-    </div>
+        </Sheet>
+      )}
+    </>
   )
 }

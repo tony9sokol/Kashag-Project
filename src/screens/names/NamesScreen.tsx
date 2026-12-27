@@ -1,47 +1,84 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTestContext } from '../../app/testContext'
 import { EmptyState } from '../../components/EmptyState'
+import { ProgressBar } from '../../components/ProgressBar'
 import { getLiveFinishes } from '../../db/timerSelectors'
 import { findSoldierOfFinish } from '../finishTime'
-import { FinishAssignment } from './FinishAssignment'
+import { AssignScreen } from './AssignScreen'
 import { FinishRow } from './FinishRow'
-import { findNextUnnamedBib } from './nextUnnamedBib'
+
+type Filter = 'unnamed' | 'all'
 
 export function NamesScreen() {
   const { testData, isReadOnly } = useTestContext()
   const [openBib, setOpenBib] = useState<number | null>(null)
+  const [filter, setFilter] = useState<Filter>('unnamed')
   const finishes = getLiveFinishes(testData.finishes)
-  const namedCount = finishes.filter((finish) => findSoldierOfFinish(testData, finish) !== null).length
+  const unnamed = finishes.filter((finish) => findSoldierOfFinish(testData, finish) === null)
+  const namedCount = finishes.length - unnamed.length
+  const shown = filter === 'all' ? finishes : unnamed
 
   if (finishes.length === 0)
-    return <EmptyState message="עוד אין סיומים. המספרים מופיעים כאן אחרי לחיצה על סיום בטיימר." />
+    return <EmptyState icon="names" message="עוד אין סיומים. המספרים מופיעים כאן אחרי לחיצה על סיום בטיימר." />
   return (
-    <section aria-label="שמות">
-      <p className="section-hint">
-        {namedCount} מתוך {finishes.length} מספרים עם שם. לוחצים על מספר ומקלידים את השם; אחרי הבחירה נפתח המספר הבא בלי
-        שם.
-      </p>
-      <ol className="finish-list" aria-label="סיומים">
-        {finishes.map((finish) => (
-          <li key={finish.id}>
-            <FinishRow
-              testData={testData}
-              finish={finish}
-              isOpen={openBib === finish.bib}
-              isReadOnly={isReadOnly}
-              onToggle={() => setOpenBib(finish.bib)}
-            />
-            {openBib === finish.bib && (
-              <FinishAssignment
+    <section className="screen" aria-label="שמות">
+      <div className="card card-stack">
+        <div className="title-row">
+          <h2 className="screen-title">{describeWaiting(unnamed.length)}</h2>
+          <span className="hint-text">
+            {namedCount} מתוך {finishes.length}
+          </span>
+        </div>
+        <ProgressBar done={namedCount} total={finishes.length} />
+        {!isReadOnly && unnamed.length > 0 && (
+          <button type="button" className="button primary" onClick={() => setOpenBib(unnamed[0].bib)}>
+            {namedCount === 0 ? 'להתחיל' : 'להמשיך'} ממספר {unnamed[0].bib}
+          </button>
+        )}
+      </div>
+      <div className="segmented-control" role="group" aria-label="אילו מספרים להציג">
+        <FilterButton isSelected={filter === 'unnamed'} onSelect={() => setFilter('unnamed')}>
+          בלי שם · {unnamed.length}
+        </FilterButton>
+        <FilterButton isSelected={filter === 'all'} onSelect={() => setFilter('all')}>
+          כל המספרים · {finishes.length}
+        </FilterButton>
+      </div>
+      {shown.length > 0 && (
+        <ol className="row-list" aria-label="סיומים">
+          {shown.map((finish) => (
+            <li key={finish.id}>
+              <FinishRow
                 testData={testData}
-                bib={finish.bib}
-                onAssigned={() => setOpenBib(findNextUnnamedBib(testData, finishes, finish.bib))}
-                onDone={() => setOpenBib(null)}
+                finish={finish}
+                isReadOnly={isReadOnly}
+                onOpen={() => setOpenBib(finish.bib)}
               />
-            )}
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+      )}
+      {openBib !== null && !isReadOnly && (
+        <AssignScreen testData={testData} finishes={finishes} bib={openBib} onBibChange={setOpenBib} />
+      )}
     </section>
   )
+}
+
+function FilterButton(props: { isSelected: boolean; onSelect: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      className={`segment ${props.isSelected ? 'selected' : ''}`.trim()}
+      aria-pressed={props.isSelected}
+      onClick={props.onSelect}
+    >
+      {props.children}
+    </button>
+  )
+}
+
+function describeWaiting(unnamedCount: number): string {
+  if (unnamedCount === 0) return 'לכל המספרים יש שם'
+  return unnamedCount === 1 ? 'מספר אחד מחכה לשם' : `${unnamedCount} מספרים מחכים לשם`
 }

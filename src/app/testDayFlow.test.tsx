@@ -24,7 +24,8 @@ function renderApp() {
 const ROSTER_CSV = ['שם מלא,צוות,פלוגה,מין,מתפלל,כ"מ', 'דנה כהן,11,א,בת,', 'אורי לוי,21,ב,בן,'].join('\n')
 
 async function createTestWithRoster() {
-  fireEvent.change(await screen.findByLabelText('מבחן חדש'), { target: { value: 'מחזור מרץ' } })
+  fireEvent.click(await screen.findByRole('button', { name: 'מבחן חדש' }))
+  fireEvent.change(screen.getByLabelText('שם המבחן'), { target: { value: 'מחזור מרץ' } })
   fireEvent.click(screen.getByRole('button', { name: 'יצירה' }))
   const fileInput = await screen.findByLabelText('קובץ רשימה')
   fireEvent.change(fileInput, { target: { files: [new File([ROSTER_CSV], 'roster.csv', { type: 'text/csv' })] } })
@@ -37,6 +38,8 @@ async function createTestWithRoster() {
 
 async function startWave(company: string, pressTime: number) {
   vi.setSystemTime(pressTime)
+  // The first start is the whole screen; later ones open above the finish button.
+  if (pressTime !== START_TIME) fireEvent.click(await screen.findByRole('button', { name: /^הזנקה נוספת/ }))
   fireEvent.click(await screen.findByRole('button', { name: company }))
   fireEvent.click(screen.getByRole('button', { name: `הזנקה: ${company}` }))
   expect(await screen.findByRole('timer', { name: 'ספירה לאחור להזנקה' })).toHaveTextContent('10')
@@ -62,8 +65,9 @@ async function openTab(label: string) {
 }
 
 async function assignName(bib: number, name: string) {
+  fireEvent.click(screen.getByRole('button', { name: /^כל המספרים/ }))
   fireEvent.click(screen.getByRole('button', { name: new RegExp(`^מספר ${bib}( |$)`) }))
-  fireEvent.change(within(screen.getByRole('list', { name: 'סיומים' })).getByLabelText('שם מלא'), {
+  fireEvent.change(screen.getByLabelText('שם מלא'), {
     target: { value: name },
   })
   await screen.findByRole('button', { name: `מספר ${bib} ${name}` })
@@ -93,10 +97,12 @@ describe('test day flow', () => {
     await openTab('טיימר')
     const timerFinishes = screen.getByRole('list', { name: 'סיומים' })
     expect(within(timerFinishes).getByText('אורי לוי')).toBeInTheDocument()
-    expect(within(timerFinishes).queryByRole('button')).not.toBeInTheDocument()
+    // Naming is only on the names screen; the one button here undoes the last number.
+    expect(within(timerFinishes).getAllByRole('button')).toHaveLength(1)
+    expect(within(timerFinishes).getByRole('button', { name: 'ביטול מספר 1' })).toBeInTheDocument()
 
     await openTab('תוצאות')
-    const table = await screen.findByRole('table', { name: 'טבלת תוצאות' })
+    const table = await screen.findByRole('list', { name: 'תוצאות החיילים' })
     expect(within(table).getByText('10:50')).toBeInTheDocument()
   })
 
@@ -113,11 +119,11 @@ describe('test day flow', () => {
     expect(screen.getByRole('button', { name: 'מספר 2 אורי לוי' })).toBeInTheDocument()
 
     await openTab('טיימר')
-    fireEvent.click(screen.getByRole('button', { name: 'בטל אחרון' }))
+    fireEvent.click(screen.getByRole('button', { name: 'ביטול מספר 2' }))
     fireEvent.click(screen.getByRole('button', { name: 'לבטל את מספר 2?' }))
     await pressFinish(FIRST_WAVE_START + 720_000, 2)
     await openTab('שמות')
-    expect(screen.getByRole('button', { name: 'מספר 2' })).toHaveTextContent('שיוך שם')
+    expect(screen.getByRole('button', { name: 'מספר 2' })).toHaveTextContent('בחירת שם')
   })
 
   it('opens the next number without a name with the field ready, after a name is chosen', async () => {
@@ -133,8 +139,10 @@ describe('test day flow', () => {
     expect(firstField).toHaveFocus()
     fireEvent.change(firstField, { target: { value: 'דנה כהן' } })
 
-    await screen.findByRole('button', { name: 'מספר 1 דנה כהן' })
-    expect(screen.getByRole('button', { name: 'מספר 2' })).toHaveAttribute('aria-expanded', 'true')
+    await screen.findByText('דנה כהן קיבל/ה את מספר 1')
+    expect(screen.getByRole('dialog', { name: 'שיוך שם למספר 2' })).toBeInTheDocument()
+    // The same element, so the iPhone keyboard has no reason to close.
+    expect(screen.getByLabelText('שם מלא')).toBe(firstField)
     expect(screen.getByLabelText('שם מלא')).toHaveFocus()
     expect(screen.getByLabelText('שם מלא')).toHaveValue('')
   })
@@ -150,7 +158,7 @@ describe('test day flow', () => {
     await assignName(1, 'דנה כהן')
     await assignName(2, 'דנה כהן')
     expect(await screen.findByText('דנה כהן קיבל/ה את מספר 2 (הועבר ממספר 1)')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'מספר 1' })).toHaveTextContent('שיוך שם')
+    expect(screen.getByRole('button', { name: 'מספר 1' })).toHaveTextContent('בחירת שם')
   })
 
   it('starts everyone in one wave with one choice', async () => {
@@ -197,6 +205,7 @@ describe('test day flow', () => {
     fireEvent.click(addButton)
 
     expect(await screen.findByText('רונית שחר נוסף/ה וקיבל/ה את מספר 1')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^כל המספרים/ }))
     expect(await screen.findByRole('button', { name: 'מספר 1 רונית שחר' })).toBeInTheDocument()
     const runner = (await database.soldiers.toArray()).find((soldier) => soldier.name === 'רונית שחר')
     expect(runner).toMatchObject({ bib: 1, gender: 'F', battalion: 'רימון', notes: 'פקטור 2' })
@@ -223,7 +232,7 @@ describe('test day flow', () => {
     renderApp()
     await createTestWithRoster()
     fireEvent.click(screen.getByRole('link', { name: 'כוח' }))
-    expect(await screen.findByText('0/2')).toBeInTheDocument()
+    expect(await screen.findByText('0 מתוך 2 הוזנו')).toBeInTheDocument()
 
     const first = screen.getByLabelText('שכיבות סמיכה של דנה כהן')
     first.focus()
@@ -234,9 +243,13 @@ describe('test day flow', () => {
     fireEvent.change(second, { target: { value: '20' } })
     fireEvent.keyDown(second, { key: 'Enter' })
 
-    expect(await screen.findByText('2/2')).toBeInTheDocument()
-    expect(screen.getByText('מתחת לסף · ציון 55')).toBeInTheDocument()
-    expect(screen.getByText('עבר · ציון 70')).toBeInTheDocument()
+    expect(await screen.findByText('2 מתוך 2 הוזנו')).toBeInTheDocument()
+    const [danaRow, orlyRow] = within(screen.getByRole('list', { name: 'שכיבות סמיכה' })).getAllByRole('listitem')
+    expect(danaRow).toHaveTextContent('לא עבר')
+    expect(danaRow).toHaveTextContent('ציון 55')
+    expect(orlyRow).not.toHaveTextContent('לא עבר')
+    expect(orlyRow).toHaveTextContent('עבר')
+    expect(orlyRow).toHaveTextContent('ציון 70')
     const saved = await database.soldiers.toArray()
     expect(Object.fromEntries(saved.map((soldier) => [soldier.name, soldier.pushUps]))).toEqual({
       'דנה כהן': 5,
@@ -259,6 +272,9 @@ describe('test day flow', () => {
     await screen.findByRole('timer', { name: 'ספירה לאחור להזנקה' })
     const [wave] = await database.startWaves.toArray()
     expect(wave).toMatchObject({ companies: ['ד'], teamIds: [], label: 'ד' })
+    vi.setSystemTime(FIRST_WAVE_START + 1000)
+    fireEvent.click(await screen.findByRole('button', { name: /^הזנקה נוספת/ }))
+    expect(screen.getByRole('button', { name: 'א' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'ד' })).not.toBeInTheDocument()
   })
 
@@ -289,7 +305,7 @@ describe('test day flow', () => {
 
     await openTab('כוח')
     const sprint = await screen.findByLabelText('2×150 של אורי לוי')
-    expect(screen.getByText('מובחר ב׳ · סף 72')).toBeInTheDocument()
+    expect(screen.getByText(/מובחר ב׳, סף 72/)).toBeInTheDocument()
     sprint.focus()
     fireEvent.change(sprint, { target: { value: '53' } })
     fireEvent.keyDown(sprint, { key: 'Enter' })
@@ -304,6 +320,67 @@ describe('test day flow', () => {
       fireEvent.keyDown(input, { key: 'Enter' })
     }
     // Ran 13:50 (66), sprint 0:53 (75), pull-ups 8 (65), bench 7 (65), trap bar 6 (70): 67.
-    expect(await screen.findByText('לא עבר · ציון 67 (סף 72)')).toBeInTheDocument()
+    expect(await screen.findByText(/ציון 67 · מובחר ב׳, סף 72/)).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'תרגילי לוחמים' })).getByText('לא עבר')).toBeInTheDocument()
+  })
+
+  it('keeps the finish button working while another wave counts down', async () => {
+    renderApp()
+    await createTestWithRoster()
+    fireEvent.click(screen.getByRole('link', { name: 'טיימר' }))
+    await startWave('א', START_TIME)
+    await startWave('ב', SECOND_WAVE_PRESS)
+    // Still counting down for ב, and someone from א arrives.
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'סיוםמספר 1' }))
+    expect(await screen.findByRole('button', { name: 'סיוםמספר 2' })).toBeEnabled()
+    expect(screen.getByRole('timer', { name: 'ספירה לאחור להזנקה' })).toBeInTheDocument()
+    expect(await database.finishes.count()).toBe(1)
+  })
+
+  it('never undoes a number that arrived after the first tap on undo', async () => {
+    renderApp()
+    await createTestWithRoster()
+    await runTwoWaves()
+    await pressFinish(SECOND_WAVE_START + 700_000, 1)
+    fireEvent.click(screen.getByRole('button', { name: 'ביטול מספר 1' }))
+    await pressFinish(SECOND_WAVE_START + 701_000, 2)
+    // The first tap was for number 1, so number 2 asks from the start.
+    fireEvent.click(screen.getByRole('button', { name: 'ביטול מספר 2' }))
+    expect(screen.getByRole('button', { name: 'לבטל את מספר 2?' })).toBeInTheDocument()
+    expect((await database.finishes.toArray()).every((finish) => finish.deletedAt === null)).toBe(true)
+  })
+
+  it('cancels a started wave from its own window', async () => {
+    renderApp()
+    await createTestWithRoster()
+    await runTwoWaves()
+    await pressFinish(SECOND_WAVE_START + 700_000, 1)
+    fireEvent.click(
+      within(await screen.findByRole('list', { name: 'הזנקות' })).getByRole('button', { name: /^פלוגה ב/ }),
+    )
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'פלוגה ב' })).getByRole('button', { name: 'ביטול ההזנקה' }),
+    )
+    await vi.waitFor(async () =>
+      expect((await database.startWaves.toArray()).filter((wave) => wave.cancelledAt !== null)).toHaveLength(1),
+    )
+    expect(await database.finishes.count()).toBe(1)
+  })
+
+  it('ends the measurement and starts a new one only after the explanation', async () => {
+    renderApp()
+    await createTestWithRoster()
+    await runTwoWaves()
+    await pressFinish(SECOND_WAVE_START + 700_000, 1)
+    fireEvent.click(await screen.findByRole('button', { name: 'סיום מדידה' }))
+    fireEvent.click(screen.getByRole('button', { name: 'לחיצה נוספת לסיום' }))
+    expect(await screen.findByRole('heading', { name: 'המדידה הסתיימה' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'מדידה חדשה' }))
+    const explanation = screen.getByRole('dialog', { name: 'להתחיל מדידה חדשה?' })
+    fireEvent.click(within(explanation).getByRole('button', { name: 'מחיקת הזמנים והתחלה מחדש' }))
+    expect((await database.finishes.toArray())[0].deletedAt).toBeNull()
+    fireEvent.click(within(explanation).getByRole('button', { name: 'לחיצה נוספת למחיקה' }))
+    expect(await screen.findByRole('heading', { name: 'מי מזנק עכשיו?' })).toBeInTheDocument()
+    expect((await database.finishes.toArray())[0].deletedAt).not.toBeNull()
   })
 })

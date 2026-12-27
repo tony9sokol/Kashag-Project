@@ -1,21 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Icon, type IconName } from '../../components/Icon'
 import { formatSeconds } from '../../lib/timeFormatting'
 import type { CadetResult } from '../../publish/publishedResults'
 
-const RING_LENGTH = 490.1
-const TICKS = Array.from({ length: 60 }, (_, index) => {
-  const angle = (index * 6 * Math.PI) / 180
-  const inner = index % 5 ? 93 : 89
-  return {
-    x1: 100 + inner * Math.sin(angle),
-    y1: 100 - inner * Math.cos(angle),
-    x2: 100 + 97 * Math.sin(angle),
-    y2: 100 - 97 * Math.cos(angle),
-    width: index % 5 ? 1 : 2,
-  }
-})
+const TICK_COUNT = 60
+const TICK_DELAY_MILLISECONDS = 16
 
-// A stopwatch dial: the time in the middle, and a ring that fills with the run score.
+// A stopwatch dial: the time in the middle, and ticks that light up one by one to the run score.
 export function CadetResultCard({ result }: { result: CadetResult }) {
   const [isFilled, setIsFilled] = useState(false)
   useEffect(() => {
@@ -24,7 +15,8 @@ export function CadetResultCard({ result }: { result: CadetResult }) {
   }, [])
 
   const margin = result.passUpToSeconds - result.runSeconds
-  const fill = result.isWalking ? 0 : Math.max(result.score ?? 0, 3) / 100
+  const litTicks = result.isWalking ? 0 : Math.round(((result.score ?? 0) / 100) * TICK_COUNT)
+  const status = describeStatus(result, margin)
   const rankLabel = result.gender === 'F' ? 'מקום בין הצוערות' : 'מקום בין הצוערים'
 
   return (
@@ -37,30 +29,29 @@ export function CadetResultCard({ result }: { result: CadetResult }) {
       </div>
       <div className="cadet-dial">
         <svg viewBox="0 0 200 200" aria-hidden="true">
-          <g>
-            {TICKS.map((tick, index) => (
-              <line key={index} {...tick} stroke="var(--cadet-mute)" strokeWidth={tick.width} opacity={0.6} />
-            ))}
-          </g>
-          <circle cx="100" cy="100" r="78" fill="none" stroke="var(--cadet-line)" strokeWidth="12" />
-          <circle
-            className="cadet-ring"
-            cx="100"
-            cy="100"
-            r="78"
-            fill="none"
-            stroke="var(--cadet-accent)"
-            strokeWidth="12"
-            strokeLinecap="round"
-            transform="rotate(-90 100 100)"
-            strokeDasharray={RING_LENGTH}
-            strokeDashoffset={isFilled ? RING_LENGTH * (1 - fill) : RING_LENGTH}
-          />
+          {Array.from({ length: TICK_COUNT }, (_, index) => {
+            const angle = (index * 2 * Math.PI) / TICK_COUNT
+            const inner = index % 5 === 0 ? 80 : 86
+            return (
+              <line
+                key={index}
+                className={isFilled && index < litTicks ? 'cadet-tick is-lit' : 'cadet-tick'}
+                style={{ transitionDelay: `${index * TICK_DELAY_MILLISECONDS}ms` }}
+                x1={100 + inner * Math.sin(angle)}
+                y1={100 - inner * Math.cos(angle)}
+                x2={100 + 97 * Math.sin(angle)}
+                y2={100 - 97 * Math.cos(angle)}
+              />
+            )
+          })}
         </svg>
         <div className="cadet-dial-middle">
           <div className="cadet-dial-time">{formatSeconds(result.runSeconds)}</div>
           <div className="cadet-dial-label">זמן ריצה</div>
-          <span className="cadet-pill">{describeStatus(result, margin)}</span>
+          <span className={`cadet-pill is-${status.tone}`}>
+            <Icon name={PILL_ICONS[status.tone]} size={16} strokeWidth={2.6} />
+            {status.text}
+          </span>
         </div>
       </div>
       <div className="cadet-facts">
@@ -80,23 +71,26 @@ export function CadetResultCard({ result }: { result: CadetResult }) {
         ) : (
           <div>
             <b>{!result.isWalking && margin >= 0 ? formatSeconds(margin) : '—'}</b>
-            <span>מתחת לסף</span>
+            <span>מהר מהסף</span>
           </div>
         )}
       </div>
       {result.combat && (
         <>
-          <div className="cadet-facts cadet-events">
+          <ul className="cadet-events">
             {result.combat.events.map((event) => (
-              <div key={event.label}>
-                <b>{event.score ?? '—'}</b>
+              <li key={event.label}>
                 <span>
                   {event.label}
                   {event.value !== null && ` · ${event.value}`}
                 </span>
-              </div>
+                <b>{event.score ?? '—'}</b>
+                <span className="cadet-event-bar" aria-hidden="true">
+                  <span style={{ width: isFilled ? `${Math.min(event.score ?? 0, 100)}%` : 0 }} />
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
           <div className="cadet-facts cadet-final-row">
             <div className="is-final">
               <b>{result.combat.finalScore ?? '—'}</b>
@@ -134,12 +128,19 @@ export function CadetResultCard({ result }: { result: CadetResult }) {
   )
 }
 
-function describeStatus(result: CadetResult, margin: number): string {
-  if (result.isWalking) return 'הליכה'
+type PillTone = 'full' | 'pass' | 'fail' | 'neutral'
+
+const PILL_ICONS: Record<PillTone, IconName> = { full: 'check', pass: 'check', fail: 'close', neutral: 'clock' }
+
+function describeStatus(result: CadetResult, margin: number): { text: string; tone: PillTone } {
+  if (result.isWalking) return { text: 'הליכה', tone: 'neutral' }
   if (result.combat) {
-    if (result.combat.isPassed === null) return 'ממתין לתרגילים'
-    return result.combat.isPassed ? 'עברת את הסף' : 'מתחת לסף'
+    if (result.combat.isPassed === null) return { text: 'ממתין לתרגילים', tone: 'neutral' }
+    return result.combat.isPassed ? PASSED : FAILED
   }
-  if ((result.score ?? 0) >= 100) return 'ציון מלא'
-  return margin >= 0 ? 'עברת את הסף' : 'מתחת לסף'
+  if ((result.score ?? 0) >= 100) return { text: 'ציון מלא', tone: 'full' }
+  return margin >= 0 ? PASSED : FAILED
 }
+
+const PASSED = { text: 'עברת את הסף', tone: 'pass' } as const
+const FAILED = { text: 'לא עברת את הסף', tone: 'fail' } as const
