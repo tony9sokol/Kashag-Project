@@ -6,7 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 // A branch's preview on Vercel is for trying a change: it never gets the team's Firebase
 // settings, so everything entered in it stays on the phone and cannot reach the real tests.
 const FIREBASE_SETTINGS = ['API_KEY', 'AUTH_DOMAIN', 'PROJECT_ID', 'APP_ID'].map((name) => `VITE_FIREBASE_${name}`)
-if (process.env.VERCEL_ENV === 'preview' || process.env.KASHAG_TRIAL) {
+// This branch is only for trying the redesign, so here it always applies. Never merge it.
+{
   for (const name of FIREBASE_SETTINGS) process.env[name] = ''
   process.env.VITE_IS_TRIAL = 'true'
 }
