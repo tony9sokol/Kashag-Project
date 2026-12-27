@@ -3,6 +3,14 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// A branch's preview on Vercel is for trying a change: it never gets the team's Firebase
+// settings, so everything entered in it stays on the phone and cannot reach the real tests.
+const FIREBASE_SETTINGS = ['API_KEY', 'AUTH_DOMAIN', 'PROJECT_ID', 'APP_ID'].map((name) => `VITE_FIREBASE_${name}`)
+if (process.env.VERCEL_ENV === 'preview' || process.env.KASHAG_TRIAL) {
+  for (const name of FIREBASE_SETTINGS) process.env[name] = ''
+  process.env.VITE_IS_TRIAL = 'true'
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -16,8 +24,8 @@ export default defineConfig({
         dir: 'rtl',
         display: 'standalone',
         start_url: '.',
-        background_color: '#f2f2f7',
-        theme_color: '#f2f2f7',
+        background_color: '#0a0a0a',
+        theme_color: '#0a0a0a',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

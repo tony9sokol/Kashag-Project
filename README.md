@@ -8,13 +8,22 @@ A phone-first, offline React + TypeScript PWA for running a fitness test: regist
 
 ### Screens
 
-| Screen   | Path                      | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| -------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tests    | `/`                       | Create a test, see open and closed tests, close a test. Closed tests are read-only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Timer    | `/tests/:testId/timer`    | Pick companies and start groups (כ"מ 1, מתפלל/ת) for a wave and start it; teams are not shown and start with their company: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button records the next number and the time, and the finish list shows each number with its name and time. Undo last, cancel a wave, end measurement and new measurement use a two-tap confirm. Keeps the screen awake.                                                                                                                         |
-| Names    | `/tests/:testId/names`    | Every finish number in order. Tapping a number gives it a soldier (name search, only soldiers whose group has started), and the row then shows that soldier's run time from their own wave start. Shows how many numbers have a name.                                                                                                                                                                                                                                                                                                                                        |
-| Results  | `/tests/:testId/results`  | Row per soldier with number, run time, score and status, coloured by grade. Excel export.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Settings | `/tests/:testId/settings` | The soldier list. The list, and with it the teams and companies, comes only from an Excel or CSV file (downloadable template): uploading a file shows a preview with row errors and how many soldiers are new, stay or will be removed, and replacing takes two taps. A file with errors cannot be applied. Soldiers who stay keep their finish number. Teams are created from the file, take the company written there, and are removed when no longer in the file unless they already started a wave. There is no adding or removing soldiers, teams or companies by hand. |
+| Screen   | Path                      | What it does |
+| -------- | ------------------------- | ------------ |
+| Tests    | `/`                       | The open test as a card with one button to the next step, closed tests below, and a new test from the bottom button. Closing, reopening and deleting are behind ⋯; only a closed test can be deleted. |
+| Timer    | `/tests/:testId/timer`    | Pick companies and start groups (כ"מ 1, מתפלל/ת) and start them: 10 s countdown with beeps and vibration, cancellable, start time fixed at tap + 10 s. The finish button stays in one place above the navigation, also while another wave is picked or counts down. The last three numbers are always in view, with undo on the latest (two taps). Tapping a wave opens a window to cancel it. Keeps the screen awake. |
+| Names    | `/tests/:testId/names`    | How many numbers wait for a name, and the list of them (or of all). Naming opens on its own screen: type, choose, and it moves to the next number with the same field, so the keyboard stays open. A runner who is not on the list is added there. |
+| Strength | `/tests/:testId/strength` | Push-ups for staff and four exercises for combat soldiers, by team. Enter moves to the next box. Exemption is behind ⋯ in the row, the pass marks behind ספים. |
+| Results  | `/tests/:testId/results`  | Summary, filters and a list by team; a row opens everything about the soldier. Excel export (full or simple) and showing the results to cadets each open in a window. |
+| Soldiers | `/tests/:testId/settings` | The soldier list by team with search, adding by hand or from an Excel or CSV file (preview with errors, and what will be added or removed), and סוג המבחן. |
+
+### Design
+
+One surface scale and one job per colour (`src/styles/app.css`): cream is text and the main action, sand marks only what is live or needs a tap now, and green, amber and red say passed, waiting and failed, always with an icon and a word (`StatusTag`). Only fields have a border. Rare actions and explanations open in a window from the bottom (`Sheet`). Icons are drawn in the code (`Icon`), so they show offline.
+
+### Trying a change
+
+A branch's preview on Vercel never gets the Firebase settings (`vite.config.ts`): it has no team login, says גרסת ניסיון on the tests list, and keeps everything on the phone, so nothing entered there reaches the real tests. `KASHAG_TRIAL=1 npm run build` makes the same build by hand.
 
 ### Excel export
 
@@ -63,8 +72,9 @@ npm run build    # type check, production build and service worker
 ```
 src/
   app/          routes, test layout and navigation
-  screens/      tests, timer, names, results, settings
-  components/   shared UI: confirm button, toast, empty state
+  screens/      tests, timer, names, strength, results, soldiers (settings), cadets
+  components/   shared UI: window, icons, status tag, confirm button, toast, empty state
+  styles/       design tokens and shared parts, the screens, the cadets' page
   db/           Dexie schema, repositories, selectors, validation, live-query hooks
   scoring/      thresholds config and pure scoring functions
   export/       ExcelJS workbook builder
