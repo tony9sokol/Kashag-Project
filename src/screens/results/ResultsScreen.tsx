@@ -10,6 +10,7 @@ import { isPublished } from '../../publish/publishedResults'
 import { useResultsLink } from '../../publish/useResultsLink'
 import { buildSoldierReports, type SoldierReport } from '../../scoring/soldierReports'
 import { CompanyFilter } from '../CompanyFilter'
+import { CompanyRename } from '../CompanyRename'
 import { ALL_COMPANIES, findTeamLabel, groupByTeam, listCompanies } from '../teamGrouping'
 import { CadetResultsCard } from './CadetResultsCard'
 import { ExportButton } from './ExportButton'
@@ -30,7 +31,10 @@ export function ResultsScreen() {
   const { testData, isReadOnly } = useTestContext()
   const resultsLink = useResultsLink()
   const isShown = isPublished(testData.test, useCurrentTime(30_000))
-  const [company, setCompany] = useState(ALL_COMPANIES)
+  const [chosenCompany, setCompany] = useState(ALL_COMPANIES)
+  const companies = listCompanies(testData.teams)
+  // A company that was just renamed is not there to filter by any more.
+  const company = companies.includes(chosenCompany) ? chosenCompany : ALL_COMPANIES
   const [filter, setFilter] = useState<ResultFilter>('all')
   const [openWindow, setOpenWindow] = useState<'export' | 'cadets' | null>(null)
   const [openSoldierId, setOpenSoldierId] = useState<string | null>(null)
@@ -56,9 +60,10 @@ export function ResultsScreen() {
           </button>
         )}
       </div>
-      {listCompanies(testData.teams).length > 1 && (
-        <CompanyFilter teams={testData.teams} company={company} onChange={setCompany} />
-      )}
+      <div className="company-tools">
+        {companies.length > 1 && <CompanyFilter teams={testData.teams} company={company} onChange={setCompany} />}
+        <CompanyRename testId={testData.test.id} teams={testData.teams} company={company} isReadOnly={isReadOnly} />
+      </div>
       <div className="chip-row" role="group" aria-label="סינון">
         {FILTERS.map((option) => (
           <button

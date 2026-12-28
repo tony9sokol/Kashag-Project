@@ -47,7 +47,14 @@ export function RosterSection({ testData, isReadOnly }: RosterSectionProps) {
         </div>
       )}
       <TestStageRow test={testData.test} isReadOnly={isReadOnly} />
-      {!isEmpty && <RosterList soldiers={testData.soldiers} teams={testData.teams} isReadOnly={isReadOnly} />}
+      {!isEmpty && (
+        <RosterList
+          testId={testData.test.id}
+          soldiers={testData.soldiers}
+          teams={testData.teams}
+          isReadOnly={isReadOnly}
+        />
+      )}
       {openWindow === 'add' && !isReadOnly && <ManualSoldierForm testData={testData} onClose={closeWindow} />}
       {openWindow === 'upload' && !isReadOnly && (
         <Sheet title="רשימה מקובץ" onClose={closeWindow}>

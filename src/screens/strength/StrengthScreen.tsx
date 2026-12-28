@@ -8,6 +8,7 @@ import type { Soldier, Team } from '../../db/schema'
 import { rulesOfTest } from '../../scoring/rules/rulesOfTest'
 import { pushUpsStatus } from '../../scoring/pushUps'
 import { buildSoldierReports } from '../../scoring/soldierReports'
+import { CompanyRename } from '../CompanyRename'
 import { CombatRow } from './CombatRow'
 import { COMBAT_CELLS } from './strengthCells'
 import { ClosedTestNotice } from '../settings/ClosedTestNotice'
@@ -64,9 +65,12 @@ export function StrengthScreen() {
     <section className="screen" aria-label="כוח">
       {isReadOnly && <ClosedTestNotice testId={testData.test.id} />}
       <div className="strength-progress">
-        <span className="hint-text">
-          {doneCount} מתוך {shown.length} הוזנו
-        </span>
+        <div className="title-row">
+          <span className="hint-text">
+            {doneCount} מתוך {shown.length} הוזנו
+          </span>
+          <CompanyRename testId={testData.test.id} teams={testData.teams} isReadOnly={isReadOnly} />
+        </div>
         <ProgressBar done={doneCount} total={shown.length} />
       </div>
       {teams.length > 1 && (
