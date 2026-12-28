@@ -2,8 +2,8 @@ import type { Row, Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { buildSoldierReports, type SoldierReport } from '../scoring/soldierReports'
 import { addAchievementSheet, addSettingsSheet, addTeamSheet, addWaveSheet } from './referenceSheets'
-import { RESULTS_COLUMNS, LIST_COLUMNS, ISSUE_COLUMNS, type ResultsColumn } from './resultsColumns'
-import { addPhotoCompanySheet, addPhotoListSheet, photoTeamColors } from './photoLayout'
+import { RESULTS_COLUMNS, LIST_COLUMNS, issueColumns, listsOf, type ResultsColumn } from './resultsColumns'
+import { addPhotoCompanySheet, addPhotoListSheet, hasRunBegun, photoTeamColors } from './photoLayout'
 import { addRawTimesSheet } from './rawTimesSheet'
 import {
   applyHebrewLayout,
@@ -42,13 +42,7 @@ export function fillResultsWorkbook(workbook: Workbook, testData: TestData, expo
   const usedSheetNames = new Set(['history', ...SHEET_NAMES.map((name) => name.toLowerCase())])
   const teamColors = new Map(testData.teams.map((team, index) => [team.id, TEAM_COLORS[index % TEAM_COLORS.length]]))
 
-  const excellent = reports
-    .filter(({ score }) => score.grade === 'excellent')
-    .sort((first, second) => first.runSeconds! - second.runSeconds!)
-  const failed = reports
-    .filter(({ score }) => score.status === 'failed')
-    .sort((first, second) => second.runSeconds! - first.runSeconds!)
-  const missing = reports.filter(({ score }) => score.status === 'missingResults' || score.status === 'toReview')
+  const { excellent, failed, missing } = listsOf(reports)
   const photoColors = photoTeamColors(testData.teams, companies)
   for (const company of companies) {
     addPhotoCompanySheet(
@@ -62,16 +56,24 @@ export function fillResultsWorkbook(workbook: Workbook, testData: TestData, expo
   }
   addPhotoListSheet(workbook, 'מצטיינים', companies, excellent, photoColors)
   addPhotoListSheet(workbook, 'נכשלים', companies, failed, photoColors)
-  addPhotoListSheet(workbook, 'חסרי תוצאה', companies, missing, photoColors)
+  addPhotoListSheet(workbook, 'חסרי תוצאה', companies, missing, photoColors, hasRunBegun(testData))
   const supportStart = workbook.worksheets.length
   addAchievementSheet(workbook, testData.test)
 
   addSummarySheet(workbook, testData, reports, exportDate, 'סיכום')
   addTeamSheet(workbook, testData.teams, reports)
   const lists = workbook.addWorksheet('רשימות', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }] })
-  writeListBlock(lists, 1, 'לא עברו (מהאיטי למהיר)', LIST_COLUMNS, failed, teamColors, 'FF9A3026')
+  writeListBlock(lists, 1, 'לא עברו (ריצה או כוח)', LIST_COLUMNS, failed, teamColors, 'FF9A3026')
   writeListBlock(lists, 7, 'מצטיינים (מהמהיר לאיטי)', LIST_COLUMNS, excellent, teamColors, 'FF2C6A4F')
-  writeListBlock(lists, 13, 'דורש טיפול (חסר נתון או סימון לבדיקה)', ISSUE_COLUMNS, missing, teamColors, 'FF2C6A4F')
+  writeListBlock(
+    lists,
+    13,
+    'דורש טיפול (חסר נתון או סימון לבדיקה)',
+    issueColumns(hasRunBegun(testData)),
+    missing,
+    teamColors,
+    'FF2C6A4F',
+  )
   fitColumnWidths(lists)
   for (const column of [6, 12]) lists.getColumn(column).width = 3
   applyPrintSetup(lists)
