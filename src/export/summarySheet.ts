@@ -10,7 +10,8 @@ import {
   styleHeadingCell,
   styleHeadingRow,
 } from './sheetFormatting'
-import { countStatuses, GROUP_SUMMARY_HEADERS, summarizeGroup } from './summary'
+import { countStatuses, GROUP_SUMMARY_HEADERS, hasAnyResult, hasStrength, summarizeGroup } from './summary'
+import { finalOutcome } from './resultsColumns'
 
 export function addSummarySheet(
   workbook: Workbook,
@@ -74,6 +75,10 @@ function addCountRows(sheet: Worksheet, reports: SoldierReport[]): void {
   )
   const passed = grades[0] + grades[1] + grades[2]
   const tested = passed + grades[3]
+  const outcomes = {
+    passed: reports.filter((report) => finalOutcome(report) === 'passed').length,
+    failed: reports.filter((report) => finalOutcome(report) === 'failed').length,
+  }
   sheet.addRow([
     'רשומים',
     'עם זמן',
@@ -85,6 +90,10 @@ function addCountRows(sheet: Worksheet, reports: SoldierReport[]): void {
     'אחוז עוברים',
     'לא נבחנו',
     'דורש טיפול',
+    'עם כוח',
+    'עברו (סופי)',
+    'לא עברו (סופי)',
+    'ממתינים לחלק',
   ])
   styleHeadingRow(sheet, 3)
   const row = sheet.addRow([
@@ -92,8 +101,14 @@ function addCountRows(sheet: Worksheet, reports: SoldierReport[]): void {
     counts.finished,
     ...grades,
     tested ? passed / tested : null,
-    reports.filter(({ soldier }) => soldier.bib === null).length,
+    reports.filter((report) => !hasAnyResult(report)).length,
     counts.toReview,
+    reports.filter(hasStrength).length,
+    outcomes.passed,
+    outcomes.failed,
+    reports.filter(
+      (report) => hasAnyResult(report) && finalOutcome(report) === null && report.score.status !== 'exempt',
+    ).length,
   ])
   row.getCell(8).numFmt = PERCENT_FORMAT
   sheet.addRow([])

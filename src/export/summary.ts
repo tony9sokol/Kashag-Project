@@ -11,6 +11,19 @@ export interface StatusCounts {
   toReview: number
 }
 
+const STRENGTH_EVENT_COUNT = 4
+
+// Strength results in: staff push-ups (or exempt), or any combat strength exercise.
+export function hasStrength({ combat, pushUps }: SoldierReport): boolean {
+  if (combat) return combat.missing.filter((event) => event !== 'run').length < STRENGTH_EVENT_COUNT
+  return pushUps !== 'missing'
+}
+
+// Tested in any part, so a test can start with strength or with the run.
+export function hasAnyResult(report: SoldierReport): boolean {
+  return report.runSeconds !== null || hasStrength(report)
+}
+
 export function countStatuses(reports: SoldierReport[]): StatusCounts {
   const countStatus = (status: ThresholdStatus) => reports.filter((report) => report.score.status === status).length
   return {
@@ -47,7 +60,7 @@ export function summarizeGroup(reports: SoldierReport[]): Array<number | null> {
   const times = reports.filter(({ score }) => score.runScore !== null).map(({ runSeconds }) => runSeconds!)
   return [
     null,
-    reports.filter(({ soldier }) => soldier.bib !== null).length,
+    reports.filter(hasAnyResult).length,
     null,
     ran,
     times.length ? secondsToFractionOfDay(times.reduce((sum, time) => sum + time, 0) / times.length) : null,

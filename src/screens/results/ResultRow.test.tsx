@@ -37,6 +37,19 @@ describe('ResultRow for staff', () => {
     expect(row).toHaveTextContent('לא עבר שכיבות')
   })
 
+  it('fails on push-ups already before the run, as on the Excel failed list', () => {
+    const row = rowOf(
+      staff({
+        runSeconds: null,
+        score: { runScore: null, grade: 'missing', status: 'missingResults' },
+        pushUps: 'failed',
+        finalScore: null,
+        pushUpsScore: 40,
+      }),
+    )
+    expect(row).toHaveTextContent('לא עבר שכיבות')
+  })
+
   it('takes the push-ups as the whole score until the run is in', () => {
     const row = rowOf(
       staff({
