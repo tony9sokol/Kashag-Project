@@ -32,8 +32,9 @@ export function addTemplateInputSheets(workbook: Workbook, testData: TestData, r
   for (const { soldier, teamName } of reports) {
     const mark = findStartGroupOfSoldier(soldier)
     const gender = GENDER_LABELS[soldier.gender]
-    if (soldier.bib !== null) names.addRow([soldier.bib, soldier.name, teamName, gender, null, mark])
-    strength.addRow([teamName, soldier.name, null, soldier.bib])
+    const pushUps = soldier.isPushUpsExempt ? 'פטור' : (soldier.pushUps ?? null)
+    if (soldier.bib !== null) names.addRow([soldier.bib, soldier.name, teamName, gender, pushUps, mark])
+    strength.addRow([teamName, soldier.name, pushUps, soldier.bib])
     roster.addRow([soldier.name, teamName, gender, mark])
   }
   const reportsByBib = new Map(reports.map((report) => [report.soldier.bib, report]))

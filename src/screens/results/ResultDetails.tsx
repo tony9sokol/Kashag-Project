@@ -6,6 +6,7 @@ import { combatEventLabel } from '../../scoring/combat/scoreCombat'
 import type { SoldierReport } from '../../scoring/soldierReports'
 import { COMBAT_CELLS } from '../strength/strengthCells'
 import { describeResult } from './resultStatus'
+import { findCurrentScore } from './weightedScore'
 
 const NOTHING = '–'
 
@@ -41,10 +42,10 @@ export function ResultDetails({ report, teamLabel, onClose }: ResultDetailsProps
         ) : (
           <>
             <Detail label="שכיבות סמיכה" value={soldier.isPushUpsExempt ? 'פטור' : soldier.pushUps} />
-            <Detail label="ציון כוח" value={report.pushUpsScore} />
+            <Detail label="ציון שכיבות" value={report.pushUpsScore} />
           </>
         )}
-        <Detail label="ציון סופי" value={report.finalScore} />
+        <Detail label="ציון משוקלל" value={findCurrentScore(report)} />
         {combat && <Detail label={`סף · ${combat.track.label}`} value={combat.track.thresholdScore} />}
         {soldier.notes && <Detail label="הערות" value={soldier.notes} />}
       </dl>

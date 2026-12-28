@@ -52,7 +52,14 @@ export function addSummarySheet(
 }
 
 function addTitleRows(sheet: Worksheet, testData: TestData, exportDate: Date): void {
-  sheet.addRow(['סיכום כש"ג, גדוד אלון'])
+  // The battalion only when the whole list is of one battalion.
+  const battalions = new Set(
+    testData.soldiers.map(
+      (soldier) => soldier.battalion ?? testData.teams.find((team) => team.id === soldier.teamId)?.battalion ?? null,
+    ),
+  )
+  const [battalion] = battalions
+  sheet.addRow([battalions.size === 1 && battalion ? `סיכום כש"ג, גדוד ${battalion}` : 'סיכום כש"ג'])
   sheet.mergeCells('A1:N1')
   styleHeadingCell(sheet.getCell('A1'), 'FF1B4331', 18)
   sheet.getRow(1).height = 34

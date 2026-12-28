@@ -77,9 +77,9 @@ export function ResultsScreen() {
       ) : (
         <>
           <div className="result-columns" aria-hidden="true">
-            <span>זמן</span>
-            <span>ציון</span>
-            <span>תוצאה</span>
+            <span>ריצה</span>
+            <span>שכיבות</span>
+            <span>משוקלל</span>
           </div>
           <ul className="group-list" aria-label="תוצאות החיילים">
             {groupByTeam(shown, (report: SoldierReport) => report.soldier.teamId).map(({ teamId, items }) => (
@@ -88,7 +88,11 @@ export function ResultsScreen() {
                 <ul className="row-list">
                   {items.map((report) => (
                     <li key={report.soldier.id}>
-                      <ResultRow report={report} onOpen={() => setOpenSoldierId(report.soldier.id)} />
+                      <ResultRow
+                        report={report}
+                        test={testData.test}
+                        onOpen={() => setOpenSoldierId(report.soldier.id)}
+                      />
                     </li>
                   ))}
                 </ul>
