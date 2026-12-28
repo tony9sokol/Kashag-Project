@@ -1,4 +1,4 @@
-import { useState, type MouseEvent, type PointerEvent } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/toast/toastContext'
@@ -6,89 +6,100 @@ import type { Finish, Soldier, TestData } from '../../db/schema'
 import { assignBib, releaseBibs } from '../../db/soldiersRepository'
 import { findWaveOfSoldier } from '../../db/timerSelectors'
 import { describeFinishTime, findSoldierOfFinish } from '../finishTime'
-import { countUnnamedFinishes } from '../testProgress'
-import { findNextUnnamedBib } from './nextUnnamedBib'
+import { keepInputFocused } from './keepInputFocused'
+import { NumberGrid } from './NumberGrid'
+import type { OpenNumber } from './openNumber'
 import { QuickSoldierForm } from './QuickSoldierForm'
 import { SoldierSearchField } from './SoldierSearchField'
 
 interface AssignScreenProps {
   testData: TestData
   finishes: Finish[]
-  bib: number
-  // The number to show next, or null to close.
-  onBibChange: (bib: number | null) => void
+  open: OpenNumber
+  // The number to show next, 'choose' to ask which, or null to close.
+  onOpenChange: (open: OpenNumber | null) => void
 }
 
-// Naming one number after another, with nothing else on the screen. The typing field stays
+// Naming numbers one after another without leaving, in whatever order the soldiers come. After
+// each name the screen asks for the next number instead of guessing it: a guess would give the
+// next soldier in line someone else's time. The typing field stays
 // the same element for every number, so on iPhone the keyboard never closes in between.
-export function AssignScreen({ testData, finishes, bib, onBibChange }: AssignScreenProps) {
+export function AssignScreen({ testData, finishes, open, onOpenChange }: AssignScreenProps) {
   const showToast = useToast()
   const testId = testData.test.id
   const [newRunner, setNewRunner] = useState<{ bib: number; name: string } | null>(null)
+  const bib = open === 'choose' ? null : open
   const index = finishes.findIndex((finish) => finish.bib === bib)
   const finish = finishes[index]
-  const currentHolder = testData.soldiers.find((soldier) => soldier.bib === bib) ?? null
-  const unnamedCount = countUnnamedFinishes(testData)
+  const currentHolder = finish ? findSoldierOfFinish(testData, finish) : null
+  const unnamedBibs = finishes
+    .filter((other) => findSoldierOfFinish(testData, other) === null)
+    .map((other) => other.bib)
 
-  function moveOn() {
-    onBibChange(findNextUnnamedBib(testData, finishes, bib))
+  function moveOn(namedBib: number) {
+    setNewRunner(null)
+    onOpenChange(unnamedBibs.some((other) => other !== namedBib) ? 'choose' : null)
   }
 
   function handleChoose(soldier: Soldier) {
+    if (bib === null) return
     const previousBib = soldier.bib
     // Moving on happens in the same tap, before the save finishes, so on iPhone the
     // keyboard stays open on the next number instead of closing and reopening.
-    moveOn()
+    moveOn(bib)
     void assignBib(testId, soldier.id, bib).then((previousHolderName) =>
       showToast(describeAssignment(soldier.name, bib, previousHolderName, previousBib)),
     )
   }
 
-  async function handleRelease() {
-    await releaseBibs(testId, [bib])
-    onBibChange(null)
-  }
-
   // The number was undone in the timer while it was open here.
-  if (!finish) return null
+  if (bib !== null && !finish) return null
 
-  const isAddingNew = newRunner?.bib === bib
+  const isAddingNew = bib !== null && newRunner?.bib === bib
   return createPortal(
     <div
       className="assign-screen"
       role="dialog"
       aria-modal="true"
-      aria-label={`שיוך שם למספר ${bib}`}
+      aria-label={bib === null ? 'בחירת מספר לשיוך' : `שיוך שם למספר ${bib}`}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') onBibChange(null)
+        if (event.key === 'Escape') onOpenChange(null)
       }}
     >
       <div className="assign-top">
-        <button type="button" className="icon-button" aria-label="סגירה" onClick={() => onBibChange(null)}>
+        <button type="button" className="icon-button" aria-label="סגירה" onClick={() => onOpenChange(null)}>
           <Icon name="close" />
         </button>
         <h2>שיוך שמות</h2>
-        <span className="hint-text">{unnamedCount === 1 ? 'נשאר 1' : `נשארו ${unnamedCount}`}</span>
+        <span className="hint-text">{unnamedBibs.length === 1 ? 'נשאר 1' : `נשארו ${unnamedBibs.length}`}</span>
       </div>
-      <div className="assign-number">
-        <StepButton
-          label="המספר הקודם"
-          icon="back"
-          bib={finishes[index - 1]?.bib}
-          onStep={(previousBib) => onBibChange(previousBib)}
-        />
-        <div className="assign-number-middle">
-          <b>{bib}</b>
-          <span className="number">{describeFinishTime(testData, finish, findSoldierOfFinish(testData, finish))}</span>
+      {bib === null ? (
+        <div className="assign-number is-choosing">
+          <b>איזה מספר עכשיו?</b>
         </div>
-        <StepButton
-          label="המספר הבא"
-          icon="forward"
-          bib={finishes[index + 1]?.bib}
-          onStep={(nextBib) => onBibChange(nextBib)}
-        />
-      </div>
-      {currentHolder && !isAddingNew && (
+      ) : (
+        <div className="assign-number">
+          <StepButton
+            label="המספר הקודם"
+            icon="back"
+            bib={finishes[index - 1]?.bib}
+            onStep={(previousBib) => onOpenChange(previousBib)}
+          />
+          <div className="assign-number-middle">
+            <b>{bib}</b>
+            <span className="number">
+              {describeFinishTime(testData, finish, findSoldierOfFinish(testData, finish))}
+            </span>
+          </div>
+          <StepButton
+            label="המספר הבא"
+            icon="forward"
+            bib={finishes[index + 1]?.bib}
+            onStep={(nextBib) => onOpenChange(nextBib)}
+          />
+        </div>
+      )}
+      {currentHolder && bib !== null && !isAddingNew && (
         <div className="assign-holder">
           <span>
             עכשיו: <b>{currentHolder.name}</b>
@@ -97,7 +108,7 @@ export function AssignScreen({ testData, finishes, bib, onBibChange }: AssignScr
             type="button"
             className="button compact danger"
             aria-label={`הסרת השם ממספר ${bib}`}
-            onClick={() => void handleRelease()}
+            onClick={() => void releaseBibs(testId, [bib])}
           >
             הסרת השם
           </button>
@@ -111,18 +122,27 @@ export function AssignScreen({ testData, finishes, bib, onBibChange }: AssignScr
           onCancel={() => setNewRunner(null)}
           onAdded={(name) => {
             showToast(`${name} נוסף/ה וקיבל/ה את מספר ${bib}`)
-            moveOn()
+            moveOn(bib)
           }}
         />
       ) : (
         <SoldierSearchField
-          resetKey={bib}
+          bib={bib}
+          finishNumbers={finishes.map((other) => other.bib)}
+          onChooseNumber={onOpenChange}
           soldiers={findStartedSoldiers(testData)}
           teams={testData.teams}
           noMatchMessage="אין שם כזה בצוותים שזינקו"
           onChoose={handleChoose}
-          onAddNew={(name) => setNewRunner({ bib, name })}
-        />
+          onAddNew={(name) => bib !== null && setNewRunner({ bib, name })}
+        >
+          {unnamedBibs.length > 0 && (
+            <div className="number-choice">
+              <h3 className="group-heading">מחכים לשם</h3>
+              <NumberGrid bibs={unnamedBibs} currentBib={bib} onChoose={onOpenChange} />
+            </div>
+          )}
+        </SoldierSearchField>
       )}
     </div>,
     document.body,
@@ -150,11 +170,6 @@ function StepButton({ label, icon, bib, onStep }: StepButtonProps) {
       <Icon name={icon} />
     </button>
   )
-}
-
-// Keeps the keyboard open, as in the suggestion list.
-function keepInputFocused(event: PointerEvent<HTMLButtonElement> | MouseEvent<HTMLButtonElement>): void {
-  event.preventDefault()
 }
 
 function findStartedSoldiers(testData: TestData): Soldier[] {

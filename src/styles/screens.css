@@ -893,3 +893,44 @@
 .login-note {
   text-align: center;
 }
+
+.assign-number.is-choosing {
+  justify-content: center;
+  min-height: 68px;
+}
+
+.assign-number.is-choosing b {
+  color: var(--signal);
+  font-size: var(--size-title);
+}
+
+.number-choice {
+  margin-top: 14px;
+}
+
+.number-choice .number-grid {
+  margin-top: 8px;
+}
+
+.number-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.number-button {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--raised);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.number-button.selected {
+  background: var(--primary);
+  color: var(--on-accent);
+}
