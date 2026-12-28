@@ -55,9 +55,7 @@ export function PushUpsRow({ test, soldier, teamLabel, isReadOnly, inputRef, onS
             <StatusTag tone={status === 'passed' ? 'pass' : 'fail'} label={status === 'passed' ? 'עבר' : 'לא עבר'} />
           )}
           <span className="detail-text">
-            {[status === 'missing' ? 'עוד לא הוזן' : null, score === null ? null : `ציון ${score}`, teamLabel]
-              .filter(Boolean)
-              .join(' · ')}
+            {[score === null ? null : `ציון ${score}`, teamLabel].filter(Boolean).join(' · ')}
           </span>
         </span>
       </div>
