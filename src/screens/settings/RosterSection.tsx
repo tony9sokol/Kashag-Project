@@ -18,7 +18,12 @@ export function RosterSection({ testData, isReadOnly }: RosterSectionProps) {
       </p>
       {!isReadOnly && <RosterUpload testData={testData} />}
       {!isReadOnly && <ManualSoldierForm testData={testData} />}
-      <RosterList soldiers={testData.soldiers} teams={testData.teams} isReadOnly={isReadOnly} />
+      <RosterList
+        testId={testData.test.id}
+        soldiers={testData.soldiers}
+        teams={testData.teams}
+        isReadOnly={isReadOnly}
+      />
     </section>
   )
 }

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { database } from './database'
-import { addQuickSoldier, addSoldierManually, removeSoldier, type ManualSoldierInput } from './rosterEditing'
+import {
+  addQuickSoldier,
+  addSoldierManually,
+  removeSoldier,
+  renameCompany,
+  updateSoldier,
+  type ManualSoldierInput,
+} from './rosterEditing'
 import { createTest } from './testsRepository'
 
 const dana: ManualSoldierInput = {
@@ -166,5 +173,59 @@ describe('removeSoldier', () => {
     expect(await addQuickSoldier(testId, { ...runner, name: 'טל גל', teamName: '99' })).toEqual({
       error: 'חסרה פלוגה לצוות',
     })
+  })
+})
+
+describe('updateSoldier', () => {
+  it('changes the details and keeps the results and finish number', async () => {
+    const testId = await newTest()
+    const { soldier } = await addSoldierManually(testId, dana)
+    await database.soldiers.update(soldier!.id, { bib: 7, pushUps: 20 })
+    const result = await updateSoldier(soldier!.id, { ...dana, name: 'דנה לוי', teamName: '12', testLevel: 1 })
+    expect(result.error).toBeUndefined()
+    const saved = await database.soldiers.get(soldier!.id)
+    expect(saved).toMatchObject({ name: 'דנה לוי', bib: 7, pushUps: 20, testLevel: 1 })
+    const team = await database.teams.get(saved!.teamId)
+    expect(team).toMatchObject({ name: '12', company: 'א' })
+  })
+
+  it('refuses a name already in that team', async () => {
+    const testId = await newTest()
+    await addSoldierManually(testId, dana)
+    const { soldier } = await addSoldierManually(testId, { ...dana, name: 'אורי לוי' })
+    expect((await updateSoldier(soldier!.id, { ...dana, name: 'דנה כהן' })).error).toContain('כבר ברשימה')
+  })
+})
+
+describe('renameCompany', () => {
+  it('renames a company, and merges a team that matches one already there', async () => {
+    const testId = await newTest()
+    const { soldier: inA } = await addSoldierManually(testId, { ...dana, teamName: '2' })
+    const { soldier: inArbel } = await addSoldierManually(testId, {
+      ...dana,
+      name: 'אורי לוי',
+      teamName: '2',
+      company: 'ארבל',
+    })
+    await addSoldierManually(testId, { ...dana, name: 'גיל בר', teamName: '3', company: 'ארבל' })
+    const arbelTeam = inArbel!.teamId
+    await database.startWaves.add({
+      id: 'wave',
+      testId,
+      waveNumber: 1,
+      label: 'א',
+      teamIds: [inA!.teamId, arbelTeam],
+      markGroups: [],
+      startedAt: 1,
+      cancelledAt: null,
+    })
+    await renameCompany(testId, 'ארבל', 'א')
+    const teams = await database.teams.where('testId').equals(testId).toArray()
+    expect(teams.map((team) => [team.name, team.company]).sort()).toEqual([
+      ['2', 'א'],
+      ['3', 'א'],
+    ])
+    expect((await database.soldiers.get(inArbel!.id))?.teamId).toBe(inA!.teamId)
+    expect((await database.startWaves.get('wave'))?.teamIds).toEqual([inA!.teamId])
   })
 })

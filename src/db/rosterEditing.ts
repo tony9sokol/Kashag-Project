@@ -125,3 +125,90 @@ export async function addQuickSoldier(testId: string, input: QuickSoldierInput):
 export async function removeSoldier(soldierId: string): Promise<void> {
   await database.soldiers.delete(soldierId)
 }
+
+export interface SoldierEdit {
+  name: string
+  teamName: string
+  company: string
+  gender: Gender
+  isPraying: boolean
+  limitedFitnessLevel: LimitedFitnessLevel | null
+  battalion: Battalion | null
+  testLevel: TestLevel | null
+  notes: string
+}
+
+// Changes a soldier's details: their results and finish number stay. A team, company or
+// battalion that does not exist yet is created; the old team stays for others in it.
+export async function updateSoldier(soldierId: string, edit: SoldierEdit): Promise<{ error?: string }> {
+  const name = normalizeSoldierName(edit.name)
+  const teamName = edit.teamName.trim()
+  const company = edit.company.trim()
+  if (name.length < 2) return { error: 'חסר שם מלא' }
+  if (!teamName) return { error: 'חסר צוות' }
+  if (!company) return { error: 'חסרה פלוגה' }
+  return database.transaction('rw', database.teams, database.soldiers, async () => {
+    const soldier = await database.soldiers.get(soldierId)
+    if (!soldier) return { error: 'החייל כבר לא ברשימה' }
+    const teams = await database.teams.where('testId').equals(soldier.testId).toArray()
+    const key = { name: teamName, company, battalion: edit.battalion }
+    let team = findTeam(teams, key)
+    if (!team) {
+      team = { id: createId(), testId: soldier.testId, name: teamName, company, battalion: edit.battalion }
+      await database.teams.add(team)
+    }
+    const teamId = team.id
+    const isRepeated = await database.soldiers
+      .where('testId')
+      .equals(soldier.testId)
+      .filter((other) => other.id !== soldierId && other.teamId === teamId && other.name === name)
+      .count()
+    if (isRepeated > 0) return { error: `${name} כבר ברשימה בצוות ${teamName}` }
+    await database.soldiers.update(soldierId, {
+      name,
+      teamId,
+      gender: edit.gender,
+      isPraying: edit.isPraying,
+      limitedFitnessLevel: edit.limitedFitnessLevel,
+      battalion: edit.battalion,
+      testLevel: edit.testLevel,
+      // The level now says it; a role from before levels would only disagree.
+      roleType: null,
+      notes: cleanNotes(edit.notes),
+      updatedAt: Date.now(),
+    })
+    return {}
+  })
+}
+
+// Renames a company in one go, for example when a list said ארבל for company א. A team that
+// then matches one already in the new company joins it: its soldiers move there.
+export async function renameCompany(testId: string, from: string, to: string): Promise<{ error?: string }> {
+  const target = to.trim()
+  if (!target) return { error: 'חסר שם פלוגה' }
+  if (target === from) return {}
+  return database.transaction('rw', [database.teams, database.soldiers, database.startWaves], async () => {
+    const teams = await database.teams.where('testId').equals(testId).toArray()
+    for (const team of teams.filter((each) => each.company === from)) {
+      const existing = findTeam(teams, { name: team.name, company: target, battalion: team.battalion ?? null })
+      if (!existing) {
+        await database.teams.update(team.id, { company: target })
+        continue
+      }
+      const members = await database.soldiers
+        .where('testId')
+        .equals(testId)
+        .filter((s) => s.teamId === team.id)
+        .toArray()
+      for (const soldier of members)
+        await database.soldiers.update(soldier.id, { teamId: existing.id, updatedAt: Date.now() })
+      const waves = await database.startWaves.where('testId').equals(testId).toArray()
+      for (const wave of waves.filter((each) => each.teamIds.includes(team.id)))
+        await database.startWaves.update(wave.id, {
+          teamIds: [...new Set(wave.teamIds.map((id) => (id === team.id ? existing.id : id)))],
+        })
+      await database.teams.delete(team.id)
+    }
+    return {}
+  })
+}

@@ -2004,3 +2004,48 @@ select {
     transition: none;
   }
 }
+
+.roster-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.company-rename {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--border, #2a2a2e);
+  border-radius: 10px;
+}
+
+.roster-duplicates {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--review-background);
+}
+
+.list-row.is-duplicate {
+  background: var(--review-background);
+}
+
+.duplicate-badge {
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.8em;
+  background: var(--warning);
+  color: #000;
+}
+
+.roster-name .roster-team {
+  display: block;
+}
+
+.editing-row {
+  display: block;
+}
