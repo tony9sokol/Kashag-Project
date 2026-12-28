@@ -218,9 +218,12 @@ describe('buildResultsFile', () => {
     expect(workbook.getWorksheet('מצטיינים')?.getCell('I10').value).toBe('ד. זמן קצר מאוד')
     expect(workbook.getWorksheet('נכשלים')?.getCell('H10').value).toBe('ג. מעבר לסף')
     const missing = workbook.getWorksheet('חסרי תוצאה')!
-    expect(missing.getCell('I10').value).toBe('ה. חסרה הזנקה')
-    expect(missing.getCell('I11').value).toBeNull()
-    expect(missing.getCell('T10').value).toBe('אורי לוי')
+    // The list is by the final result: a soldier who ran but has no push-ups yet is on it too.
+    const missingRows = [...Array(missing.rowCount).keys()].map((index) => missing.getRow(index + 1))
+    const detailOf = (name: string) => missingRows.find((row) => row.getCell('I').value === name)?.getCell('K').value
+    expect(detailOf('ה. חסרה הזנקה')).toBe('יש סיום, חסרה הזנקה')
+    expect(detailOf('א. על סף מצטיין')).toBe('חסר: שכיבות סמיכה')
+    expect(missingRows.some((row) => row.getCell('T').value === 'אורי לוי')).toBe(true)
     expect(workbook.getWorksheet('הגדרות')?.getCell('B5').value).toEqual(new Date(Date.UTC(1899, 11, 30, 0, 14, 40)))
     expect(workbook.getWorksheet('גלי הזנקה')?.getColumn(5).values).not.toContain('ה. חסרה הזנקה')
   })

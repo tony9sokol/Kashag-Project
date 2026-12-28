@@ -4,7 +4,7 @@ import { getLiveFinishes } from '../db/timerSelectors'
 import { secondsToFractionOfDay, toTimeOfDayFraction } from '../lib/timeFormatting'
 import { rulesOfTest } from '../scoring/rules/rulesOfTest'
 import type { SoldierReport } from '../scoring/soldierReports'
-import { finalOutcome, finalStatusLabel, GENDER_LABELS } from './resultsColumns'
+import { describeMissing, finalOutcome, finalStatusLabel, GENDER_LABELS } from './resultsColumns'
 import { applyPrintSetup, CLOCK_FORMAT, DURATION_FORMAT, fillCell } from './sheetFormatting'
 
 const GOLD = 'FFDDAE38'
@@ -173,7 +173,9 @@ export function addPhotoCompanySheet(
                 ? 'הליכה ופטור משכיבות: עובר לפי ההליכה'
                 : 'הליכה: הציון לפי שכיבות בלבד'
               : 'לא עבר הליכה: נכשל במבחן'
-            : timingIssue
+            : hasRunBegun(data)
+              ? timingIssue
+              : null
     row.getCell('U').alignment = { horizontal: 'right', vertical: 'middle', wrapText: true }
   }
   sheet.autoFilter = { from: 'B14', to: 'V' + (14 + Math.max(60, reports.length)) }
@@ -187,6 +189,7 @@ export function addPhotoListSheet(
   companies: string[],
   reports: SoldierReport[],
   colors: Colors,
+  hasRunBegun = true,
 ): void {
   const missing = name === 'חסרי תוצאה'
   const excellent = name === 'מצטיינים'
@@ -233,14 +236,16 @@ export function addPhotoListSheet(
       if (entries.length === 0) tableCell(sheet.getCell(top + 2, start), 'אין', stripe(0))
       entries.forEach((report, index) => {
         const row = sheet.getRow(top + 2 + index)
-        const { soldier, teamName, timingIssue } = report
+        const { soldier, teamName } = report
         const values = [
           teamName,
           null,
           null,
           soldier.name,
           GENDER_LABELS[soldier.gender],
-          ...(missing ? [timingIssue] : [resultTime(report), report.pushUpsScore, report.finalScore]),
+          ...(missing
+            ? [describeMissing(report, hasRunBegun)]
+            : [resultTime(report), report.pushUpsScore, report.finalScore]),
         ]
         values.forEach((value, offset) => {
           const cell = row.getCell(start + offset)
@@ -289,4 +294,10 @@ function mergeHeading(
   tableCell(cell, label, color, true)
   cell.font = { ...cell.font, size }
   sheet.getRow(row).height = size >= 17 ? 26 : 19
+}
+
+// Strength can come before the run: until a finish is recorded, a missing finish number is
+// not a problem yet.
+export function hasRunBegun(data: TestData): boolean {
+  return getLiveFinishes(data.finishes).length > 0
 }

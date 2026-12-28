@@ -23,16 +23,14 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
   { header: 'מין', valueOf: ({ soldier }) => GENDER_LABELS[soldier.gender] },
   {
     header: 'סוג',
-    valueOf: ({ score }) =>
-      score.grade === 'missing'
-        ? null
-        : score.grade === 'walking'
-          ? 'הליכה'
-          : score.grade === 'pushUpsOnly'
-            ? 'כ"מ 2'
-            : score.grade === 'exempt'
-              ? 'כ"מ 2+0'
-              : 'ריצה',
+    valueOf: ({ score, soldier }) => {
+      const isLimited = soldier.limitedFitnessLevel === 2
+      if (score.grade === 'missing') return null
+      if (score.grade === 'walking') return 'הליכה'
+      if (score.grade === 'pushUpsOnly') return isLimited ? 'כ"מ 2' : 'כוח'
+      if (score.grade === 'exempt') return isLimited ? 'כ"מ 2+0' : 'פטור'
+      return 'ריצה'
+    },
   },
   {
     header: 'זמן',
@@ -130,7 +128,38 @@ export function finalOutcome({ score, pushUps, combat }: SoldierReport): 'passed
 export const LIST_COLUMNS = RESULTS_COLUMNS.filter(({ header }) =>
   ['מספר', 'שם', 'צוות', 'פלוגה', 'זמן'].includes(header),
 )
-export const ISSUE_COLUMNS: ResultsColumn[] = [
-  ...LIST_COLUMNS.slice(0, 4),
-  { header: 'מה חסר', valueOf: ({ timingIssue }) => timingIssue },
-]
+export function issueColumns(hasRunBegun: boolean): ResultsColumn[] {
+  return [...LIST_COLUMNS.slice(0, 4), { header: 'מה חסר', valueOf: (report) => describeMissing(report, hasRunBegun) }]
+}
+
+// What a soldier still lacks for a final result. Before anyone has run (strength first),
+// a soldier without a finish number just has the run to come; once the run has begun, a
+// timing problem is shown as it is.
+export function describeMissing(report: SoldierReport, hasRunBegun: boolean): string {
+  const { score, combat, pushUps, timingIssue } = report
+  if (hasRunBegun && timingIssue) return timingIssue
+  if (score.status === 'toReview') return finalStatusLabel(report)
+  const parts = [
+    ...(report.runSeconds === null && score.grade !== 'pushUpsOnly' && score.grade !== 'exempt' ? ['ריצה'] : []),
+    ...(combat
+      ? combat.missing.filter((event) => event !== 'run').map((event) => combatEventLabel(event, combat.track))
+      : pushUps === 'missing'
+        ? ['שכיבות סמיכה']
+        : []),
+  ]
+  return parts.length > 0 ? `חסר: ${parts.join(', ')}` : finalStatusLabel(report)
+}
+
+// Who goes on the lists, by the final result (run and strength together), not by the run
+// alone: one who failed the push-ups is on the failed list even before running, and the
+// missing list says what is still to come.
+export function listsOf(reports: SoldierReport[]) {
+  const excellent = reports
+    .filter(({ score }) => score.grade === 'excellent')
+    .sort((first, second) => first.runSeconds! - second.runSeconds!)
+  const failed = reports
+    .filter((report) => finalOutcome(report) === 'failed')
+    .sort((first, second) => (second.runSeconds ?? -1) - (first.runSeconds ?? -1))
+  const missing = reports.filter((report) => finalOutcome(report) === null && report.score.status !== 'exempt')
+  return { excellent, failed, missing }
+}

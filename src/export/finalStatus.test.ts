@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SoldierReport } from '../scoring/soldierReports'
-import { finalOutcome, finalStatusLabel } from './resultsColumns'
+import { describeMissing, finalOutcome, finalStatusLabel } from './resultsColumns'
 
 function report(
   status: SoldierReport['score']['status'],
@@ -31,5 +31,31 @@ describe('final status with push-ups', () => {
     expect(finalOutcome(report('passed', 'passed', 'walking'))).toBe('passed')
     expect(finalOutcome(report('passed', 'failed', 'walking'))).toBe('failed')
     expect(finalOutcome(report('failed', 'passed', 'walking'))).toBe('failed')
+  })
+})
+
+describe('what a soldier still lacks, in either order', () => {
+  const lacking = (overrides: object) =>
+    ({
+      score: { status: 'missingResults', grade: 'missing', runScore: null },
+      runSeconds: null,
+      combat: null,
+      pushUps: 'passed',
+      timingIssue: 'חסר מספר סיום',
+      ...overrides,
+    }) as unknown as SoldierReport
+  it('names the run, not a missing finish number, before anyone has run', () => {
+    expect(describeMissing(lacking({}), false)).toBe('חסר: ריצה')
+    expect(describeMissing(lacking({ pushUps: 'missing' }), false)).toBe('חסר: ריצה, שכיבות סמיכה')
+    expect(describeMissing(lacking({}), true)).toBe('חסר מספר סיום')
+  })
+  it('names the push-ups after the run', () => {
+    const ran = lacking({
+      runSeconds: 900,
+      timingIssue: null,
+      pushUps: 'missing',
+      score: { status: 'passed', grade: 'pass', runScore: 80 },
+    })
+    expect(describeMissing(ran, true)).toBe('חסר: שכיבות סמיכה')
   })
 })
