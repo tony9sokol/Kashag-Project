@@ -1,0 +1,52 @@
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import type { Test } from '../../db/schema'
+import type { SoldierReport } from '../../scoring/soldierReports'
+import { ResultRow } from './ResultRow'
+
+function staff(overrides: Partial<SoldierReport>): SoldierReport {
+  return {
+    soldier: { id: 's', name: 'דנה כהן', bib: 3, pushUps: 20, gender: 'F' },
+    teamName: '11',
+    runSeconds: 900,
+    score: { runScore: 95, grade: 'excellent', status: 'passed' },
+    combat: null,
+    pushUps: 'passed',
+    pushUpsScore: 90,
+    finalScore: 94,
+    ...overrides,
+  } as unknown as SoldierReport
+}
+
+const rowOf = (report: SoldierReport) => {
+  render(<ResultRow report={report} test={{ stage: 'end' } as Test} onOpen={() => {}} />)
+  return screen.getByRole('button', { name: 'פרטים על דנה כהן' })
+}
+
+describe('ResultRow for staff', () => {
+  it('shows the push-ups, the final score and the final status', () => {
+    const row = rowOf(staff({}))
+    const parts = [...row.querySelectorAll('.result-part')].map((part) => part.textContent)
+    expect(parts).toEqual(['15:0095', '2090'])
+    expect(within(row).getByText('94').parentElement).toHaveClass('weighted-score', 'is-excellent')
+    expect(row).toHaveTextContent('עבר')
+  })
+
+  it('fails on push-ups even after a passed run', () => {
+    const row = rowOf(staff({ pushUps: 'failed', pushUpsScore: 40, finalScore: 79 }))
+    expect(row).toHaveTextContent('לא עבר שכיבות')
+  })
+
+  it('takes the push-ups as the whole score until the run is in', () => {
+    const row = rowOf(
+      staff({
+        runSeconds: null,
+        score: { runScore: null, grade: 'missing', status: 'missingResults' },
+        finalScore: null,
+        pushUpsScore: 55,
+      }),
+    )
+    const weighted = within(row).getByText('55', { selector: '.weighted-score b' })
+    expect(weighted.parentElement).toHaveClass('is-fail')
+  })
+})

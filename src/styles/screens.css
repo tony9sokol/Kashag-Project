@@ -542,47 +542,92 @@
 }
 
 .result-row {
-  gap: 8px;
-}
-
-.result-time {
-  width: 52px;
-  font-size: 17px;
-  font-weight: 500;
-  text-align: right;
-}
-
-.result-score {
-  width: 34px;
-  font-size: 17px;
-  font-weight: 700;
-  text-align: right;
+  gap: 6px;
 }
 
 .result-row .status-tag {
-  width: 92px;
+  font-size: var(--size-detail);
+}
+
+.result-part,
+.weighted-score {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-part b {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.result-part small,
+.weighted-score small {
+  min-height: 18px;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+  line-height: 18px;
+}
+
+.result-part.is-fail b {
+  color: var(--fail);
+}
+
+.weighted-score {
+  width: 54px;
+  min-height: 48px;
+  border-radius: var(--radius-small);
+  background: var(--raised);
+  color: var(--text-2);
+}
+
+.weighted-score b {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.weighted-score.is-excellent {
+  background: var(--pass);
+  color: var(--on-accent);
+}
+
+.weighted-score.is-excellent small {
+  color: inherit;
+}
+
+.weighted-score.is-pass {
+  background: color-mix(in srgb, var(--pass) 18%, var(--surface));
+  color: var(--pass);
+}
+
+.weighted-score.is-fail {
+  background: color-mix(in srgb, var(--fail) 18%, var(--surface));
+  color: var(--fail);
 }
 
 .result-columns {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: -8px;
   padding: 0 14px;
   color: var(--text-2);
   font-size: 12px;
+  text-align: center;
 }
 
 .result-columns span {
-  width: 52px;
-}
-
-.result-columns span:nth-child(2) {
-  width: 34px;
+  width: 50px;
 }
 
 .result-columns span:last-child {
-  width: 92px;
+  width: 54px;
 }
 
 .detail-list {
