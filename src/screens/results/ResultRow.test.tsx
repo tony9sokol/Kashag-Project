@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import type { Test } from '../../db/schema'
 import type { SoldierReport } from '../../scoring/soldierReports'
 import { ResultRow } from './ResultRow'
 
@@ -21,7 +22,7 @@ const rowOf = (report: SoldierReport) => {
   render(
     <table>
       <tbody>
-        <ResultRow report={report} />
+        <ResultRow report={report} test={{ stage: 'end' } as Test} />
       </tbody>
     </table>,
   )
@@ -31,13 +32,29 @@ const rowOf = (report: SoldierReport) => {
 describe('ResultRow for staff', () => {
   it('shows the push-ups, the final score and the final status', () => {
     const row = rowOf(staff({}))
-    expect(row).toHaveTextContent('20 (90)')
-    expect(row).toHaveTextContent('94')
+    const cells = within(row)
+      .getAllByRole('cell')
+      .map((cell) => cell.textContent)
+    expect(cells.slice(5, 8)).toEqual(['20', '90', '94'])
+    expect(within(row).getByText('94')).toHaveClass('grade-excellent')
     expect(row).toHaveTextContent('עבר')
   })
 
   it('fails on push-ups even after a passed run', () => {
     const row = rowOf(staff({ pushUps: 'failed', pushUpsScore: 40, finalScore: 79 }))
     expect(row).toHaveTextContent('לא עבר שכיבות')
+  })
+
+  it('takes the push-ups as the whole score until the run is in', () => {
+    const row = rowOf(
+      staff({
+        runSeconds: null,
+        score: { runScore: null, grade: 'missing', status: 'missingResults' },
+        finalScore: null,
+        pushUpsScore: 55,
+      }),
+    )
+    const weighted = within(row).getByText('55', { selector: '.weighted-score' })
+    expect(weighted).toHaveClass('grade-fail')
   })
 })

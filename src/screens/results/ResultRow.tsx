@@ -1,18 +1,29 @@
 import { finalOutcome, finalStatusLabel } from '../../export/resultsColumns'
+import { testStageOf } from '../../scoring/combat/scoreCombat'
 import { formatSeconds } from '../../lib/timeFormatting'
+import { OPENING_PASS_SCORE } from '../../scoring/rules/rulesOfTest'
 import type { SoldierReport } from '../../scoring/soldierReports'
-import { GRADE_LABELS } from '../../scoring/types'
+import type { Test } from '../../db/schema'
 
-export function ResultRow({ report }: { report: SoldierReport }) {
-  const { soldier, score, combat } = report
-  // A combat soldier's result is the weighted score of five exercises against their track; a
-  // staff soldier's is the final score of the run and push-ups once both are in.
-  const resultText =
-    combat && combat.finalScore !== null
-      ? `${combat.finalScore} / סף ${combat.track.thresholdScore}`
-      : !combat && report.finalScore !== null
-        ? String(report.finalScore)
-        : GRADE_LABELS[score.grade]
+const STAFF_PASS_SCORE = 60
+const EXCELLENT_SCORE = 90
+
+export function ResultRow({ report, test }: { report: SoldierReport; test: Test }) {
+  const { soldier, score, combat, pushUps } = report
+  const current = currentScore(report)
+  const passScore = combat
+    ? combat.track.thresholdScore
+    : testStageOf(test) === 'start'
+      ? OPENING_PASS_SCORE
+      : STAFF_PASS_SCORE
+  const scoreClass =
+    current === null
+      ? undefined
+      : current >= EXCELLENT_SCORE
+        ? 'grade-excellent'
+        : current >= passScore
+          ? 'grade-pass'
+          : 'grade-fail'
   const outcome = finalOutcome(report)
   return (
     <tr>
@@ -21,19 +32,23 @@ export function ResultRow({ report }: { report: SoldierReport }) {
       <td>{report.teamName}</td>
       <td className={`grade-${score.grade}`}>{formatSeconds(report.runSeconds)}</td>
       <td>{score.runScore ?? ''}</td>
-      <td className={report.pushUps === 'failed' ? 'status-failed' : undefined}>{describePushUps(report)}</td>
-      <td className={`grade-${score.grade}`} title={combat?.track.label}>
-        {resultText}
+      <td className={pushUps === 'failed' ? 'status-failed' : undefined}>
+        {combat ? '' : pushUps === 'exempt' ? 'פטור' : (soldier.pushUps ?? '')}
+      </td>
+      <td>{combat ? '' : (report.pushUpsScore ?? '')}</td>
+      <td className={`weighted-score ${scoreClass ?? ''}`.trim()} title={combat?.track.label}>
+        {current === null ? '' : combat ? `${current} / ${passScore}` : current}
       </td>
       <td className={`status-${outcome ?? score.status}`}>{finalStatusLabel(report)}</td>
     </tr>
   )
 }
 
-// Staff push-ups: the count and its score. Combat soldiers' strength is in the weighted score.
-function describePushUps({ combat, soldier, pushUps, pushUpsScore }: SoldierReport): string {
-  if (combat) return ''
-  if (pushUps === 'exempt') return 'פטור'
-  if (pushUps === 'missing') return ''
-  return pushUpsScore === null ? String(soldier.pushUps) : `${soldier.pushUps} (${pushUpsScore})`
+// The weighted score so far: with only the run or only the push-ups in, that part is the whole
+// score, so a station can see where a soldier stands before the other part.
+function currentScore({ combat, finalScore, pushUps, pushUpsScore, score }: SoldierReport): number | null {
+  if (combat) return combat.finalScore
+  if (finalScore !== null) return finalScore
+  if (pushUps === 'passed' || pushUps === 'failed') return pushUpsScore
+  return score.runScore
 }

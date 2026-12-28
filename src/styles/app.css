@@ -685,6 +685,10 @@ a.wide-button {
   background: var(--card);
 }
 
+.results-table .weighted-score {
+  font-weight: 700;
+}
+
 .results-table .name-cell {
   min-width: 7em;
   white-space: normal;

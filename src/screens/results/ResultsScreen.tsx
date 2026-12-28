@@ -28,7 +28,11 @@ export function ResultsScreen() {
       </div>
       <p className="hint-text export-hint">הפשוט: רק שם, צוות, פלוגה וזמן, מהמהיר לאיטי.</p>
       <CompanyFilter teams={testData.teams} company={company} onChange={setCompany} />
-      {reports.length === 0 ? <EmptyState message="אין רשומים להצגה." /> : <ResultsTable reports={reports} />}
+      {reports.length === 0 ? (
+        <EmptyState message="אין רשומים להצגה." />
+      ) : (
+        <ResultsTable reports={reports} test={testData.test} />
+      )}
     </section>
   )
 }
