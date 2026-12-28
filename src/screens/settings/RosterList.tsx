@@ -48,6 +48,7 @@ export function RosterList({ testId, soldiers, teams, isReadOnly }: RosterListPr
                   <span className="roster-row-actions">
                     <span className="hint-text roster-team">
                       {[
+                        soldier.gender === 'F' ? 'בת' : 'בן',
                         ...describeSoldierMarks(soldier),
                         ...describeSoldierDetails(soldier),
                         ...(repeatedNames.has(soldier.name) ? ['שם כפול'] : []),

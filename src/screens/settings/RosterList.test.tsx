@@ -35,7 +35,7 @@ describe('RosterList', () => {
     expect(rows[1]).toBe('צוות 2')
     expect(rows[2]).toContain('אבי כהן')
     expect(rows[4]).toBe('צוות 10')
-    expect(screen.getAllByText('שם כפול')).toHaveLength(2)
+    expect(screen.getAllByText('בת · שם כפול')).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'עריכת אבי כהן' }))
     expect(screen.getByRole('form', { name: 'עריכת אבי כהן' })).toBeInTheDocument()
   })
