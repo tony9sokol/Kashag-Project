@@ -20,7 +20,8 @@
   --red: #ff4d4f;
   --warning: #f5b544;
   --pass-background: #133120;
-  --excellent-background: #1f5a35;
+  --excellent-background: #7a5c0e;
+  --excellent-text: #ffe08a;
   --threshold-pass-background: #43390f;
   --walking-background: #172c44;
   --fail-background: #4a171b;
@@ -701,6 +702,7 @@ a.wide-button {
 
 .grade-excellent {
   background: var(--excellent-background);
+  color: var(--excellent-text);
 }
 
 .grade-thresholdPass {
