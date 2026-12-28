@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { ConfirmButton } from '../../components/ConfirmButton'
 import { Icon } from '../../components/Icon'
 import type { TestData } from '../../db/schema'
@@ -5,17 +6,20 @@ import { undoLastFinish } from '../../db/timerRepository'
 import { getLiveFinishes } from '../../db/timerSelectors'
 import { FinishRowContent } from './FinishList'
 
-const VISIBLE_FINISH_COUNT = 3
+interface TimerFinishesProps {
+  testData: TestData
+  canUndo: boolean
+}
 
-// The last finishes, enough to see that the tap was recorded. The whole list is on the names
-// screen.
-export function LatestFinishes({ testData, canUndo }: { testData: TestData; canUndo: boolean }) {
-  const latestFinishes = getLiveFinishes(testData.finishes).slice(-VISIBLE_FINISH_COUNT).reverse()
-  if (latestFinishes.length === 0)
+// Every finish so far, the newest on top. The clock above redraws several times a second, so
+// a long list is drawn again only when the test itself changes.
+export const TimerFinishes = memo(function TimerFinishes({ testData, canUndo }: TimerFinishesProps) {
+  const finishes = getLiveFinishes(testData.finishes).reverse()
+  if (finishes.length === 0)
     return <p className="hint-text timer-hint">כאן יופיעו הסיומים. את השמות משייכים במסך ״שמות״.</p>
   return (
     <ol className="row-list" aria-label="סיומים">
-      {latestFinishes.map((finish, index) => (
+      {finishes.map((finish, index) => (
         <li key={finish.id} className="row latest-finish">
           <FinishRowContent testData={testData} finish={finish} />
           {canUndo && index === 0 && (
@@ -37,4 +41,4 @@ export function LatestFinishes({ testData, canUndo }: { testData: TestData; canU
       ))}
     </ol>
   )
-}
+})

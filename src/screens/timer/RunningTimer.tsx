@@ -7,10 +7,10 @@ import { getNextBib, getStartedWaves } from '../../db/timerSelectors'
 import { formatElapsedTime } from '../../lib/timeFormatting'
 import { CountdownPanel } from './CountdownPanel'
 import { FinishButton } from './FinishButton'
-import { LatestFinishes } from './LatestFinishes'
 import { StartedWaveList } from './StartedWaveList'
+import { TimerFinishes } from './TimerFinishes'
 import { findWaitingCompanies } from './waitingCompanies'
-import { findListedWaitingCompanies } from './waitingSoldiers'
+import { findListedWaitingCompanies, findWaitingMarks } from './waitingSoldiers'
 import { WavePicker } from './WavePicker'
 
 interface RunningTimerProps {
@@ -38,16 +38,17 @@ export function RunningTimer(props: RunningTimerProps) {
   return (
     <>
       {isRunning && <MasterClock testData={testData} currentTime={currentTime} />}
+      <StartedWaveList waves={testData.waves} currentTime={currentTime} isReadOnly={isReadOnly} />
       {countdown ??
-        (isPickerOpen && !isReadOnly ? (
-          <WavePicker testData={testData} onClose={() => setIsPickerOpen(false)} />
-        ) : (
-          <>
-            <StartedWaveList waves={testData.waves} currentTime={currentTime} isReadOnly={isReadOnly} />
-            {!isReadOnly && <NextStepRow testData={testData} onOpenPicker={() => setIsPickerOpen(true)} />}
-          </>
-        ))}
-      <LatestFinishes testData={testData} canUndo={!isReadOnly} />
+        (isPickerOpen && !isReadOnly && <WavePicker testData={testData} onClose={() => setIsPickerOpen(false)} />)}
+      {!isReadOnly && (
+        <MeasurementActions
+          testData={testData}
+          // While a start is being chosen or counted down, the way to another one is already open.
+          onOpenPicker={countdownWave || isPickerOpen ? null : () => setIsPickerOpen(true)}
+        />
+      )}
+      <TimerFinishes testData={testData} canUndo={!isReadOnly} />
       <div className="timer-dock">
         <FinishButton
           isEnabled={isRunning && !isReadOnly}
@@ -60,27 +61,33 @@ export function RunningTimer(props: RunningTimerProps) {
   )
 }
 
-// Another start while someone on the list still waits; once everyone listed is off, ending
-// the measurement joins it.
-function NextStepRow({ testData, onOpenPicker }: { testData: TestData; onOpenPicker: () => void }) {
-  const canStartMore = findWaitingCompanies(testData).length > 0
+interface MeasurementActionsProps {
+  testData: TestData
+  onOpenPicker: (() => void) | null
+}
+
+// Ending the measurement is always here, also when some companies never started.
+function MeasurementActions({ testData, onOpenPicker }: MeasurementActionsProps) {
+  const canStartMore = findWaitingCompanies(testData).length + findWaitingMarks(testData).length > 0
   const listedWaiting = findListedWaitingCompanies(testData)
   return (
-    <div className="button-row">
-      {canStartMore && (
-        <button type="button" className="button" onClick={onOpenPicker}>
-          <Icon name="plus" size={20} />
-          <span>הזנקה נוספת</span>
-          {listedWaiting.length > 0 && <span className="button-detail">ממתינות: {listedWaiting.join(', ')}</span>}
-        </button>
-      )}
-      {listedWaiting.length === 0 && (
+    <div className="measurement-actions">
+      <div className="button-row">
+        {onOpenPicker && canStartMore && (
+          <button type="button" className="button" onClick={onOpenPicker}>
+            <Icon name="plus" size={20} />
+            הזנקה נוספת
+          </button>
+        )}
         <ConfirmButton
           label="סיום מדידה"
           confirmationLabel="לחיצה נוספת לסיום"
           onConfirm={() => void endMeasurement(testData.test.id)}
           isDanger
         />
+      </div>
+      {onOpenPicker && listedWaiting.length > 0 && (
+        <p className="hint-text">עוד לא זינקו: {listedWaiting.join(', ')}</p>
       )}
     </div>
   )

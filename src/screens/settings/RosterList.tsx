@@ -6,7 +6,8 @@ import { Sheet } from '../../components/Sheet'
 import { removeSoldier } from '../../db/rosterEditing'
 import type { Soldier, Team } from '../../db/schema'
 import { describeSoldierDetails, describeSoldierMarks } from '../../db/soldierValidation'
-import { findTeamLabel, groupByTeam } from '../teamGrouping'
+import { CompanyFilter } from '../CompanyFilter'
+import { ALL_COMPANIES, filterSoldiersByCompany, findTeamLabel, groupByTeam, listCompanies } from '../teamGrouping'
 
 interface RosterListProps {
   soldiers: Soldier[]
@@ -16,10 +17,11 @@ interface RosterListProps {
 
 export function RosterList({ soldiers, teams, isReadOnly }: RosterListProps) {
   const [query, setQuery] = useState('')
+  const [company, setCompany] = useState(ALL_COMPANIES)
   const [openSoldierId, setOpenSoldierId] = useState<string | null>(null)
   const labelOf = (soldier: Soldier) => findTeamLabel(teams, soldier.teamId)
   const words = query.trim().split(/\s+/)
-  const shown = soldiers
+  const shown = filterSoldiersByCompany(soldiers, teams, company)
     .filter((soldier) => words.every((word) => `${soldier.name} ${labelOf(soldier)}`.includes(word)))
     .sort(
       (first, second) =>
@@ -41,6 +43,8 @@ export function RosterList({ soldiers, teams, isReadOnly }: RosterListProps) {
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
+      {listCompanies(teams).length > 1 && <CompanyFilter teams={teams} company={company} onChange={setCompany} />}
+      {shown.length > 0 && <p className="hint-text">{shown.length === 1 ? 'רשום אחד' : `${shown.length} רשומים`}</p>}
       {shown.length === 0 && <EmptyState message="אין חייל כזה ברשימה." />}
       <ul className="group-list" aria-label="רשומים">
         {groupByTeam(shown, (soldier) => soldier.teamId).map(({ teamId, items }) => (
