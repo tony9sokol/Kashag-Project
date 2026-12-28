@@ -214,8 +214,8 @@ describe('buildResultsFile', () => {
     expect(color('H16')).toMatchObject({ fgColor: { argb: 'FF478FBF' } })
     expect(color('D15')).toEqual(color('D16'))
     expect(color('G15')).not.toEqual(color('G16'))
-    expect(workbook.getWorksheet('מצטיינים')?.getCell('I11').value).toBe('א. על סף מצטיין')
-    expect(workbook.getWorksheet('מצטיינים')?.getCell('I10').value).toBe('ד. זמן קצר מאוד')
+    // מצטיינים is by the final score, so without push-ups nobody is on it yet.
+    expect(workbook.getWorksheet('מצטיינים')?.getCell('I10').value).toBeNull()
     expect(workbook.getWorksheet('נכשלים')?.getCell('H10').value).toBe('ג. מעבר לסף')
     const missing = workbook.getWorksheet('חסרי תוצאה')!
     // The list is by the final result: a soldier who ran but has no push-ups yet is on it too.
@@ -226,6 +226,15 @@ describe('buildResultsFile', () => {
     expect(missingRows.some((row) => row.getCell('T').value === 'אורי לוי')).toBe(true)
     expect(workbook.getWorksheet('הגדרות')?.getCell('B5').value).toEqual(new Date(Date.UTC(1899, 11, 30, 0, 14, 40)))
     expect(workbook.getWorksheet('גלי הזנקה')?.getColumn(5).values).not.toContain('ה. חסרה הזנקה')
+  })
+
+  it('lists as מצטיינים a final score of 95 and above, highest first', async () => {
+    const scenarios = scoringScenarios()
+    const pushUps: Record<string, number> = { 'א. על סף מצטיין': 30, 'ד. זמן קצר מאוד': 36, 'ב. על סף מעבר': 36 }
+    const soldiers = scenarios.soldiers.map((soldier) => ({ ...soldier, pushUps: pushUps[soldier.name] ?? null }))
+    const sheet = (await readWorkbook({ ...scenarios, soldiers })).getWorksheet('מצטיינים')!
+    const names = [10, 11, 12].map((row) => sheet.getCell(`I${row}`).value)
+    expect(names).toEqual(['ד. זמן קצר מאוד', 'א. על סף מצטיין', null])
   })
 
   it('counts registered and finished soldiers in the summary', async () => {

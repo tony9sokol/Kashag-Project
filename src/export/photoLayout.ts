@@ -1,3 +1,4 @@
+import { isExcellentFinal } from '../scoring/pushUps'
 import type { Cell, Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { getLiveFinishes } from '../db/timerSelectors'
@@ -155,6 +156,7 @@ export function addPhotoCompanySheet(
       fillCell(row.getCell('R'), report.pushUps === 'passed' ? PASS : FAIL)
     }
     row.getCell('S').value = report.finalScore
+    if (isExcellentFinal(report.finalScore)) fillCell(row.getCell('S'), GOLD)
     const outcome = finalOutcome(report)
     if (outcome) {
       row.getCell('T').value = outcome === 'passed' ? 'V' : 'X'

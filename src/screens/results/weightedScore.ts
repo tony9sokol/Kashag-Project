@@ -1,10 +1,10 @@
 import type { Test } from '../../db/schema'
 import { testStageOf } from '../../scoring/combat/scoreCombat'
+import { isExcellentFinal } from '../../scoring/pushUps'
 import { OPENING_PASS_SCORE } from '../../scoring/rules/rulesOfTest'
 import type { SoldierReport } from '../../scoring/soldierReports'
 
 const STAFF_PASS_SCORE = 60
-const EXCELLENT_SCORE = 90
 
 export type ScoreTone = 'excellent' | 'pass' | 'fail'
 
@@ -19,7 +19,7 @@ export function findCurrentScore(report: SoldierReport): number | null {
 }
 
 export function findScoreTone(score: number, { combat }: SoldierReport, test: Test): ScoreTone {
-  if (score >= EXCELLENT_SCORE) return 'excellent'
+  if (isExcellentFinal(score)) return 'excellent'
   const staffPassScore = testStageOf(test) === 'start' ? OPENING_PASS_SCORE : STAFF_PASS_SCORE
   return score >= (combat ? combat.track.thresholdScore : staffPassScore) ? 'pass' : 'fail'
 }
