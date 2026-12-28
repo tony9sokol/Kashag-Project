@@ -375,7 +375,7 @@ describe('test day flow', () => {
     await runTwoWaves()
     await pressFinish(SECOND_WAVE_START + 700_000, 1)
     fireEvent.click(
-      within(await screen.findByRole('list', { name: 'הזנקות' })).getByRole('button', { name: /^פלוגה ב/ }),
+      await within(await screen.findByRole('list', { name: 'הזנקות' })).findByRole('button', { name: /^פלוגה ב/ }),
     )
     fireEvent.click(
       within(screen.getByRole('dialog', { name: 'פלוגה ב' })).getByRole('button', { name: 'ביטול ההזנקה' }),
@@ -384,6 +384,39 @@ describe('test day flow', () => {
       expect((await database.startWaves.toArray()).filter((wave) => wave.cancelledAt !== null)).toHaveLength(1),
     )
     expect(await database.finishes.count()).toBe(1)
+  })
+
+  it('can end the measurement while a listed company never started', async () => {
+    renderApp()
+    await createTestWithRoster()
+    fireEvent.click(screen.getByRole('link', { name: 'טיימר' }))
+    await startWave('א', START_TIME)
+    await pressFinish(START_TIME + 700_000, 1)
+    expect(screen.getByText('עוד לא זינקו: ב')).toBeInTheDocument()
+    // Also while the next start is being chosen, next to the clocks of whoever is running.
+    fireEvent.click(screen.getByRole('button', { name: 'הזנקה נוספת' }))
+    expect(screen.getByRole('list', { name: 'הזנקות' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'סיום מדידה' }))
+    fireEvent.click(screen.getByRole('button', { name: 'לחיצה נוספת לסיום' }))
+    expect(await screen.findByRole('heading', { name: 'המדידה הסתיימה' })).toBeInTheDocument()
+  })
+
+  it('shows every finish in the timer, the newest on top', async () => {
+    renderApp()
+    await createTestWithRoster()
+    await runTwoWaves()
+    for (let bib = 1; bib <= 5; bib += 1) await pressFinish(SECOND_WAVE_START + 700_000 + bib * 1000, bib)
+    const finishes = within(screen.getByRole('list', { name: 'סיומים' })).getAllByRole('listitem')
+    expect(finishes.map((finish) => finish.querySelector('b')?.textContent)).toEqual(['5', '4', '3', '2', '1'])
+  })
+
+  it('filters the roster by company', async () => {
+    renderApp()
+    await createTestWithRoster()
+    fireEvent.change(screen.getByLabelText('פלוגה'), { target: { value: 'ב' } })
+    const roster = screen.getByRole('list', { name: 'רשומים' })
+    expect(within(roster).getByText('אורי לוי')).toBeInTheDocument()
+    expect(within(roster).queryByText('דנה כהן')).not.toBeInTheDocument()
   })
 
   it('ends the measurement and starts a new one only after the explanation', async () => {
