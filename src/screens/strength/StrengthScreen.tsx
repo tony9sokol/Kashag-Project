@@ -6,7 +6,6 @@ import { rulesOfTest } from '../../scoring/rules/rulesOfTest'
 import { pushUpsStatus } from '../../scoring/pushUps'
 import { buildSoldierReports } from '../../scoring/soldierReports'
 import { CombatRow } from './CombatRow'
-import { CompanyRename } from '../CompanyRename'
 import { COMBAT_CELLS } from './strengthCells'
 import { ClosedTestNotice } from '../settings/ClosedTestNotice'
 import { PushUpsRow } from './PushUpsRow'
@@ -73,7 +72,6 @@ export function StrengthScreen() {
           {hasCombat && 'לוחמים: 2×150 (למשל 53 או 105 ל־1:05), מתח, מקבילים או חזה, וטראפ בר. '}
           Enter עובר לתיבה הבאה.
         </p>
-        <CompanyRename testId={testData.test.id} teams={testData.teams} isReadOnly={isReadOnly} />
       </div>
       {teams.length > 1 && (
         <div className="chip-list strength-teams" role="group" aria-label="צוות">

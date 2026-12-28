@@ -1,13 +1,13 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Soldier, Team } from '../../db/schema'
 import { RosterList } from './RosterList'
 
 const teams: Team[] = [
-  { id: 't1', testId: 'x', name: '1', company: 'א' },
+  { id: 't1', testId: 'x', name: '10', company: 'א' },
   { id: 't2', testId: 'x', name: '2', company: 'א' },
 ]
-const soldier = (id: string, name: string, teamId: string, extra: Partial<Soldier> = {}): Soldier => ({
+const soldier = (id: string, name: string, teamId: string): Soldier => ({
   id,
   testId: 'x',
   bib: null,
@@ -17,23 +17,26 @@ const soldier = (id: string, name: string, teamId: string, extra: Partial<Soldie
   isPraying: false,
   limitedFitnessLevel: null,
   updatedAt: 0,
-  ...extra,
 })
 
 describe('RosterList', () => {
-  it('flags a repeated name and shows what tells the records apart', () => {
+  it('lists by team, and quietly marks a repeated name', () => {
     render(
       <RosterList
         testId="x"
         teams={teams}
         isReadOnly={false}
-        soldiers={[soldier('a', 'לינוי זליכה', 't1', { pushUps: 11 }), soldier('b', 'לינוי זליכה', 't2', { bib: 4 })]}
+        soldiers={[soldier('a', 'לינוי זליכה', 't1'), soldier('b', 'לינוי זליכה', 't2'), soldier('c', 'אבי כהן', 't2')]}
       />,
     )
-    expect(screen.getByRole('status')).toHaveTextContent('לינוי זליכה')
+    const rows = within(screen.getByRole('list', { name: 'רשומים' }))
+      .getAllByRole('listitem')
+      .map((row) => row.textContent)
+    expect(rows[1]).toBe('צוות 2')
+    expect(rows[2]).toContain('אבי כהן')
+    expect(rows[4]).toBe('צוות 10')
     expect(screen.getAllByText('שם כפול')).toHaveLength(2)
-    expect(screen.getByText(/צוות 1 · פלוגה א · בת · בלי מספר · 11 שכיבות/)).toBeInTheDocument()
-    expect(screen.getByText(/צוות 2 · פלוגה א · בת · מספר 4/)).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /עריכת לינוי זליכה/ })).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: 'עריכת אבי כהן' }))
+    expect(screen.getByRole('form', { name: 'עריכת אבי כהן' })).toBeInTheDocument()
   })
 })

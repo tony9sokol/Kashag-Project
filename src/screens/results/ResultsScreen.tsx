@@ -6,7 +6,6 @@ import { exportSimpleResults } from '../../export/simpleExport'
 import { useResultsLink } from '../../publish/useResultsLink'
 import { buildSoldierReports } from '../../scoring/soldierReports'
 import { CompanyFilter } from '../CompanyFilter'
-import { CompanyRename } from '../CompanyRename'
 import { ALL_COMPANIES } from '../teamGrouping'
 import { CadetResultsCard } from './CadetResultsCard'
 import { ExportButton } from './ExportButton'
@@ -28,10 +27,12 @@ export function ResultsScreen() {
         <ExportButton testData={testData} label="ייצוא אקסל פשוט" exportFile={exportSimpleResults} />
       </div>
       <p className="hint-text export-hint">הפשוט: רק שם, צוות, פלוגה וזמן, מהמהיר לאיטי.</p>
-      <div className="roster-tools">
-        <CompanyFilter teams={testData.teams} company={company} onChange={setCompany} />
-        <CompanyRename testId={testData.test.id} teams={testData.teams} company={company} isReadOnly={isReadOnly} />
-      </div>
+      <CompanyFilter
+        teams={testData.teams}
+        company={company}
+        onChange={setCompany}
+        rename={{ testId: testData.test.id, isReadOnly }}
+      />
       {reports.length === 0 ? (
         <EmptyState message="אין רשומים להצגה." />
       ) : (

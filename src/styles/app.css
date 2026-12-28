@@ -2005,45 +2005,40 @@ select {
   }
 }
 
-.roster-tools {
+.filter-label {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
 }
 
-.company-rename {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px;
-  border: 1px solid var(--border, #2a2a2e);
-  border-radius: 10px;
+.filter-label > span {
+  flex: none;
+  padding-inline-start: 4px;
+  color: var(--secondary-text);
 }
 
-.roster-duplicates {
-  margin: 8px 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--review-background);
+.filter-label select,
+.filter-row input {
+  flex: 1;
+  min-width: 0;
 }
 
-.list-row.is-duplicate {
-  background: var(--review-background);
+.text-button {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-size: 14px;
+  padding: 6px 8px;
 }
 
-.duplicate-badge {
-  margin-inline-start: 6px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  font-size: 0.8em;
-  background: var(--warning);
-  color: #000;
-}
-
-.roster-name .roster-team {
-  display: block;
+.roster-team-heading {
+  padding: 14px 4px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--secondary-text);
 }
 
 .editing-row {
