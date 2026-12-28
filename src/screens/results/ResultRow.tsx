@@ -4,9 +4,9 @@ import { formatSeconds } from '../../lib/timeFormatting'
 import { OPENING_PASS_SCORE } from '../../scoring/rules/rulesOfTest'
 import type { SoldierReport } from '../../scoring/soldierReports'
 import type { Test } from '../../db/schema'
+import { isExcellentFinal } from '../../scoring/pushUps'
 
 const STAFF_PASS_SCORE = 60
-const EXCELLENT_SCORE = 90
 
 export function ResultRow({ report, test }: { report: SoldierReport; test: Test }) {
   const { soldier, score, combat, pushUps } = report
@@ -19,7 +19,7 @@ export function ResultRow({ report, test }: { report: SoldierReport; test: Test 
   const scoreClass =
     current === null
       ? undefined
-      : current >= EXCELLENT_SCORE
+      : isExcellentFinal(current)
         ? 'grade-excellent'
         : current >= passScore
           ? 'grade-pass'

@@ -64,7 +64,7 @@ export function fillResultsWorkbook(workbook: Workbook, testData: TestData, expo
   addTeamSheet(workbook, testData.teams, reports)
   const lists = workbook.addWorksheet('רשימות', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }] })
   writeListBlock(lists, 1, 'לא עברו (ריצה או כוח)', LIST_COLUMNS, failed, teamColors, 'FF9A3026')
-  writeListBlock(lists, 7, 'מצטיינים (מהמהיר לאיטי)', LIST_COLUMNS, excellent, teamColors, 'FF2C6A4F')
+  writeListBlock(lists, 7, 'מצטיינים (ציון סופי 95 ומעלה)', LIST_COLUMNS, excellent, teamColors, 'FF2C6A4F')
   writeListBlock(
     lists,
     13,

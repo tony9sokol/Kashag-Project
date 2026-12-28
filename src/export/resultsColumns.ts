@@ -1,3 +1,4 @@
+import { isExcellentFinal } from '../scoring/pushUps'
 import type { Cell } from 'exceljs'
 import type { Gender } from '../db/schema'
 import { secondsToFractionOfDay } from '../lib/timeFormatting'
@@ -88,6 +89,9 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
     header: 'ציון סופי',
     valueOf: ({ score, finalScore }) =>
       score.grade === 'walking' && score.status === 'failed' ? 'לא עבר הליכה' : finalScore,
+    style: (cell, { finalScore }) => {
+      if (isExcellentFinal(finalScore)) fillByGrade(cell, 'excellent')
+    },
   },
   {
     header: 'סטטוס סופי',
@@ -155,8 +159,11 @@ export function describeMissing(report: SoldierReport, hasRunBegun: boolean): st
 // missing list says what is still to come.
 export function listsOf(reports: SoldierReport[]) {
   const excellent = reports
-    .filter(({ score }) => score.grade === 'excellent')
-    .sort((first, second) => first.runSeconds! - second.runSeconds!)
+    .filter(({ finalScore }) => isExcellentFinal(finalScore))
+    .sort(
+      (first, second) =>
+        second.finalScore! - first.finalScore! || (first.runSeconds ?? Infinity) - (second.runSeconds ?? Infinity),
+    )
   const failed = reports
     .filter((report) => finalOutcome(report) === 'failed')
     .sort((first, second) => (second.runSeconds ?? -1) - (first.runSeconds ?? -1))

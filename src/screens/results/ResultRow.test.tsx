@@ -36,8 +36,13 @@ describe('ResultRow for staff', () => {
       .getAllByRole('cell')
       .map((cell) => cell.textContent)
     expect(cells.slice(5, 8)).toEqual(['20', '90', '94'])
-    expect(within(row).getByText('94')).toHaveClass('grade-excellent')
+    expect(within(row).getByText('94')).toHaveClass('grade-pass')
     expect(row).toHaveTextContent('עבר')
+  })
+
+  it('marks a weighted score of 95 and above as מצטיין', () => {
+    const row = rowOf(staff({ finalScore: 95 }))
+    expect(within(row).getByText('95', { selector: '.weighted-score' })).toHaveClass('grade-excellent')
   })
 
   it('fails on push-ups even after a passed run', () => {

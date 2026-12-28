@@ -5,6 +5,13 @@ export type PushUpsStatus = 'missing' | 'exempt' | 'passed' | 'failed'
 
 export const MAXIMUM_PUSH_UPS = 150
 
+// A final (weighted) score from this is מצטיין, in the app and in the Excel.
+export const EXCELLENT_FINAL_SCORE = 95
+
+export function isExcellentFinal(finalScore: number | null): boolean {
+  return finalScore !== null && finalScore >= EXCELLENT_FINAL_SCORE
+}
+
 export function pushUpsStatus(test: Test, soldier: Soldier): PushUpsStatus {
   if (soldier.isPushUpsExempt) return 'exempt'
   if (soldier.pushUps === null || soldier.pushUps === undefined) return 'missing'
