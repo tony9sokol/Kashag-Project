@@ -1,3 +1,4 @@
+import { isExcellentFinal } from '../scoring/pushUps'
 import type { Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { formatDayMonthYear } from '../lib/timeFormatting'
@@ -94,6 +95,7 @@ function addCountRows(sheet: Worksheet, reports: SoldierReport[]): void {
     'עברו (סופי)',
     'לא עברו (סופי)',
     'ממתינים לחלק',
+    'מצטיינים (95+)',
   ])
   styleHeadingRow(sheet, 3)
   const row = sheet.addRow([
@@ -109,6 +111,7 @@ function addCountRows(sheet: Worksheet, reports: SoldierReport[]): void {
     reports.filter(
       (report) => hasAnyResult(report) && finalOutcome(report) === null && report.score.status !== 'exempt',
     ).length,
+    reports.filter(({ finalScore }) => isExcellentFinal(finalScore)).length,
   ])
   row.getCell(8).numFmt = PERCENT_FORMAT
   sheet.addRow([])

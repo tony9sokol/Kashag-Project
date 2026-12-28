@@ -28,8 +28,13 @@ describe('ResultRow for staff', () => {
     const row = rowOf(staff({}))
     const parts = [...row.querySelectorAll('.result-part')].map((part) => part.textContent)
     expect(parts).toEqual(['15:0095', '2090'])
-    expect(within(row).getByText('94').parentElement).toHaveClass('weighted-score', 'is-excellent')
+    expect(within(row).getByText('94').parentElement).toHaveClass('weighted-score', 'is-pass')
     expect(row).toHaveTextContent('עבר')
+  })
+
+  it('marks a weighted score of 95 and above as מצטיין', () => {
+    const row = rowOf(staff({ finalScore: 95 }))
+    expect(within(row).getByText('95', { selector: '.weighted-score b' }).parentElement).toHaveClass('is-excellent')
   })
 
   it('fails on push-ups even after a passed run', () => {

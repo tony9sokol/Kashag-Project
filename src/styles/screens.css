@@ -593,7 +593,7 @@
 }
 
 .weighted-score.is-excellent {
-  background: var(--pass);
+  background: var(--signal);
   color: var(--on-accent);
 }
 
