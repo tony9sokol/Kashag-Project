@@ -5,13 +5,14 @@ import { ProgressBar } from '../../components/ProgressBar'
 import { getLiveFinishes } from '../../db/timerSelectors'
 import { findSoldierOfFinish } from '../finishTime'
 import { AssignScreen } from './AssignScreen'
+import type { OpenNumber } from './openNumber'
 import { FinishRow } from './FinishRow'
 
 type Filter = 'unnamed' | 'all'
 
 export function NamesScreen() {
   const { testData, isReadOnly } = useTestContext()
-  const [openBib, setOpenBib] = useState<number | null>(null)
+  const [openBib, setOpenBib] = useState<OpenNumber | null>(null)
   const [filter, setFilter] = useState<Filter>('unnamed')
   const finishes = getLiveFinishes(testData.finishes)
   const unnamed = finishes.filter((finish) => findSoldierOfFinish(testData, finish) === null)
@@ -31,8 +32,8 @@ export function NamesScreen() {
         </div>
         <ProgressBar done={namedCount} total={finishes.length} />
         {!isReadOnly && unnamed.length > 0 && (
-          <button type="button" className="button primary" onClick={() => setOpenBib(unnamed[0].bib)}>
-            {namedCount === 0 ? 'להתחיל' : 'להמשיך'} ממספר {unnamed[0].bib}
+          <button type="button" className="button primary" onClick={() => setOpenBib('choose')}>
+            שיוך שמות
           </button>
         )}
       </div>
@@ -59,7 +60,7 @@ export function NamesScreen() {
         </ol>
       )}
       {openBib !== null && !isReadOnly && (
-        <AssignScreen testData={testData} finishes={finishes} bib={openBib} onBibChange={setOpenBib} />
+        <AssignScreen testData={testData} finishes={finishes} open={openBib} onOpenChange={setOpenBib} />
       )}
     </section>
   )

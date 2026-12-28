@@ -126,25 +126,44 @@ describe('test day flow', () => {
     expect(screen.getByRole('button', { name: 'מספר 2' })).toHaveTextContent('בחירת שם')
   })
 
-  it('opens the next number without a name with the field ready, after a name is chosen', async () => {
+  it('names numbers in any order without leaving the naming screen', async () => {
     renderApp()
     await createTestWithRoster()
     await runTwoWaves()
     await pressFinish(SECOND_WAVE_START + 700_000, 1)
     await pressFinish(SECOND_WAVE_START + 710_000, 2)
+    await pressFinish(SECOND_WAVE_START + 720_000, 3)
 
     await openTab('שמות')
-    fireEvent.click(screen.getByRole('button', { name: 'מספר 1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'שיוך שמות' }))
+    fireEvent.click(screen.getByRole('button', { name: 'מעבר למספר 3' }))
     const firstField = screen.getByLabelText('שם מלא')
     expect(firstField).toHaveFocus()
     fireEvent.change(firstField, { target: { value: 'דנה כהן' } })
 
-    await screen.findByText('דנה כהן קיבל/ה את מספר 1')
-    expect(screen.getByRole('dialog', { name: 'שיוך שם למספר 2' })).toBeInTheDocument()
+    await screen.findByText('דנה כהן קיבל/ה את מספר 3')
+    // No number is guessed for the next in line: a full name typed now goes to nobody.
+    expect(screen.getByRole('dialog', { name: 'בחירת מספר לשיוך' })).toBeInTheDocument()
+    await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'מעבר למספר 3' })).not.toBeInTheDocument())
     // The same element, so the iPhone keyboard has no reason to close.
     expect(screen.getByLabelText('שם מלא')).toBe(firstField)
     expect(screen.getByLabelText('שם מלא')).toHaveFocus()
-    expect(screen.getByLabelText('שם מלא')).toHaveValue('')
+    expect(firstField).toHaveValue('')
+    fireEvent.change(firstField, { target: { value: 'אורי לוי' } })
+    expect((await database.soldiers.toArray()).filter((soldier) => soldier.bib !== null)).toHaveLength(1)
+    // The name waits for its number.
+    fireEvent.click(screen.getByRole('button', { name: 'מעבר למספר 1' }))
+    expect(firstField).toHaveValue('אורי לוי')
+    expect(firstField).toHaveFocus()
+    fireEvent.click(screen.getByRole('button', { name: /^אורי לוי/ }))
+    await screen.findByText('אורי לוי קיבל/ה את מספר 1')
+    expect(firstField).toHaveValue('')
+
+    // Typing a number goes to it too, also one that already has a name.
+    fireEvent.change(firstField, { target: { value: '3' } })
+    fireEvent.click(screen.getByRole('button', { name: 'מעבר למספר 3' }))
+    expect(screen.getByRole('dialog', { name: 'שיוך שם למספר 3' })).toHaveTextContent('עכשיו: דנה כהן')
+    expect(firstField).toHaveValue('')
   })
 
   it('tells when a soldier is moved from another number', async () => {
