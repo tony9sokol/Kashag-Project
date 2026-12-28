@@ -491,17 +491,6 @@ a.row:focus-visible {
   color: var(--wait);
 }
 
-.tag {
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 8px;
-  background: var(--raised);
-  color: var(--text-2);
-  font-size: var(--size-detail);
-  line-height: 26px;
-  white-space: nowrap;
-}
-
 .progress-bar {
   display: flex;
   gap: 2px;

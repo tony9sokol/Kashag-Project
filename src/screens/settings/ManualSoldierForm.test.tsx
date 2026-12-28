@@ -72,8 +72,8 @@ describe('ManualSoldierForm', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
 
     const roster = await screen.findByRole('list', { name: 'רשומים' })
-    expect(await within(roster).findByText('גדוד הדס')).toBeInTheDocument()
-    expect(within(roster).getByText('רמה 2')).toBeInTheDocument()
+    expect(await within(roster).findByText(/גדוד הדס/)).toBeInTheDocument()
+    expect(within(roster).getByText(/רמה 2/)).toBeInTheDocument()
     expect(within(roster).getByText('פקטור 3')).toBeInTheDocument()
     const [soldier] = await database.soldiers.where('testId').equals(testId).toArray()
     expect(soldier).toMatchObject({ battalion: 'הדס', testLevel: 2, notes: 'פקטור 3' })

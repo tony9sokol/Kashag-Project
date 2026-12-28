@@ -790,12 +790,36 @@
   cursor: pointer;
 }
 
-.tag-list {
+.company-tools {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px;
-  max-width: 55%;
+  gap: 8px;
+}
+
+.company-tools > .filter-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.company-tools > .button.compact {
+  min-height: 48px;
+}
+
+.duplicate-tag {
+  margin-inline-start: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--wait) 18%, var(--surface));
+  color: var(--wait);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.duplicate-note {
+  padding: 10px 14px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--wait) 12%, var(--surface));
+  font-size: var(--size-group);
 }
 
 .added-banner {
