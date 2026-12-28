@@ -13,14 +13,17 @@ interface CompanyFilterProps {
 
 export function CompanyFilter({ teams, company, onChange, rename }: CompanyFilterProps) {
   const [draft, setDraft] = useState<string | null>(null)
-  const canRename = rename && !rename.isReadOnly && company !== ALL_COMPANIES
+  const companies = listCompanies(teams)
+  // With one company there is nothing to pick, so that one is the one to rename.
+  const renamed = company === ALL_COMPANIES && companies.length === 1 ? companies[0] : company
+  const canRename = rename && !rename.isReadOnly && renamed !== ALL_COMPANIES
 
   async function save() {
     if (!rename || draft === null) return
     const target = draft.trim()
-    if (target && target !== company) {
-      await renameCompany(rename.testId, company, target)
-      onChange(target)
+    if (target && target !== renamed) {
+      await renameCompany(rename.testId, renamed, target)
+      if (company !== ALL_COMPANIES) onChange(target)
     }
     setDraft(null)
   }
@@ -44,8 +47,8 @@ export function CompanyFilter({ teams, company, onChange, rename }: CompanyFilte
           onChange={(event) => setDraft(event.target.value)}
         />
         <datalist id="company-names">
-          {listCompanies(teams)
-            .filter((each) => each !== company)
+          {companies
+            .filter((each) => each !== renamed)
             .map((each) => (
               <option key={each} value={each} />
             ))}
@@ -65,7 +68,7 @@ export function CompanyFilter({ teams, company, onChange, rename }: CompanyFilte
         <span>פלוגה</span>
         <select value={company} onChange={(event) => onChange(event.target.value)}>
           <option value={ALL_COMPANIES}>כל הפלוגות</option>
-          {listCompanies(teams).map((companyName) => (
+          {companies.map((companyName) => (
             <option key={companyName} value={companyName}>
               {companyName}
             </option>
@@ -76,8 +79,8 @@ export function CompanyFilter({ teams, company, onChange, rename }: CompanyFilte
         <button
           type="button"
           className="text-button"
-          aria-label={`שינוי שם פלוגה ${company}`}
-          onClick={() => setDraft(company)}
+          aria-label={`שינוי שם פלוגה ${renamed}`}
+          onClick={() => setDraft(renamed)}
         >
           שינוי שם
         </button>
