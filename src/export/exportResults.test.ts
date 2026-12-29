@@ -255,8 +255,8 @@ describe('buildExportFileName', () => {
 function scoringScenarios(): TestData {
   const cases = [
     { name: 'א. על סף מצטיין', gender: 'F', seconds: 880 },
-    { name: 'ב. על סף מעבר', gender: 'M', seconds: 1030 },
-    { name: 'ג. מעבר לסף', gender: 'M', seconds: 1031 },
+    { name: 'ב. על סף מעבר', gender: 'M', seconds: 975 },
+    { name: 'ג. מעבר לסף', gender: 'M', seconds: 976 },
     { name: 'ד. זמן קצר מאוד', gender: 'M', seconds: 100 },
     { name: 'ה. חסרה הזנקה', gender: 'F', seconds: 900, isPraying: true, teamId: 'team-not-started' },
   ] as const
