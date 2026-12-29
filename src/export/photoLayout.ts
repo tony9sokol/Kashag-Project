@@ -156,7 +156,7 @@ export function addPhotoCompanySheet(
       fillCell(row.getCell('R'), report.pushUps === 'passed' ? PASS : FAIL)
     }
     row.getCell('S').value = report.finalScore
-    if (isExcellentFinal(report.finalScore)) fillCell(row.getCell('S'), GOLD)
+    if (isExcellentFinal(report.finalScore, soldier)) fillCell(row.getCell('S'), GOLD)
     const outcome = finalOutcome(report)
     if (outcome) {
       row.getCell('T').value = outcome === 'passed' ? 'V' : 'X'

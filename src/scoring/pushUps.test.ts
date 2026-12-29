@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Soldier, Test } from '../db/schema'
-import { finalScore, parsePushUps, pushUpsScore, pushUpsStatus } from './pushUps'
+import { finalScore, isExcellentFinal, parsePushUps, pushUpsScore, pushUpsStatus } from './pushUps'
 
 const TEST = { id: 't', name: 'כש"ג', createdAt: 0 } as Test
 
@@ -74,5 +74,14 @@ describe('finalScore', () => {
     expect(finalScore(TEST, soldier({}), 85)).toBeNull()
     expect(finalScore(TEST, soldier({ pushUps: 20 }), null)).toBeNull()
     expect(finalScore(TEST, soldier({ isPushUpsExempt: true }), 85)).toBe(85)
+  })
+})
+
+describe('isExcellentFinal', () => {
+  it('is 95 and above, and never for limited fitness', () => {
+    expect(isExcellentFinal(95, soldier({}))).toBe(true)
+    expect(isExcellentFinal(94, soldier({}))).toBe(false)
+    expect(isExcellentFinal(100, soldier({ limitedFitnessLevel: 2 }))).toBe(false)
+    expect(isExcellentFinal(100, soldier({ limitedFitnessLevel: 1 }))).toBe(false)
   })
 })

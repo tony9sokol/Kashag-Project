@@ -19,7 +19,7 @@ export function ResultRow({ report, test }: { report: SoldierReport; test: Test 
   const scoreClass =
     current === null
       ? undefined
-      : isExcellentFinal(current)
+      : isExcellentFinal(current, soldier)
         ? 'grade-excellent'
         : current >= passScore
           ? 'grade-pass'

@@ -111,7 +111,7 @@ function addCountRows(sheet: Worksheet, reports: SoldierReport[]): void {
     reports.filter(
       (report) => hasAnyResult(report) && finalOutcome(report) === null && report.score.status !== 'exempt',
     ).length,
-    reports.filter(({ finalScore }) => isExcellentFinal(finalScore)).length,
+    reports.filter(({ finalScore, soldier }) => isExcellentFinal(finalScore, soldier)).length,
   ])
   row.getCell(8).numFmt = PERCENT_FORMAT
   sheet.addRow([])
