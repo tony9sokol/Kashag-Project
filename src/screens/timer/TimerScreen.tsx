@@ -1,7 +1,7 @@
 import { useTestContext } from '../../app/testContext'
 import { getDeviceId } from '../../db/deviceId'
 import type { StartWave, TestData } from '../../db/schema'
-import { getActiveWaves, getCountdownWave, getStartedWaves } from '../../db/timerSelectors'
+import { getActiveWaves, getCountdownWave, getLiveFinishes, getStartedWaves } from '../../db/timerSelectors'
 import { unlockAudio } from '../../lib/deviceFeedback'
 import { useScreenWakeLock } from '../../lib/useScreenWakeLock'
 import { MeasurementSummary } from './MeasurementSummary'
@@ -34,7 +34,14 @@ export function TimerScreen() {
   if (isEnded) return <MeasurementSummary testData={testData} isReadOnly={isReadOnly} />
   return (
     <section aria-label="טיימר" onPointerDownCapture={unlockAudio}>
-      {!isReadOnly && <TimerRolePicker testId={testData.test.id} role={role} onChange={setRole} />}
+      {!isReadOnly && (
+        <TimerRolePicker
+          testId={testData.test.id}
+          role={role}
+          onChange={setRole}
+          isLocked={getActiveWaves(testData.waves).length > 0 || getLiveFinishes(testData.finishes).length > 0}
+        />
+      )}
       {isOtherPhoneTiming && !isReadOnly && role !== 'start' && <TakeOverCard testData={testData} />}
       <RunningTimer
         testData={testData}

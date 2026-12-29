@@ -1,12 +1,16 @@
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { takeOverTimer } from '../../db/timerRepository'
 import { getClockSync, subscribeClockSync } from '../../lib/sharedClock'
+import { useTemporaryArming } from '../../lib/useTemporaryArming'
 import { TIMER_ROLES, type TimerRole } from './timerRole'
 
 interface TimerRolePickerProps {
   testId: string
   role: TimerRole
   onChange: (role: TimerRole) => void
+  // Once the run has begun the role is locked, so nobody changes it by mistake mid-run;
+  // it can still be unlocked on purpose, for a phone that got stuck.
+  isLocked: boolean
 }
 
 const HINTS: Record<TimerRole, string> = {
@@ -15,11 +19,36 @@ const HINTS: Record<TimerRole, string> = {
   finish: 'הטלפון הזה רק רושם הגעות, גם אם ההזנקה עוד לא הגיעה אליו. רק טלפון אחד עוצר בכל פעם.',
 }
 
-export function TimerRolePicker({ testId, role, onChange }: TimerRolePickerProps) {
+export function TimerRolePicker({ testId, role, onChange, isLocked }: TimerRolePickerProps) {
+  const [isUnlocked, setIsUnlocked] = useState(false)
+  const { armedValue, arm, disarm } = useTemporaryArming<true>()
   function choose(next: TimerRole) {
     // The finishing phone is the one that numbers the finishes.
     if (next === 'finish') void takeOverTimer(testId)
     onChange(next)
+    setIsUnlocked(false)
+  }
+  if (isLocked && !isUnlocked) {
+    const label = TIMER_ROLES.find(({ value }) => value === role)?.label
+    return (
+      <div className="card timer-role locked">
+        <p className="section-hint">
+          הטלפון הזה: <b>{label}</b>. התפקיד נעול עד סיום המדידה.{' '}
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              if (!armedValue) return arm(true)
+              disarm()
+              setIsUnlocked(true)
+            }}
+          >
+            {armedValue ? 'לחיצה נוספת לשינוי באמצע הריצה' : 'שינוי'}
+          </button>
+        </p>
+        <ClockStatus />
+      </div>
+    )
   }
   return (
     <div className="card timer-role">
