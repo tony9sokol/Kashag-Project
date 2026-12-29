@@ -1459,6 +1459,27 @@ select {
   color: var(--secondary-text);
 }
 
+.strength-details {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.strength-details button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.strength-details .is-on {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
 .strength-row.is-passed .strength-status {
   color: var(--signal);
 }

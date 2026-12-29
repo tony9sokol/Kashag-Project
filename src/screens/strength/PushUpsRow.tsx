@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { setPushUps, setPushUpsExempt } from '../../db/pushUpsRepository'
+import { setGender, setPraying, setPushUps, setPushUpsExempt } from '../../db/pushUpsRepository'
 import type { Soldier, Test } from '../../db/schema'
 import { parsePushUps, pushUpsScore, pushUpsStatus } from '../../scoring/pushUps'
 
@@ -50,6 +50,26 @@ export function PushUpsRow({ test, soldier, isReadOnly, inputRef, onSaved }: Pus
           {STATUS_LABELS[status]}
           {score !== null && ` · ציון ${score}`}
         </span>
+        <div className="strength-details">
+          <button
+            type="button"
+            disabled={isReadOnly}
+            aria-label={`${soldier.name}: ${soldier.gender === 'F' ? 'בת, להחליף לבן' : 'בן, להחליף לבת'}`}
+            onClick={() => void setGender(soldier.id, soldier.gender === 'F' ? 'M' : 'F')}
+          >
+            {soldier.gender === 'F' ? 'בת' : 'בן'} ⇄
+          </button>
+          <button
+            type="button"
+            disabled={isReadOnly}
+            className={soldier.isPraying ? 'is-on' : undefined}
+            aria-label={`${soldier.name}: מתפלל/ת`}
+            aria-pressed={soldier.isPraying}
+            onClick={() => void setPraying(soldier.id, !soldier.isPraying)}
+          >
+            {soldier.isPraying ? '✓ ' : ''}מתפלל/ת
+          </button>
+        </div>
       </div>
       {soldier.isPushUpsExempt ? (
         <button
