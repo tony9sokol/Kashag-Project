@@ -1,4 +1,6 @@
+import { useSyncExternalStore } from 'react'
 import { takeOverTimer } from '../../db/timerRepository'
+import { getClockSync, subscribeClockSync } from '../../lib/sharedClock'
 import { TIMER_ROLES, type TimerRole } from './timerRole'
 
 interface TimerRolePickerProps {
@@ -36,6 +38,20 @@ export function TimerRolePicker({ testId, role, onChange }: TimerRolePickerProps
         ))}
       </div>
       <p className="section-hint">{HINTS[role]}</p>
+      <ClockStatus />
     </div>
+  )
+}
+
+// Shows whether this phone's clock was lined up with the server, so two phones can check
+// before a split run.
+function ClockStatus() {
+  const sync = useSyncExternalStore(subscribeClockSync, getClockSync)
+  if (!sync) return <p className="section-hint">השעון עוד לא יושר. צריך קליטה פעם אחת לפני ההזנקה.</p>
+  const seconds = (sync.offsetMilliseconds / 1000).toFixed(1)
+  return (
+    <p className="section-hint">
+      השעון מיושר עם השרת (הפרש {seconds} שניות, דיוק {sync.accuracyMilliseconds} מ״ש).
+    </p>
   )
 }
