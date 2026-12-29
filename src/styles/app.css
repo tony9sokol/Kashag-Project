@@ -1459,13 +1459,18 @@ select {
   color: var(--secondary-text);
 }
 
-.strength-details {
+.soldier-details {
   display: flex;
   gap: 8px;
   margin-top: 6px;
 }
 
-.strength-details button {
+.finish-list > li > .soldier-details {
+  margin: 0 0 12px;
+  padding-inline-start: 52px;
+}
+
+.soldier-details button {
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -1475,7 +1480,7 @@ select {
   font-size: 14px;
 }
 
-.strength-details .is-on {
+.soldier-details .is-on {
   border-color: var(--signal);
   color: var(--signal);
 }

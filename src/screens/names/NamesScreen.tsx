@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTestContext } from '../../app/testContext'
+import { SoldierDetailButtons } from '../../components/SoldierDetailButtons'
 import { EmptyState } from '../../components/EmptyState'
 import { getLiveFinishes } from '../../db/timerSelectors'
 import { findSoldierOfFinish } from '../finishTime'
@@ -22,25 +23,29 @@ export function NamesScreen() {
         שם.
       </p>
       <ol className="finish-list" aria-label="סיומים">
-        {finishes.map((finish) => (
-          <li key={finish.id}>
-            <FinishRow
-              testData={testData}
-              finish={finish}
-              isOpen={openBib === finish.bib}
-              isReadOnly={isReadOnly}
-              onToggle={() => setOpenBib(finish.bib)}
-            />
-            {openBib === finish.bib && (
-              <FinishAssignment
+        {finishes.map((finish) => {
+          const soldier = findSoldierOfFinish(testData, finish)
+          return (
+            <li key={finish.id}>
+              <FinishRow
                 testData={testData}
-                bib={finish.bib}
-                onAssigned={() => setOpenBib(findNextUnnamedBib(testData, finishes, finish.bib))}
-                onDone={() => setOpenBib(null)}
+                finish={finish}
+                isOpen={openBib === finish.bib}
+                isReadOnly={isReadOnly}
+                onToggle={() => setOpenBib(finish.bib)}
               />
-            )}
-          </li>
-        ))}
+              {soldier && <SoldierDetailButtons soldier={soldier} isReadOnly={isReadOnly} />}
+              {openBib === finish.bib && (
+                <FinishAssignment
+                  testData={testData}
+                  bib={finish.bib}
+                  onAssigned={() => setOpenBib(findNextUnnamedBib(testData, finishes, finish.bib))}
+                  onDone={() => setOpenBib(null)}
+                />
+              )}
+            </li>
+          )
+        })}
       </ol>
     </section>
   )
