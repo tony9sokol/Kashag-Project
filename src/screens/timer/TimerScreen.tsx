@@ -7,31 +7,43 @@ import { useScreenWakeLock } from '../../lib/useScreenWakeLock'
 import { MeasurementSummary } from './MeasurementSummary'
 import { RunningTimer } from './RunningTimer'
 import { TakeOverCard } from './TakeOverCard'
+import { TimerRolePicker } from './TimerRolePicker'
 import { useCountdownSignals } from './useCountdownSignals'
 import { useTimerClock } from './useTimerClock'
+import { useTimerRole } from './timerRole'
 
 const START_SIGNAL_GRACE_MILLISECONDS = 1500
 
 export function TimerScreen() {
   const { testData, isReadOnly } = useTestContext()
+  const [role, setRole] = useTimerRole(testData.test.id)
   const currentTime = useTimerClock(findLatestStartTime(testData.waves))
   const countdownWave = getCountdownWave(testData.waves, currentTime)
-  const isRunning = getStartedWaves(testData.waves, currentTime).length > 0 && testData.test.timerEndedAt === null
-  const isWatching = isTimerOnOtherDevice(testData)
-  useScreenWakeLock(isRunning || countdownWave !== null)
-  // Only the measuring phone beeps.
-  useCountdownSignals(isWatching ? null : (findSignalledWave(testData.waves, currentTime)?.startedAt ?? null))
+  const hasStarted = getStartedWaves(testData.waves, currentTime).length > 0
+  const isEnded = testData.test.timerEndedAt !== null
+  const isRunning = hasStarted && !isEnded
+  const isOtherPhoneTiming = isTimerOnOtherDevice(testData)
+  // With one phone doing both, a phone whose timer is elsewhere only watches. A phone that
+  // only starts can start whoever times; a phone that only finishes is the one timing.
+  const canStart = !isReadOnly && (role === 'start' || (role === 'both' && !isOtherPhoneTiming))
+  const canFinish = !isReadOnly && !isOtherPhoneTiming && role !== 'start'
+  useScreenWakeLock(isRunning || countdownWave !== null || (role === 'finish' && !isEnded))
+  // Only the phone that starts beeps.
+  useCountdownSignals(canStart ? (findSignalledWave(testData.waves, currentTime)?.startedAt ?? null) : null)
 
-  if (testData.test.timerEndedAt !== null) return <MeasurementSummary testData={testData} isReadOnly={isReadOnly} />
+  if (isEnded) return <MeasurementSummary testData={testData} isReadOnly={isReadOnly} />
   return (
     <section aria-label="טיימר" onPointerDownCapture={unlockAudio}>
-      {isWatching && !isReadOnly && <TakeOverCard testData={testData} />}
+      {!isReadOnly && <TimerRolePicker testId={testData.test.id} role={role} onChange={setRole} />}
+      {isOtherPhoneTiming && !isReadOnly && role !== 'start' && <TakeOverCard testData={testData} />}
       <RunningTimer
         testData={testData}
         currentTime={currentTime}
         countdownWave={countdownWave}
         isRunning={isRunning}
-        isReadOnly={isReadOnly || isWatching}
+        canStart={canStart}
+        canFinish={canFinish}
+        finishesBeforeStart={role === 'finish'}
       />
     </section>
   )

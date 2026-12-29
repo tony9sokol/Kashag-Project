@@ -10,7 +10,7 @@ import { buildWaveLabel, findMarkLabel } from './waveSelection'
 // Everyone still waiting, in one start: also whoever is added to the list later.
 const EVERYONE_LABEL = 'כולם'
 
-export function WavePicker({ testData }: { testData: TestData }) {
+export function WavePicker({ testData, takesTimer = true }: { testData: TestData; takesTimer?: boolean }) {
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([])
   const [selectedMarks, setSelectedMarks] = useState<string[]>([])
   const waitingCompanies = findWaitingCompanies(testData)
@@ -40,7 +40,7 @@ export function WavePicker({ testData }: { testData: TestData }) {
           companies: companiesToStart,
           label: waveLabel,
         }
-    await startWave(testData.test, selection)
+    await startWave(testData.test, selection, takesTimer)
     setSelectedCompanies([])
     setSelectedMarks([])
   }

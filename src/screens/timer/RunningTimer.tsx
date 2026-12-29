@@ -14,11 +14,23 @@ interface RunningTimerProps {
   currentTime: number
   countdownWave: StartWave | null
   isRunning: boolean
-  isReadOnly: boolean
+  canStart: boolean
+  canFinish: boolean
+  // A phone that only finishes records even before the start reached it.
+  finishesBeforeStart: boolean
 }
 
-export function RunningTimer({ testData, currentTime, countdownWave, isRunning, isReadOnly }: RunningTimerProps) {
+export function RunningTimer({
+  testData,
+  currentTime,
+  countdownWave,
+  isRunning,
+  canStart,
+  canFinish,
+  finishesBeforeStart,
+}: RunningTimerProps) {
   const testId = testData.test.id
+  const isFinishing = canFinish && (isRunning || finishesBeforeStart)
   return (
     <>
       {countdownWave ? (
@@ -28,16 +40,23 @@ export function RunningTimer({ testData, currentTime, countdownWave, isRunning, 
           onCancel={() => void cancelWave(countdownWave.id)}
         />
       ) : (
-        !isReadOnly && <WavePicker testData={testData} />
+        canStart && <WavePicker testData={testData} takesTimer={canFinish} />
       )}
       {isRunning && <MasterClock testData={testData} currentTime={currentTime} />}
-      <StartedWaveList waves={testData.waves} currentTime={currentTime} isReadOnly={isReadOnly} />
-      <FinishButton
-        isEnabled={isRunning && !isReadOnly}
-        nextBib={getNextBib(testData.finishes)}
-        onFinish={() => void recordFinish(testId)}
-      />
-      {!isReadOnly && <TimerControls testData={testData} isRunning={isRunning} />}
+      <StartedWaveList waves={testData.waves} currentTime={currentTime} isReadOnly={!canStart} />
+      {finishesBeforeStart && canFinish && !isRunning && countdownWave === null && (
+        <p className="section-hint">
+          ההזנקה עוד לא הגיעה לטלפון הזה. אפשר לרשום הגעות כרגיל, והזמנים יחושבו כשהיא תגיע.
+        </p>
+      )}
+      {(canFinish || !canStart) && (
+        <FinishButton
+          isEnabled={isFinishing}
+          nextBib={getNextBib(testData.finishes)}
+          onFinish={() => void recordFinish(testId, finishesBeforeStart)}
+        />
+      )}
+      {canFinish && <TimerControls testData={testData} isRunning={isFinishing} />}
       <FinishList testData={testData} />
     </>
   )

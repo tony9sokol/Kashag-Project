@@ -1,6 +1,7 @@
 import Dexie, { type Table, type Transaction } from 'dexie'
 import type { RunTimerDatabase } from '../db/database'
 import {
+  CLOCK_PROBE_PREFIX,
   SYNCED_TABLES,
   type Remote,
   type RemoteChange,
@@ -162,7 +163,9 @@ export async function applyRemoteSnapshot(
   // A change this phone made that the server has not confirmed yet wins over the server's
   // older copy, so an unsent record is never removed or overwritten.
   const isPending = (id: string) => outbox?.has(table, id) === true
-  const changes = snapshot.changes.filter((change) => !isPending(change.id))
+  const changes = snapshot.changes.filter(
+    (change) => !isPending(change.id) && !change.id.startsWith(CLOCK_PROBE_PREFIX),
+  )
   for (const change of changes)
     known.set(recordKey(table, change.id), { value: serialize(change.value), sentFromHere: false })
   await database.transaction('rw', localTable, async () => {

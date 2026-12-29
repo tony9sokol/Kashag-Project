@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { playTone, vibrate } from '../../lib/deviceFeedback'
+import { sharedNow } from '../../lib/sharedClock'
 
 const MILLISECONDS_PER_SECOND = 1000
 const FINAL_SECONDS_THRESHOLD = 3
@@ -12,7 +13,7 @@ type Signal = typeof SECOND_SIGNAL
 export function useCountdownSignals(startTime: number | null): void {
   useEffect(() => {
     if (startTime === null) return
-    const timeoutIds = scheduleSignals(startTime, Date.now())
+    const timeoutIds = scheduleSignals(startTime, sharedNow())
     return () => timeoutIds.forEach((timeoutId) => window.clearTimeout(timeoutId))
   }, [startTime])
 }
