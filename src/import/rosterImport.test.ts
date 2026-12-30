@@ -91,7 +91,7 @@ describe('roster preview', () => {
 })
 
 describe('replaceRoster', () => {
-  it('saves every company as its letter, and marks one outside א to ו', async () => {
+  it('saves every company as its letter, and keeps another company as written', async () => {
     const { testId } = await createTestWithTeams({ א: ['11'] })
     const rows = readableRows([
       HEADER,
@@ -100,11 +100,12 @@ describe('replaceRoster', () => {
       ['גיל בר', '12', "ה'", 'בן', '', ''],
       ['נוי לוי', '13', 'מפקצים', 'בת', '', ''],
     ])
-    expect(rows.map((row) => row.errors)).toEqual([[], [], [], ['פלוגה לא מוכרת (א עד ו)']])
-    await replaceRoster(testId, rows.slice(0, 3))
+    expect(rows.map((row) => row.errors)).toEqual([[], [], [], []])
+    await replaceRoster(testId, rows)
     expect(await teamsOf(testId)).toEqual([
       ['11', 'ב'],
       ['12', 'ה'],
+      ['13', 'מפקצים'],
     ])
   })
 

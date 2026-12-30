@@ -1,11 +1,9 @@
 import { useState, useSyncExternalStore } from 'react'
-import { takeOverTimer } from '../../db/timerRepository'
 import { getClockSync, subscribeClockSync } from '../../lib/sharedClock'
 import { useTemporaryArming } from '../../lib/useTemporaryArming'
 import { TIMER_ROLES, type TimerRole } from './timerRole'
 
 interface TimerRolePickerProps {
-  testId: string
   role: TimerRole
   onChange: (role: TimerRole) => void
   // Once the run has begun the role is locked, so nobody changes it by mistake mid-run;
@@ -19,12 +17,10 @@ const HINTS: Record<TimerRole, string> = {
   finish: 'הטלפון הזה רק רושם הגעות, גם אם ההזנקה עוד לא הגיעה אליו. רק טלפון אחד עוצר בכל פעם.',
 }
 
-export function TimerRolePicker({ testId, role, onChange, isLocked }: TimerRolePickerProps) {
+export function TimerRolePicker({ role, onChange, isLocked }: TimerRolePickerProps) {
   const [isUnlocked, setIsUnlocked] = useState(false)
   const { armedValue, arm, disarm } = useTemporaryArming<true>()
   function choose(next: TimerRole) {
-    // The finishing phone is the one that numbers the finishes.
-    if (next === 'finish') void takeOverTimer(testId)
     onChange(next)
     setIsUnlocked(false)
   }

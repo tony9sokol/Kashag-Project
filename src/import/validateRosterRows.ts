@@ -5,7 +5,7 @@ import {
   parseGender,
   parseTestLevel,
 } from '../db/soldierValidation'
-import { companyLetterOf } from '../db/companyLetter'
+import { companyOfList } from '../db/companyLetter'
 import { normalizeSoldierName } from '../db/soldiersRepository'
 import { ROSTER_COLUMNS, type RosterField } from './rosterColumns'
 
@@ -72,7 +72,6 @@ function validateFields(values: RosterRowValues): string[] {
   if (parseBattalion(values.battalionText) === 'unknown') errors.push('גדוד לא מוכר')
   if (!values.teamName) errors.push('חסר צוות')
   if (!values.company) errors.push('חסרה פלוגה')
-  else if (!companyLetterOf(values.company)) errors.push('פלוגה לא מוכרת (א עד ו)')
   return errors
 }
 
@@ -84,7 +83,7 @@ function isCadetRepeatedInFile(row: PreviewRow, allRows: PreviewRow[]): boolean 
       other.rowNumber < row.rowNumber &&
       normalizeSoldierName(other.values.name) === name &&
       other.values.teamName.trim() === teamName &&
-      companyLetterOf(other.values.company) === companyLetterOf(row.values.company) &&
+      companyOfList(other.values.company) === companyOfList(row.values.company) &&
       other.values.battalionText.trim() === row.values.battalionText.trim(),
   )
 }

@@ -262,21 +262,18 @@ describe('test day flow', () => {
     expect(screen.queryByRole('button', { name: 'ד' })).not.toBeInTheDocument()
   })
 
-  it('lets a second phone take over the timer, after which the first one stops recording', async () => {
+  it('lets a phone on both finish when another phone started the waves', async () => {
     renderApp()
     await createTestWithRoster()
     await runTwoWaves()
     const testId = (await database.tests.toArray())[0].id
-    // Another phone is measuring.
+    // The phone that started took the timer; this phone still records.
     await database.tests.update(testId, { timerDeviceId: 'other-phone' })
-    expect(await recordFinish(testId)).toBeNull()
-
-    expect(await screen.findByText(/הטיימר פועל בטלפון אחר/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'לקחת את הטיימר לטלפון הזה' }))
-    fireEvent.click(screen.getByRole('button', { name: 'לחיצה נוספת: המדידה עוברת לטלפון הזה' }))
-    await vi.waitFor(async () => expect((await database.tests.get(testId))?.timerDeviceId).toBe(getDeviceId()))
-    await vi.waitFor(() => expect(screen.queryByText(/הטיימר פועל בטלפון אחר/)).not.toBeInTheDocument())
     expect(await recordFinish(testId)).toBe(1)
+    expect((await database.tests.get(testId))?.timerDeviceId).toBe(getDeviceId())
+    // When another phone also records, this one says so.
+    await database.finishes.add({ id: 'other', testId, bib: 2, finishedAt: Date.now(), deviceId: 'other-phone', deletedAt: null })
+    expect(await screen.findByText('טלפון אחר גם רושם הגעות במדידה הזו. כדאי שרק טלפון אחד יעצור.')).toBeInTheDocument()
   })
 
   it('scores a combat soldier by their track once every exercise is in', async () => {

@@ -1,5 +1,5 @@
 import { findTeam } from './teamIdentity'
-import { companyForLetter, companyLetterOf, UNKNOWN_COMPANY_ERROR } from './companyLetter'
+import { companyForLetter, companyLetterOf } from './companyLetter'
 import { createId, database } from './database'
 import type { Battalion, Gender, LimitedFitnessLevel, Soldier, TestLevel } from './schema'
 import { normalizeSoldierName } from './soldiersRepository'
@@ -27,10 +27,9 @@ export async function addSoldierManually(testId: string, input: ManualSoldierInp
   if (name.length < 2) return { error: 'חסר שם מלא' }
   if (!teamName) return { error: 'חסר צוות' }
   if (!input.company.trim()) return { error: 'חסרה פלוגה' }
-  if (!letter) return { error: UNKNOWN_COMPANY_ERROR }
   return database.transaction('rw', database.teams, database.soldiers, async () => {
     const teams = await database.teams.where('testId').equals(testId).toArray()
-    const company = companyForLetter(letter, teams)
+    const company = letter ? companyForLetter(letter, teams) : input.company.trim()
     const key = { name: teamName, company, battalion: input.battalion }
     let team = findTeam(teams, key)
     if (!team) {
@@ -98,9 +97,8 @@ export async function addQuickSoldier(testId: string, input: QuickSoldierInput):
     const teams = await database.teams.where('testId').equals(testId).toArray()
     const teamName = input.teamName?.trim() || QUICK_TEAM_NAME
     const typed = input.company?.trim() ?? ''
-    const letter = typed && typed !== QUICK_COMPANY ? companyLetterOf(typed) : null
-    if (typed && typed !== QUICK_COMPANY && !letter) return { error: UNKNOWN_COMPANY_ERROR }
-    const company = letter ? companyForLetter(letter, teams) : QUICK_COMPANY
+    const letter = companyLetterOf(typed)
+    const company = letter ? companyForLetter(letter, teams) : typed || QUICK_COMPANY
     if (teamName !== QUICK_TEAM_NAME && company === QUICK_COMPANY) return { error: 'חסרה פלוגה לצוות' }
     const battalion = teamName === QUICK_TEAM_NAME ? null : input.battalion
     let team = findTeam(teams, { name: teamName, company, battalion })
@@ -157,10 +155,9 @@ export async function updateSoldier(soldierId: string, edit: SoldierEdit): Promi
     const soldier = await database.soldiers.get(soldierId)
     if (!soldier) return { error: 'החייל כבר לא ברשימה' }
     const teams = await database.teams.where('testId').equals(soldier.testId).toArray()
-    // A company the soldier already has stays as it is; a new one is one of the six letters.
+    // A company the soldier already has stays as it is; a letter joins that letter's company.
     const current = teams.find((each) => each.id === soldier.teamId)?.company
     const letter = companyLetterOf(typed)
-    if (typed !== current && !letter) return { error: UNKNOWN_COMPANY_ERROR }
     const company = typed === current || !letter ? typed : companyForLetter(letter, teams)
     const key = { name: teamName, company, battalion: edit.battalion }
     let team = findTeam(teams, key)

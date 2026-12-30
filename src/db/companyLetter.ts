@@ -23,4 +23,8 @@ export function companyForLetter(letter: string, teams: Team[]): string {
   return named.length === 1 && !teams.some((team) => team.company === letter) ? named[0] : letter
 }
 
-export const UNKNOWN_COMPANY_ERROR = 'פלוגה: א עד ו'
+// The company a list row or a typed name stands for: בנטל, פלוגה ב and ב' are all ב; a name
+// that is none of the six letters (מפקצים) stays as written, as אחר.
+export function companyOfList(text: string): string {
+  return companyLetterOf(text) ?? text.trim().replace(/\s+/g, ' ')
+}

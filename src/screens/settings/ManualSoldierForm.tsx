@@ -161,7 +161,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
         <FieldMessage id="manual-name-error" message={errors.name} />
       </label>
 
-      <div className="form-pair">
+      <div className="form-stack">
         <label className={fieldClass('form-field', errors.team)} data-field="team">
           <span>צוות</span>
           <input

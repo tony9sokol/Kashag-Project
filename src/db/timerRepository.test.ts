@@ -62,12 +62,10 @@ describe('timerRepository', () => {
     expect(await recordFinish(testId, true)).toBe(2)
   })
 
-  it('lets the finish phone record when a start phone left on both took the timer', async () => {
+  it('records on any finishing phone, also when another phone started the waves', async () => {
     const { testId } = await startedTestWithOtherPhoneTiming()
-    // Another phone holds the timer: a phone doing both only watches...
-    expect(await recordFinish(testId)).toBeNull()
-    // ...but the phone chosen to finish records.
-    expect(await recordFinish(testId, true)).toBe(1)
+    expect(await recordFinish(testId)).toBe(1)
+    expect(await recordFinish(testId, true)).toBe(2)
   })
 
   it('gives the timer to the phone that records the first finish', async () => {

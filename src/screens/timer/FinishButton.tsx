@@ -7,12 +7,10 @@ const ACTIVATION_KEYS = ['Enter', ' ']
 interface FinishButtonProps {
   isEnabled: boolean
   nextBib: number
-  // Why the button does nothing, when it does nothing.
-  disabledText?: string
   onFinish: () => void
 }
 
-export function FinishButton({ isEnabled, nextBib, disabledText = 'אחרי ההזנקה הראשונה', onFinish }: FinishButtonProps) {
+export function FinishButton({ isEnabled, nextBib, onFinish }: FinishButtonProps) {
   function recordFinish() {
     onFinish()
     vibrate(FINISH_VIBRATION_MILLISECONDS)
@@ -38,7 +36,7 @@ export function FinishButton({ isEnabled, nextBib, disabledText = 'אחרי הה
       onKeyDown={handleKeyDown}
     >
       <b>סיום</b>
-      <small>{isEnabled ? `מספר ${nextBib}` : disabledText}</small>
+      <small>{isEnabled ? `מספר ${nextBib}` : 'אחרי ההזנקה הראשונה'}</small>
     </button>
   )
 }

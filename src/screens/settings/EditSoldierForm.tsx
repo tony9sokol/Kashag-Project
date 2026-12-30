@@ -82,7 +82,7 @@ export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProp
         <span>שם מלא</span>
         <input aria-label="שם מלא" value={name} autoComplete="off" onChange={(event) => setName(event.target.value)} />
       </label>
-      <div className="form-pair">
+      <div className="form-stack">
         <label className="form-field">
           <span>צוות</span>
           <input

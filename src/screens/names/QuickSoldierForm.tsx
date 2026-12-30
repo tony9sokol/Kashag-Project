@@ -138,7 +138,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
         />
       )}
 
-      <div className="form-pair">
+      <div className="form-stack">
         <label className={fieldClass('form-field', errors.team)} data-field="team">
           <span>צוות (לא חובה)</span>
           <input
