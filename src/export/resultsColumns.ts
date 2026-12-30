@@ -89,8 +89,8 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
     header: 'ציון סופי',
     valueOf: ({ score, finalScore }) =>
       score.grade === 'walking' && score.status === 'failed' ? 'לא עבר הליכה' : finalScore,
-    style: (cell, { finalScore }) => {
-      if (isExcellentFinal(finalScore)) fillByGrade(cell, 'excellent')
+    style: (cell, { finalScore, soldier }) => {
+      if (isExcellentFinal(finalScore, soldier)) fillByGrade(cell, 'excellent')
     },
   },
   {
@@ -159,7 +159,7 @@ export function describeMissing(report: SoldierReport, hasRunBegun: boolean): st
 // missing list says what is still to come.
 export function listsOf(reports: SoldierReport[]) {
   const excellent = reports
-    .filter(({ finalScore }) => isExcellentFinal(finalScore))
+    .filter(({ finalScore, soldier }) => isExcellentFinal(finalScore, soldier))
     .sort(
       (first, second) =>
         second.finalScore! - first.finalScore! || (first.runSeconds ?? Infinity) - (second.runSeconds ?? Infinity),

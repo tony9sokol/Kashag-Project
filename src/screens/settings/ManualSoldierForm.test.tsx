@@ -22,8 +22,17 @@ function fillSoldier(name: string, teamName: string, company?: string) {
   const form = screen.getByRole('form', { name: 'הוספת חייל' })
   fireEvent.change(within(form).getByLabelText('שם מלא'), { target: { value: name } })
   fireEvent.change(within(form).getByLabelText('צוות'), { target: { value: teamName } })
-  if (company !== undefined) fireEvent.change(within(form).getByLabelText('פלוגה'), { target: { value: company } })
+  if (company !== undefined) pickCompany(form, company)
   return form
+}
+
+function pickCompany(form: HTMLElement, letter: string) {
+  fireEvent.click(within(within(form).getByRole('radiogroup', { name: 'פלוגה' })).getByRole('radio', { name: letter }))
+}
+
+function selectedCompany(form: HTMLElement): string | null {
+  const group = within(form).getByRole('radiogroup', { name: 'פלוגה' })
+  return within(group).queryByRole('radio', { checked: true })?.textContent ?? null
 }
 
 describe('ManualSoldierForm', () => {
@@ -39,9 +48,7 @@ describe('ManualSoldierForm', () => {
     // The team and company stay for the next soldier, the name is cleared.
     expect(within(form).getByLabelText('שם מלא')).toHaveValue('')
     expect(within(form).getByLabelText('צוות')).toHaveValue('11')
-    // The company stays editable: another battalion can have a team with the same number.
-    expect(within(form).getByLabelText('פלוגה')).toBeEnabled()
-    expect(within(form).getByLabelText('פלוגה')).toHaveValue('א')
+    expect(selectedCompany(form)).toBe('א')
     form = fillSoldier('אורי לוי', '11')
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
     expect(await within(form).findByText('בוחרים בן או בת')).toBeInTheDocument()
@@ -125,10 +132,9 @@ describe('ManualSoldierForm', () => {
     form = screen.getByRole('form', { name: 'הוספת חייל' })
     fireEvent.change(within(form).getByLabelText('שם מלא'), { target: { value: 'אורי לוי' } })
     fireEvent.change(within(form).getByLabelText('צוות'), { target: { value: '3' } })
-    expect(within(form).getByLabelText('פלוגה')).toHaveValue('א')
-    expect(within(form).getByLabelText('פלוגה')).toBeEnabled()
+    expect(selectedCompany(form)).toBe('א')
     // In another battalion, team 3 is in company ב.
-    fireEvent.change(within(form).getByLabelText('פלוגה'), { target: { value: 'ב' } })
+    pickCompany(form, 'ב')
     expect(within(form).getByText('צוות חדש: 3, פלוגה ב')).toBeInTheDocument()
     fireEvent.click(within(form).getByRole('radio', { name: 'בן' }))
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
@@ -156,7 +162,7 @@ describe('ManualSoldierForm', () => {
     fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
     expect(await within(form).findByText('חסרה פלוגה')).toBeInTheDocument()
-    expect(within(form).getByLabelText('פלוגה')).toHaveAttribute('aria-invalid', 'true')
+    expect(within(form).getByRole('radiogroup', { name: 'פלוגה' })).toHaveAttribute('aria-invalid', 'true')
     expect(await database.soldiers.count()).toBe(0)
   })
 
@@ -164,12 +170,40 @@ describe('ManualSoldierForm', () => {
     const testId = await openSettingsOfNewTest()
     await database.teams.add({ id: 'from-file', testId, name: '3', company: 'א', battalion: 'רימון' })
     const form = fillSoldier('דנה כהן', '3')
-    await waitFor(() => expect(within(form).getByLabelText('פלוגה')).toHaveValue('א'))
+    await waitFor(() => expect(selectedCompany(form)).toBe('א'))
     expect(within(form).getByLabelText('גדוד (לא חובה)')).toHaveValue('רימון')
     fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
     fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
     await within(form).findByRole('status')
     expect(await database.teams.count()).toBe(1)
     expect((await database.soldiers.toArray())[0]).toMatchObject({ teamId: 'from-file', battalion: 'רימון' })
+  })
+
+  it('offers only the companies א to ו, and keeps a full name from an older list', async () => {
+    const testId = await openSettingsOfNewTest()
+    await database.teams.add({ id: 'dotan', testId, name: '13', company: 'דותן', battalion: null })
+    const form = fillSoldier('עומר שחר', '13', 'ד')
+    const group = within(form).getByRole('radiogroup', { name: 'פלוגה' })
+    expect(
+      within(group)
+        .getAllByRole('radio')
+        .map((radio) => radio.textContent),
+    ).toEqual(['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'אחר'])
+    fireEvent.click(within(form).getByRole('radio', { name: 'בן' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
+    await within(form).findByRole('status')
+    expect(await database.teams.count()).toBe(1)
+    expect((await database.soldiers.toArray())[0]).toMatchObject({ teamId: 'dotan' })
+  })
+
+  it('takes another company by name under אחר', async () => {
+    const testId = await openSettingsOfNewTest()
+    const form = fillSoldier('סאני ויינשטיין', '1', 'אחר')
+    fireEvent.change(within(form).getByLabelText('שם הפלוגה'), { target: { value: 'מפקצים' } })
+    fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'הוספה לרשימה' }))
+    await within(form).findByRole('status')
+    const teams = await database.teams.where('testId').equals(testId).toArray()
+    expect(teams.map((team) => team.company)).toEqual(['מפקצים'])
   })
 })

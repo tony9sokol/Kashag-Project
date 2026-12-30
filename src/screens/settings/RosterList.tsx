@@ -51,14 +51,8 @@ export function RosterList({ testId, soldiers, teams, isReadOnly }: RosterListPr
       </label>
       <div className="company-tools">
         {listCompanies(teams).length > 1 && <CompanyFilter teams={teams} company={company} onChange={setCompany} />}
-        <CompanyRename testId={testId} teams={teams} company={company} isReadOnly={isReadOnly} />
+        <CompanyRename testId={testId} teams={teams} company={company} onRenamed={setCompany} isReadOnly={isReadOnly} />
       </div>
-      {repeatedNames.size > 0 && (
-        <p className="duplicate-note" role="status">
-          {repeatedNames.size === 1 ? 'שם אחד מופיע' : `${repeatedNames.size} שמות מופיעים`} יותר מפעם אחת:{' '}
-          {[...repeatedNames].join(', ')}. בודקים לפי הצוות והתוצאות ומסירים את הרשומה המיותרת.
-        </p>
-      )}
       {shown.length > 0 && <p className="hint-text">{shown.length === 1 ? 'רשום אחד' : `${shown.length} רשומים`}</p>}
       {shown.length === 0 && <EmptyState message="אין חייל כזה ברשימה." />}
       <ul className="group-list" aria-label="רשומים">
@@ -73,11 +67,12 @@ export function RosterList({ testId, soldiers, teams, isReadOnly }: RosterListPr
                 <li key={soldier.id}>
                   <button type="button" className="row" onClick={() => setOpenSoldierId(soldier.id)}>
                     <span className="row-text">
-                      <span className="row-title">
-                        {soldier.name}
-                        {repeatedNames.has(soldier.name) && <span className="duplicate-tag">שם כפול</span>}
+                      <span className="row-title">{soldier.name}</span>
+                      <span className="detail-text">
+                        {[...describeRecord(soldier), ...(repeatedNames.has(soldier.name) ? ['שם כפול'] : [])].join(
+                          ' · ',
+                        )}
                       </span>
-                      <span className="detail-text">{describeRecord(soldier, teams).join(' · ')}</span>
                       {soldier.notes && <span className="detail-text">{soldier.notes}</span>}
                     </span>
                     <Icon name="forward" size={18} />
@@ -136,18 +131,11 @@ function Detail({ label, value }: { label: string; value: string }) {
   )
 }
 
-// What tells one soldier from another beyond the team in the heading: marks, finish number
-// and results so far, so a repeated name shows which record holds what.
-function describeRecord(soldier: Soldier, teams: Team[]): string[] {
-  const battalion = soldier.battalion ?? teams.find((team) => team.id === soldier.teamId)?.battalion ?? null
-  return [
-    soldier.gender === 'F' ? 'בת' : 'בן',
-    ...describeSoldierMarks(soldier),
-    ...describeSoldierDetails({ ...soldier, battalion }),
-    ...describeResults(soldier),
-  ]
+function describeRecord(soldier: Soldier): string[] {
+  return [soldier.gender === 'F' ? 'בת' : 'בן', ...describeSoldierMarks(soldier), ...describeSoldierDetails(soldier)]
 }
 
+// In the window, so a repeated name shows which record holds what.
 function describeResults({ bib, isPushUpsExempt, pushUps }: Soldier): string[] {
   const number = bib === null ? 'בלי מספר' : `מספר ${bib}`
   if (isPushUpsExempt) return [number, 'פטור משכיבות']

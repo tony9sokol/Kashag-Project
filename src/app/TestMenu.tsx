@@ -5,7 +5,9 @@ import { Sheet } from '../components/Sheet'
 import type { TestData } from '../db/schema'
 import { closeTest, reopenTest } from '../db/testsRepository'
 import { endMeasurement } from '../db/timerRepository'
-import { findTestStep, isTimerOnOtherDevice } from '../screens/testProgress'
+import { sharedNow } from '../lib/sharedClock'
+import { findTestStep } from '../screens/testProgress'
+import { readTimerRole } from '../screens/timer/timerRole'
 
 // The rare actions on the whole test, away from the ones used all day.
 export function TestMenu({ testData }: { testData: TestData }) {
@@ -19,13 +21,13 @@ export function TestMenu({ testData }: { testData: TestData }) {
         type="button"
         className="icon-button"
         aria-label="אפשרויות המבחן"
-        onClick={() => setStep(findTestStep(testData, Date.now()))}
+        onClick={() => setStep(findTestStep(testData, sharedNow()))}
       >
         <Icon name="more" />
       </button>
       {step && (
         <Sheet title={testData.test.name} onClose={close}>
-          {step === 'running' && !isTimerOnOtherDevice(testData) && (
+          {step === 'running' && readTimerRole(testId) !== 'start' && (
             <ConfirmButton
               label="סיום מדידה"
               confirmationLabel="לחיצה נוספת לסיום המדידה"

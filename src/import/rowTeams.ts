@@ -1,3 +1,4 @@
+import { companyOfList } from '../db/companyLetter'
 import { parseBattalion } from '../db/soldierValidation'
 import type { TeamKey } from '../db/teamIdentity'
 import type { PreviewRow } from './validateRosterRows'
@@ -7,7 +8,7 @@ export function teamKeyOfRow(row: PreviewRow): TeamKey {
   const battalion = parseBattalion(row.values.battalionText)
   return {
     name: row.values.teamName.trim(),
-    company: row.values.company.trim(),
+    company: companyOfList(row.values.company),
     battalion: battalion === 'unknown' ? null : battalion,
   }
 }

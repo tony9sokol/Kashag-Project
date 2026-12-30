@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTestContext } from '../../app/testContext'
 import { EmptyState } from '../../components/EmptyState'
+import { SoldierDetailButtons } from '../../components/SoldierDetailButtons'
 import { ProgressBar } from '../../components/ProgressBar'
 import { getLiveFinishes } from '../../db/timerSelectors'
 import { findSoldierOfFinish } from '../finishTime'
@@ -47,16 +48,20 @@ export function NamesScreen() {
       </div>
       {shown.length > 0 && (
         <ol className="row-list" aria-label="סיומים">
-          {shown.map((finish) => (
-            <li key={finish.id}>
-              <FinishRow
-                testData={testData}
-                finish={finish}
-                isReadOnly={isReadOnly}
-                onOpen={() => setOpenBib(finish.bib)}
-              />
-            </li>
-          ))}
+          {shown.map((finish) => {
+            const soldier = findSoldierOfFinish(testData, finish)
+            return (
+              <li key={finish.id}>
+                <FinishRow
+                  testData={testData}
+                  finish={finish}
+                  isReadOnly={isReadOnly}
+                  onOpen={() => setOpenBib(finish.bib)}
+                />
+                {soldier && <SoldierDetailButtons soldier={soldier} isReadOnly={isReadOnly} />}
+              </li>
+            )
+          })}
         </ol>
       )}
       {openBib !== null && !isReadOnly && (

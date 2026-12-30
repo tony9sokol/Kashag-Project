@@ -21,7 +21,7 @@ const soldier = (id: string, name: string, teamId: string, extra: Partial<Soldie
 })
 
 describe('RosterList', () => {
-  it('flags a repeated name and shows what tells the records apart', () => {
+  it('quietly marks a repeated name and shows what tells the records apart', () => {
     render(
       <RosterList
         testId="x"
@@ -30,12 +30,12 @@ describe('RosterList', () => {
         soldiers={[soldier('a', 'לינוי זליכה', 't1', { pushUps: 11 }), soldier('b', 'לינוי זליכה', 't2', { bib: 4 })]}
       />,
     )
-    expect(screen.getByRole('status')).toHaveTextContent('לינוי זליכה')
-    expect(screen.getAllByText('שם כפול')).toHaveLength(2)
+    expect(screen.getAllByText('בת · שם כפול')).toHaveLength(2)
     // Each record under its own team.
     const recordOf = (team: string) => within(screen.getByText(team).closest('li')!)
-    expect(recordOf('פלוגה א · צוות 1').getByText('בת · בלי מספר · 11 שכיבות')).toBeInTheDocument()
-    expect(recordOf('פלוגה א · צוות 2').getByText('בת · מספר 4')).toBeInTheDocument()
+    fireEvent.click(recordOf('פלוגה א · צוות 1').getByRole('button'))
+    expect(screen.getByText('בלי מספר · 11 שכיבות')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'סגירה' }))
     fireEvent.click(recordOf('פלוגה א · צוות 2').getByRole('button'))
     expect(screen.getByRole('form', { name: 'עריכת לינוי זליכה' })).toBeInTheDocument()
   })

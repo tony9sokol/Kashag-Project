@@ -91,6 +91,24 @@ describe('roster preview', () => {
 })
 
 describe('replaceRoster', () => {
+  it('saves every company as its letter, and keeps another company as written', async () => {
+    const { testId } = await createTestWithTeams({ א: ['11'] })
+    const rows = readableRows([
+      HEADER,
+      ['דנה כהן', '11', 'בנטל', 'בת', '', ''],
+      ['אורי לוי', '11', 'פלוגה ב', 'בן', '', ''],
+      ['גיל בר', '12', "ה'", 'בן', '', ''],
+      ['נוי לוי', '13', 'מפקצים', 'בת', '', ''],
+    ])
+    expect(rows.map((row) => row.errors)).toEqual([[], [], [], []])
+    await replaceRoster(testId, rows)
+    expect(await teamsOf(testId)).toEqual([
+      ['11', 'ב'],
+      ['12', 'ה'],
+      ['13', 'מפקצים'],
+    ])
+  })
+
   it('replaces the list and keeps the numbers of soldiers who stay', async () => {
     const { testId, teams } = await createTestWithTeams({ א: ['11'] })
     await registerSoldier(testId, teams[0], 'דנה כהן', 4, 'F')

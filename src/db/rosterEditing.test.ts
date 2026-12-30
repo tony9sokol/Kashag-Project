@@ -201,14 +201,14 @@ describe('renameCompany', () => {
   it('renames a company, and merges a team that matches one already there', async () => {
     const testId = await newTest()
     const { soldier: inA } = await addSoldierManually(testId, { ...dana, teamName: '2' })
-    const { soldier: inArbel } = await addSoldierManually(testId, {
-      ...dana,
-      name: 'אורי לוי',
-      teamName: '2',
-      company: 'ארבל',
-    })
-    await addSoldierManually(testId, { ...dana, name: 'גיל בר', teamName: '3', company: 'ארבל' })
-    const arbelTeam = inArbel!.teamId
+    // An older list named the company in full; a typed company is only a letter now.
+    await database.teams.bulkAdd([
+      { id: 'arbel-2', testId, name: '2', company: 'ארבל', battalion: null },
+      { id: 'arbel-3', testId, name: '3', company: 'ארבל', battalion: null },
+    ])
+    const inArbel = { ...inA!, id: 'uri', name: 'אורי לוי', teamId: 'arbel-2' }
+    await database.soldiers.add(inArbel)
+    const arbelTeam = inArbel.teamId
     await database.startWaves.add({
       id: 'wave',
       testId,
@@ -225,7 +225,7 @@ describe('renameCompany', () => {
       ['2', 'א'],
       ['3', 'א'],
     ])
-    expect((await database.soldiers.get(inArbel!.id))?.teamId).toBe(inA!.teamId)
+    expect((await database.soldiers.get(inArbel.id))?.teamId).toBe(inA!.teamId)
     expect((await database.startWaves.get('wave'))?.teamIds).toEqual([inA!.teamId])
   })
 })

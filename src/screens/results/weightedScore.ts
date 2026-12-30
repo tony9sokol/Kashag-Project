@@ -18,8 +18,8 @@ export function findCurrentScore(report: SoldierReport): number | null {
   return score.runScore
 }
 
-export function findScoreTone(score: number, { combat }: SoldierReport, test: Test): ScoreTone {
-  if (isExcellentFinal(score)) return 'excellent'
+export function findScoreTone(score: number, { combat, soldier }: SoldierReport, test: Test): ScoreTone {
+  if (isExcellentFinal(score, soldier)) return 'excellent'
   const staffPassScore = testStageOf(test) === 'start' ? OPENING_PASS_SCORE : STAFF_PASS_SCORE
   return score >= (combat ? combat.track.thresholdScore : staffPassScore) ? 'pass' : 'fail'
 }

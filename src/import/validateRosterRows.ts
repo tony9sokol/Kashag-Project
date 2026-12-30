@@ -5,6 +5,7 @@ import {
   parseGender,
   parseTestLevel,
 } from '../db/soldierValidation'
+import { companyOfList } from '../db/companyLetter'
 import { normalizeSoldierName } from '../db/soldiersRepository'
 import { ROSTER_COLUMNS, type RosterField } from './rosterColumns'
 
@@ -82,7 +83,7 @@ function isCadetRepeatedInFile(row: PreviewRow, allRows: PreviewRow[]): boolean 
       other.rowNumber < row.rowNumber &&
       normalizeSoldierName(other.values.name) === name &&
       other.values.teamName.trim() === teamName &&
-      other.values.company.trim() === row.values.company.trim() &&
+      companyOfList(other.values.company) === companyOfList(row.values.company) &&
       other.values.battalionText.trim() === row.values.battalionText.trim(),
   )
 }

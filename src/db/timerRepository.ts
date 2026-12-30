@@ -1,3 +1,4 @@
+import { sharedNow } from '../lib/sharedClock'
 import { createId, database } from './database'
 import { getDeviceId } from './deviceId'
 import { MAXIMUM_FINISHES, MAXIMUM_WAVES, type Test } from './schema'
@@ -14,7 +15,8 @@ export interface WaveSelection {
   label: string
 }
 
-export async function startWave(test: Test, selection: WaveSelection): Promise<boolean> {
+// A phone that only starts (another records the finishes) does not take the timer.
+export async function startWave(test: Test, selection: WaveSelection, takesTimer = true): Promise<boolean> {
   return database.transaction('rw', database.tests, database.startWaves, async () => {
     const activeWaves = getActiveWaves(await database.startWaves.where('testId').equals(test.id).toArray())
     if (activeWaves.length >= MAXIMUM_WAVES) return false
@@ -27,36 +29,33 @@ export async function startWave(test: Test, selection: WaveSelection): Promise<b
       teamIds: selection.teamIds,
       markGroups: selection.markGroups,
       companies: selection.companies ?? [],
-      startedAt: Date.now() + COUNTDOWN_SECONDS * MILLISECONDS_PER_SECOND,
+      startedAt: sharedNow() + COUNTDOWN_SECONDS * MILLISECONDS_PER_SECOND,
       cancelledAt: null,
     })
-    if (test.timerDeviceId === null) await database.tests.update(test.id, { timerDeviceId: getDeviceId() })
+    if (takesTimer && test.timerDeviceId === null)
+      await database.tests.update(test.id, { timerDeviceId: getDeviceId() })
     return true
   })
 }
 
-// Moves the timer to this phone, for when the measuring phone is stuck or out of battery.
-// From then on the other phone only watches; finish numbers continue from the last one
-// this phone has received.
-export async function takeOverTimer(testId: string): Promise<void> {
-  await database.tests.update(testId, { timerDeviceId: getDeviceId() })
-}
-
 export async function cancelWave(waveId: string): Promise<void> {
-  await database.startWaves.update(waveId, { cancelledAt: Date.now() })
+  await database.startWaves.update(waveId, { cancelledAt: sharedNow() })
 }
 
-export async function recordFinish(testId: string): Promise<number | null> {
-  const finishedAt = Date.now()
+// Any phone that finishes records: a phone on מזניק ועוצר and a phone on רק עוצר alike, also
+// when another phone started the waves. A phone that only finishes records even before the
+// start reached it (no reception at the start line): the start's time is filled in once it
+// arrives.
+export async function recordFinish(testId: string, beforeStart = false): Promise<number | null> {
+  const finishedAt = sharedNow()
   return database.transaction('rw', database.tests, database.startWaves, database.finishes, async () => {
-    // A phone whose timer was taken over records nothing more.
-    const test = await database.tests.get(testId)
-    if (test?.timerDeviceId && test.timerDeviceId !== getDeviceId()) return null
     const waves = await database.startWaves.where('testId').equals(testId).toArray()
     const finishes = await database.finishes.where('testId').equals(testId).toArray()
-    if (getStartedWaves(waves, finishedAt).length === 0) return null
+    if (!beforeStart && getStartedWaves(waves, finishedAt).length === 0) return null
     if (getLiveFinishes(finishes).length >= MAXIMUM_FINISHES) return null
     const bib = getNextBib(finishes)
+    // The phone that records is the one timing.
+    await database.tests.update(testId, { timerDeviceId: getDeviceId() })
     await database.finishes.add({ id: createId(), testId, bib, finishedAt, deviceId: getDeviceId(), deletedAt: null })
     return bib
   })
@@ -67,13 +66,13 @@ export async function undoLastFinish(testId: string): Promise<void> {
     const liveFinishes = getLiveFinishes(await database.finishes.where('testId').equals(testId).toArray())
     const lastFinish = liveFinishes[liveFinishes.length - 1]
     if (!lastFinish) return
-    await database.finishes.update(lastFinish.id, { deletedAt: Date.now() })
+    await database.finishes.update(lastFinish.id, { deletedAt: sharedNow() })
     await releaseBibs(testId, [lastFinish.bib])
   })
 }
 
 export async function endMeasurement(testId: string): Promise<void> {
-  const endedAt = Date.now()
+  const endedAt = sharedNow()
   await database.transaction('rw', database.tests, database.startWaves, async () => {
     await database.startWaves
       .where('testId')
@@ -85,7 +84,7 @@ export async function endMeasurement(testId: string): Promise<void> {
 }
 
 export async function startNewMeasurement(testId: string): Promise<void> {
-  const removedAt = Date.now()
+  const removedAt = sharedNow()
   const tables = [database.tests, database.startWaves, database.finishes, database.soldiers]
   await database.transaction('rw', tables, async () => {
     const liveBibs = getLiveFinishes(await database.finishes.where('testId').equals(testId).toArray()).map(

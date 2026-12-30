@@ -4,12 +4,12 @@ import { FieldMessage } from '../../components/FieldMessage'
 import { TestLevelField } from '../../components/TestLevelField'
 import { allowedTestLevel } from '../../db/soldierValidation'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
-import { addQuickSoldier, QUICK_COMPANY, QUICK_TEAM_NAME } from '../../db/rosterEditing'
+import { addQuickSoldier, QUICK_TEAM_NAME } from '../../db/rosterEditing'
 import { BATTALIONS, type Battalion, type Gender, type TestLevel, type TestData } from '../../db/schema'
 import { assignBib } from '../../db/soldiersRepository'
 import { getActiveWaves } from '../../db/timerSelectors'
 import { findOnlyTeamNamed } from '../../db/teamIdentity'
-import { listCompanies } from '../teamGrouping'
+import { CompanyLetterPicker } from '../CompanyLetterPicker'
 
 type Field = 'name' | 'gender' | 'wave' | 'team' | 'company'
 const FIELD_ORDER: Field[] = ['name', 'gender', 'wave', 'team', 'company']
@@ -141,50 +141,38 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
 
       {/* Only what the score needs is above; the rest can wait. An error inside opens it. */}
       <MoreDetails description="צוות, פלוגה, גדוד, רמת מבחן, הערות" hasError={Boolean(errors.team || errors.company)}>
-        <div className="form-pair">
-          <label className={fieldClass('form-field', errors.team)} data-field="team">
-            <span>צוות (לא חובה)</span>
-            <input
-              aria-label="צוות"
-              value={teamName}
-              list="quick-team-names"
-              inputMode="numeric"
-              autoComplete="off"
-              onChange={(event) => {
-                setTeamName(event.target.value)
-                clearError('company')
-              }}
-            />
-            <datalist id="quick-team-names">
-              {testData.teams
-                .filter((team) => team.name !== QUICK_TEAM_NAME)
-                .map((team) => (
-                  <option key={team.id} value={team.name} />
-                ))}
-            </datalist>
-          </label>
-          <label className={fieldClass('form-field', errors.company)} data-field="company">
-            <span>פלוגה</span>
-            <input
-              aria-label="פלוגה"
-              value={company}
-              list="quick-companies"
-              autoComplete="off"
-              aria-invalid={errors.company ? true : undefined}
-              onChange={(event) => {
-                setTypedCompany(event.target.value)
-                clearError('company')
-              }}
-            />
-            <datalist id="quick-companies">
-              {listCompanies(testData.teams)
-                .filter((listed) => listed !== QUICK_COMPANY)
-                .map((listed) => (
-                  <option key={listed} value={listed} />
-                ))}
-            </datalist>
-            <FieldMessage id="quick-company-error" message={errors.company} />
-          </label>
+        <label className={fieldClass('form-field', errors.team)} data-field="team">
+          <span>צוות (לא חובה)</span>
+          <input
+            aria-label="צוות"
+            value={teamName}
+            list="quick-team-names"
+            inputMode="numeric"
+            autoComplete="off"
+            onChange={(event) => {
+              setTeamName(event.target.value)
+              clearError('company')
+            }}
+          />
+          <datalist id="quick-team-names">
+            {testData.teams
+              .filter((team) => team.name !== QUICK_TEAM_NAME)
+              .map((team) => (
+                <option key={team.id} value={team.name} />
+              ))}
+          </datalist>
+        </label>
+        <div className={fieldClass('form-field', errors.company)} data-field="company">
+          <span>פלוגה</span>
+          <CompanyLetterPicker
+            company={company}
+            isInvalid={Boolean(errors.company)}
+            onChange={(letter) => {
+              setTypedCompany(letter)
+              clearError('company')
+            }}
+          />
+          <FieldMessage id="quick-company-error" message={errors.company} />
         </div>
 
         <div className="form-pair">

@@ -72,11 +72,24 @@ export function findWaveOfSoldier(waves: StartWave[], soldier: Soldier, teams: T
     if (wave) return wave
   }
   const company = teams.find((team) => team.id === soldier.teamId)?.company
+  const letter = company === undefined ? null : aliasLetterOf(company, teams)
   return (
     findWaveOfTeam(waves, soldier.teamId) ??
     (company === undefined ? null : findWaveOfCompany(waves, company)) ??
+    (letter === null ? null : findWaveOfCompany(waves, letter)) ??
     findOpenWave(waves)
   )
+}
+
+// A company named in full (הראל) is also started by its first letter (ה), as long as no
+// company is called just that letter and no other company starts with it.
+export function aliasLetterOf(company: string, teams: Team[]): string | null {
+  const letter = company.trim().charAt(0)
+  if (!letter || company.trim() === letter) return null
+  const companies = new Set(teams.map((team) => team.company.trim()))
+  if (companies.has(letter)) return null
+  const sharing = [...companies].filter((each) => each.charAt(0) === letter)
+  return sharing.length === 1 ? letter : null
 }
 
 // A start of everyone (still) waiting: whoever has no start of their own ran in it.

@@ -1,4 +1,3 @@
-import { getDeviceId } from '../db/deviceId'
 import type { TestData } from '../db/schema'
 import { getActiveWaves, getCountdownWave, getLiveFinishes, getStartedWaves } from '../db/timerSelectors'
 
@@ -11,10 +10,6 @@ export function findTestStep(testData: TestData, currentTime: number): TestStep 
   if (getStartedWaves(testData.waves, currentTime).length > 0) return 'running'
   if (getCountdownWave(testData.waves, currentTime)) return 'countdown'
   return testData.soldiers.length > 0 ? 'ready' : 'noSoldiers'
-}
-
-export function isTimerOnOtherDevice(testData: TestData): boolean {
-  return testData.test.timerDeviceId !== null && testData.test.timerDeviceId !== getDeviceId()
 }
 
 export function findFirstStartedAt(testData: TestData): number | null {

@@ -13,6 +13,7 @@ import {
 } from './timerRepository'
 import { findWaveOfSoldier, getLiveFinishes } from './timerSelectors'
 import { database } from './database'
+import { saveClockSync } from '../lib/sharedClock'
 
 const START_TIME = new Date(2026, 11, 1, 8, 0, 0).getTime()
 
@@ -23,6 +24,12 @@ async function startedTest() {
   await startWave(test, { teamIds: [teams[0].id], markGroups: [], label: 'א' })
   vi.setSystemTime(START_TIME + COUNTDOWN_SECONDS * 1000)
   return testId
+}
+
+async function startedTestWithOtherPhoneTiming() {
+  const testId = await startedTest()
+  await database.tests.update(testId, { timerDeviceId: 'start-phone' })
+  return { testId }
 }
 
 describe('timerRepository', () => {
@@ -47,6 +54,45 @@ describe('timerRepository', () => {
     if (!test) throw new Error('Missing test')
     await startWave(test, { teamIds: [teams[0].id], markGroups: [], label: 'א' })
     expect(await recordFinish(testId)).toBeNull()
+  })
+
+  it('lets a phone that only finishes record before the start reached it', async () => {
+    const { testId } = await createTestWithTeams({ א: ['11'] })
+    expect(await recordFinish(testId, true)).toBe(1)
+    expect(await recordFinish(testId, true)).toBe(2)
+  })
+
+  it('records on any finishing phone, also when another phone started the waves', async () => {
+    const { testId } = await startedTestWithOtherPhoneTiming()
+    expect(await recordFinish(testId)).toBe(1)
+    expect(await recordFinish(testId, true)).toBe(2)
+  })
+
+  it('gives the timer to the phone that records the first finish', async () => {
+    const { testId } = await createTestWithTeams({ א: ['11'] })
+    await recordFinish(testId, true)
+    expect((await database.tests.get(testId))?.timerDeviceId).not.toBeNull()
+  })
+
+  it('leaves the timer free when a phone that only starts starts a wave', async () => {
+    const { testId, teams } = await createTestWithTeams({ א: ['11'] })
+    const test = await database.tests.get(testId)
+    if (!test) throw new Error('Missing test')
+    await startWave(test, { teamIds: [teams[0].id], markGroups: [], label: 'א' }, false)
+    expect((await database.tests.get(testId))?.timerDeviceId).toBeNull()
+    await startWave(test, { teamIds: [], markGroups: [], label: 'כולם' })
+    expect((await database.tests.get(testId))?.timerDeviceId).not.toBeNull()
+  })
+
+  it('uses the shared clock: a phone 3 seconds slow still stamps the server time', async () => {
+    saveClockSync({ offsetMilliseconds: 3000, accuracyMilliseconds: 50, measuredAt: START_TIME })
+    try {
+      const testId = await startedTest()
+      const [wave] = await database.startWaves.where('testId').equals(testId).toArray()
+      expect(wave.startedAt).toBe(START_TIME + 3000 + COUNTDOWN_SECONDS * 1000)
+    } finally {
+      saveClockSync({ offsetMilliseconds: 0, accuracyMilliseconds: 50, measuredAt: START_TIME })
+    }
   })
 
   it('hands out bibs in finish order and reuses the bib after undo', async () => {

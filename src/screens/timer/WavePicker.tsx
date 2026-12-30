@@ -17,9 +17,11 @@ interface WavePickerProps {
   // Before the first start the picker is the whole screen, and its button sits where the
   // finish button will be. Later it opens above the finish button, which stays in reach.
   onClose?: () => void
+  // A phone that only starts leaves the timer to the one that finishes.
+  takesTimer?: boolean
 }
 
-export function WavePicker({ testData, onClose }: WavePickerProps) {
+export function WavePicker({ testData, onClose, takesTimer = true }: WavePickerProps) {
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([])
   const [selectedMarks, setSelectedMarks] = useState<string[]>([])
   const waitingCompanies = findWaitingCompanies(testData)
@@ -49,7 +51,7 @@ export function WavePicker({ testData, onClose }: WavePickerProps) {
           companies: companiesToStart,
           label: waveLabel,
         }
-    await startWave(testData.test, selection)
+    await startWave(testData.test, selection, takesTimer)
     setSelectedCompanies([])
     setSelectedMarks([])
     onClose?.()
