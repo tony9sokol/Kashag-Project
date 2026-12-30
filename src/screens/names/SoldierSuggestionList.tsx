@@ -6,10 +6,11 @@ import { findTeamName } from '../teamGrouping'
 interface SoldierSuggestionListProps {
   soldiers: Soldier[]
   teams: Team[]
+  notStartedIds?: Set<string>
   onChoose: (soldier: Soldier) => void
 }
 
-export function SoldierSuggestionList({ soldiers, teams, onChoose }: SoldierSuggestionListProps) {
+export function SoldierSuggestionList({ soldiers, teams, notStartedIds, onChoose }: SoldierSuggestionListProps) {
   return (
     <ul className="suggestion-list" role="listbox" aria-label="הצעות">
       {soldiers.map((soldier) => (
@@ -21,7 +22,10 @@ export function SoldierSuggestionList({ soldiers, teams, onChoose }: SoldierSugg
             onClick={() => onChoose(soldier)}
           >
             <b>{soldier.name}</b>
-            <span className="hint-text">{describeSoldier(soldier, teams)}</span>
+            <span className="hint-text">
+              {describeSoldier(soldier, teams)}
+              {notStartedIds?.has(soldier.id) && ' · הקבוצה לא זינקה'}
+            </span>
           </button>
         </li>
       ))}

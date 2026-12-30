@@ -28,3 +28,32 @@ it('fixes gender and praying next to a named finish, keeping the number and the 
   expect(screen.getAllByRole('button', { name: /מתפלל\/ת$/ })).toHaveLength(1)
   expect(await database.finishes.count()).toBe(2)
 })
+
+it('finds a name whose team did not start, and marks it', async () => {
+  const { testId, teams } = await createTestWithTeams({ הראל: ['19'], א: ['1'] })
+  const harel = teams.find((team) => team.company === 'הראל')!
+  await registerSoldier(testId, harel, 'תומר סדיחוב', null)
+  // Started as ה, not הראל.
+  await database.startWaves.add({
+    id: 'w',
+    testId,
+    waveNumber: 1,
+    label: 'ה',
+    teamIds: [],
+    markGroups: [],
+    companies: ['ה'],
+    startedAt: 0,
+    cancelledAt: null,
+  })
+  await database.finishes.add({ id: 'f1', testId, bib: 1, finishedAt: 1000, deviceId: 'd', deletedAt: null })
+  const router = createMemoryRouter(appRoutes, { initialEntries: [`/tests/${testId}/names`] })
+  render(
+    <ToastProvider>
+      <RouterProvider router={router} />
+    </ToastProvider>,
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'מספר 1' }))
+  fireEvent.change(await screen.findByRole('textbox', { name: 'שם מלא' }), { target: { value: 'תומר' } })
+  expect(await screen.findByText('תומר סדיחוב')).toBeInTheDocument()
+  expect(screen.getByText(/הקבוצה לא זינקה/)).toBeInTheDocument()
+})

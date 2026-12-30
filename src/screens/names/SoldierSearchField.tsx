@@ -7,6 +7,8 @@ import { normalizeSoldierName } from '../../db/soldiersRepository'
 interface SoldierSearchFieldProps {
   soldiers: Soldier[]
   teams: Team[]
+  // Shown, but marked: their team has not started.
+  notStartedIds?: Set<string>
   noMatchMessage: string
   onChoose: (soldier: Soldier) => void
   // Offered under the suggestions for a name that is not on the list.
@@ -15,7 +17,14 @@ interface SoldierSearchFieldProps {
 
 export const LIST_CLOSE_DELAY_MILLISECONDS = 300
 
-export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose, onAddNew }: SoldierSearchFieldProps) {
+export function SoldierSearchField({
+  soldiers,
+  teams,
+  notStartedIds,
+  noMatchMessage,
+  onChoose,
+  onAddNew,
+}: SoldierSearchFieldProps) {
   const [query, setQuery] = useState('')
   const [isListOpen, setIsListOpen] = useState(false)
   const hasQuery = query.trim() !== ''
@@ -75,7 +84,7 @@ export function SoldierSearchField({ soldiers, teams, noMatchMessage, onChoose, 
       />
       {hasNoMatch && !canAddNew && <p className="hint-text">{noMatchMessage}</p>}
       {isListOpen && suggestions.length > 0 && (
-        <SoldierSuggestionList soldiers={suggestions} teams={teams} onChoose={onChoose} />
+        <SoldierSuggestionList soldiers={suggestions} teams={teams} notStartedIds={notStartedIds} onChoose={onChoose} />
       )}
       {canAddNew && (
         <button type="button" className="add-new-button" onClick={() => onAddNew(typedName)}>

@@ -59,9 +59,12 @@ export function FinishAssignment({ testData, bib, onAssigned, onDone }: FinishAs
   return (
     <div className="finish-assignment" ref={containerRef}>
       <SoldierSearchField
-        soldiers={findStartedSoldiers(testData)}
+        // Everyone on the list, so a name is found even if its company was started under
+        // another name; one whose team did not start is marked, not hidden.
+        soldiers={testData.soldiers}
+        notStartedIds={findNotStartedIds(testData)}
         teams={testData.teams}
-        noMatchMessage="אין שם כזה בצוותים שזינקו"
+        noMatchMessage="אין שם כזה ברשימה"
         onChoose={(soldier) => void handleChoose(soldier)}
         onAddNew={setNewRunnerName}
       />
@@ -79,8 +82,12 @@ export function FinishAssignment({ testData, bib, onAssigned, onDone }: FinishAs
   )
 }
 
-function findStartedSoldiers(testData: TestData): Soldier[] {
-  return testData.soldiers.filter((soldier) => findWaveOfSoldier(testData.waves, soldier, testData.teams) !== null)
+function findNotStartedIds(testData: TestData): Set<string> {
+  return new Set(
+    testData.soldiers
+      .filter((soldier) => findWaveOfSoldier(testData.waves, soldier, testData.teams) === null)
+      .map((soldier) => soldier.id),
+  )
 }
 
 function describeAssignment(
