@@ -1,4 +1,5 @@
 import { openSpaceDatabase } from '../db/database'
+import { getDeviceId } from '../db/deviceId'
 import { trackLocalChanges } from '../sync/syncDatabase'
 import { setSyncStatus } from '../sync/syncStatus'
 
@@ -12,13 +13,16 @@ export function connectSpace(spaceCode: string): void {
   setSyncStatus('syncing')
   async function connect() {
     try {
-      const [{ ensureSignedIn, getFirebase }, { createFirestoreRemote }, { startSync }] = await Promise.all([
-        import('../sync/firebase'),
-        import('../sync/firestoreRemote'),
-        import('../sync/syncDatabase'),
-      ])
+      const [{ ensureSignedIn, getFirebase }, { createFirestoreRemote }, { startSync }, { keepClockMeasured }] =
+        await Promise.all([
+          import('../sync/firebase'),
+          import('../sync/firestoreRemote'),
+          import('../sync/syncDatabase'),
+          import('../sync/clockProbe'),
+        ])
       await ensureSignedIn()
       startSync(database, createFirestoreRemote(getFirebase().firestore, spaceCode), () => setSyncStatus('ready'))
+      keepClockMeasured(getFirebase().firestore, spaceCode, getDeviceId())
       void connectResults()
     } catch (error) {
       console.error('Could not connect to the team, retrying when back online', error)

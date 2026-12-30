@@ -8,8 +8,9 @@ export const MAXIMUM_PUSH_UPS = 150
 // A final (weighted) score from this is מצטיין, in the app and in the Excel.
 export const EXCELLENT_FINAL_SCORE = 95
 
-export function isExcellentFinal(finalScore: number | null): boolean {
-  return finalScore !== null && finalScore >= EXCELLENT_FINAL_SCORE
+// One with limited fitness (כ"מ) is never מצטיין, whatever the score.
+export function isExcellentFinal(finalScore: number | null, soldier: Pick<Soldier, 'limitedFitnessLevel'>): boolean {
+  return finalScore !== null && finalScore >= EXCELLENT_FINAL_SCORE && !soldier.limitedFitnessLevel
 }
 
 export function pushUpsStatus(test: Test, soldier: Soldier): PushUpsStatus {

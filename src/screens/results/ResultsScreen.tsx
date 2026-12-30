@@ -62,7 +62,13 @@ export function ResultsScreen() {
       </div>
       <div className="company-tools">
         {companies.length > 1 && <CompanyFilter teams={testData.teams} company={company} onChange={setCompany} />}
-        <CompanyRename testId={testData.test.id} teams={testData.teams} company={company} isReadOnly={isReadOnly} />
+        <CompanyRename
+          testId={testData.test.id}
+          teams={testData.teams}
+          company={company}
+          onRenamed={setCompany}
+          isReadOnly={isReadOnly}
+        />
       </div>
       <div className="chip-row" role="group" aria-label="סינון">
         {FILTERS.map((option) => (

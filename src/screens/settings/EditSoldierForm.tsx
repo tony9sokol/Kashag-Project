@@ -1,3 +1,4 @@
+import { CompanyLetterPicker } from '../CompanyLetterPicker'
 import { useState, type FormEvent } from 'react'
 import { TestLevelField } from '../../components/TestLevelField'
 import { updateSoldier } from '../../db/rosterEditing'
@@ -11,7 +12,6 @@ import {
   type TestLevel,
 } from '../../db/schema'
 import { allowedTestLevel, testLevelOf } from '../../db/soldierValidation'
-import { listCompanies } from '../teamGrouping'
 
 const GENDER_OPTIONS: Array<{ value: Gender; label: string }> = [
   { value: 'M', label: 'בן' },
@@ -76,7 +76,7 @@ export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProp
         <span>שם מלא</span>
         <input aria-label="שם מלא" value={name} autoComplete="off" onChange={(event) => setName(event.target.value)} />
       </label>
-      <div className="form-pair">
+      <>
         <label className="form-field">
           <span>צוות</span>
           <input
@@ -87,22 +87,11 @@ export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProp
             onChange={(event) => setTeamName(event.target.value)}
           />
         </label>
-        <label className="form-field">
+        <div className="form-field">
           <span>פלוגה</span>
-          <input
-            aria-label="פלוגה"
-            value={company}
-            list={`edit-companies-${soldier.id}`}
-            autoComplete="off"
-            onChange={(event) => setCompany(event.target.value)}
-          />
-          <datalist id={`edit-companies-${soldier.id}`}>
-            {listCompanies(teams).map((each) => (
-              <option key={each} value={each} />
-            ))}
-          </datalist>
-        </label>
-      </div>
+          <CompanyLetterPicker company={company} onChange={setCompany} />
+        </div>
+      </>
       <div className="form-field">
         <span>מין</span>
         <div className="segmented-control" role="radiogroup" aria-label="מין">

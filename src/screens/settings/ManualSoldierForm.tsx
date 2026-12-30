@@ -15,7 +15,7 @@ import {
   type TestData,
 } from '../../db/schema'
 import { findOnlyTeamNamed, findTeam } from '../../db/teamIdentity'
-import { listCompanies } from '../teamGrouping'
+import { CompanyLetterPicker } from '../CompanyLetterPicker'
 
 const GENDER_OPTIONS: Array<{ value: Gender; label: string }> = [
   { value: 'M', label: 'בן' },
@@ -160,50 +160,41 @@ export function ManualSoldierForm({ testData, onClose }: ManualSoldierFormProps)
           <FieldMessage id="manual-name-error" message={errors.name} />
         </label>
 
-        <div className="form-pair">
-          <label className={fieldClass('form-field', errors.team)} data-field="team">
-            <span>צוות</span>
-            <input
-              value={teamName}
-              list="manual-team-names"
-              aria-label="צוות"
-              inputMode="numeric"
-              autoComplete="off"
-              aria-invalid={errors.team ? true : undefined}
-              onChange={(event) => {
-                setTeamName(event.target.value)
-                clearError('team')
-                clearError('company')
-              }}
-            />
-            <FieldMessage id="manual-team-error" message={errors.team} />
-            <datalist id="manual-team-names">
-              {testData.teams.map((team) => (
-                <option key={team.id} value={team.name} />
-              ))}
-            </datalist>
-          </label>
-          <label className={fieldClass('form-field', errors.company)} data-field="company">
-            <span>פלוגה</span>
-            <input
-              value={company}
-              list="manual-companies"
-              aria-label="פלוגה"
-              autoComplete="off"
-              aria-invalid={errors.company ? true : undefined}
-              onChange={(event) => {
-                setTypedCompany(event.target.value)
-                clearError('company')
-              }}
-            />
-            <FieldMessage id="manual-company-error" message={errors.company} />
-            <datalist id="manual-companies">
-              {listCompanies(testData.teams).map((companyName) => (
-                <option key={companyName} value={companyName} />
-              ))}
-            </datalist>
-          </label>
+        <label className={fieldClass('form-field', errors.team)} data-field="team">
+          <span>צוות</span>
+          <input
+            value={teamName}
+            list="manual-team-names"
+            aria-label="צוות"
+            inputMode="numeric"
+            autoComplete="off"
+            aria-invalid={errors.team ? true : undefined}
+            onChange={(event) => {
+              setTeamName(event.target.value)
+              clearError('team')
+              clearError('company')
+            }}
+          />
+          <FieldMessage id="manual-team-error" message={errors.team} />
+          <datalist id="manual-team-names">
+            {testData.teams.map((team) => (
+              <option key={team.id} value={team.name} />
+            ))}
+          </datalist>
+        </label>
+        <div className={fieldClass('form-field', errors.company)} data-field="company">
+          <span>פלוגה</span>
+          <CompanyLetterPicker
+            company={company}
+            isInvalid={Boolean(errors.company)}
+            onChange={(letter) => {
+              setTypedCompany(letter)
+              clearError('company')
+            }}
+          />
+          <FieldMessage id="manual-company-error" message={errors.company} />
         </div>
+
         {teamName.trim() !== '' && (
           <p className="hint-text form-note">
             {existingTeam

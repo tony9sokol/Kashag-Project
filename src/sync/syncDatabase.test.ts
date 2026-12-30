@@ -148,6 +148,17 @@ describe('applyRemoteSnapshot', () => {
     expect(await database.soldiers.count()).toBe(1)
   })
 
+  it('never copies a clock measurement to the phone', async () => {
+    const database = new RunTimerDatabase(`snapshot-${crypto.randomUUID()}`)
+    openDatabases.push(database)
+    const probe = { id: 'clock-probe-device', testId: 'clock-probe-' }
+    await applyRemoteSnapshot(database, 'startWaves', {
+      changes: [{ table: 'startWaves', id: probe.id, value: probe }],
+      confirmedIds: null,
+    })
+    expect(await database.startWaves.count()).toBe(0)
+  })
+
   it('drops local records the server no longer has once the server confirms its full list', async () => {
     const database = new RunTimerDatabase(`snapshot-${crypto.randomUUID()}`)
     openDatabases.push(database)

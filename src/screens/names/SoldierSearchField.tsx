@@ -9,6 +9,8 @@ import { normalizeSoldierName } from '../../db/soldiersRepository'
 interface SoldierSearchFieldProps {
   soldiers: Soldier[]
   teams: Team[]
+  // Shown, but marked: their team has not started.
+  notStartedIds?: Set<string>
   noMatchMessage: string
   // The finish number being named, or null before one is chosen. A change empties the field
   // without replacing the element; a name typed before choosing a number is kept for it.
@@ -28,6 +30,7 @@ export const LIST_CLOSE_DELAY_MILLISECONDS = 300
 export function SoldierSearchField({
   soldiers,
   teams,
+  notStartedIds,
   noMatchMessage,
   bib,
   finishNumbers,
@@ -122,7 +125,7 @@ export function SoldierSearchField({
       {(!hasQuery || (needsNumber && !isNumber)) && children}
       {hasNoMatch && !canAddNew && <p className="hint-text search-message">{noMatchMessage}</p>}
       {isListOpen && suggestions.length > 0 && (
-        <SoldierSuggestionList soldiers={suggestions} teams={teams} onChoose={choose} />
+        <SoldierSuggestionList soldiers={suggestions} teams={teams} notStartedIds={notStartedIds} onChoose={choose} />
       )}
       {canAddNew && (
         <button type="button" className="add-new-button" onClick={() => onAddNew(typedName)}>

@@ -790,6 +790,66 @@
   cursor: pointer;
 }
 
+.soldier-details {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.row-list > li > .soldier-details {
+  margin: 0;
+  padding: 0 56px 12px;
+}
+
+.soldier-details button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--text-2);
+  font-size: var(--size-detail);
+  white-space: nowrap;
+}
+
+.soldier-details .is-on {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.company-picker .segment {
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.company-picker .segment:last-child {
+  flex: 1.5;
+}
+
+.timer-role {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.timer-role.is-locked {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: -8px;
+}
+
+.timer-role .is-waiting {
+  color: var(--wait);
+}
+
+.timer-note {
+  padding: 10px 14px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--wait) 12%, var(--surface));
+  font-size: var(--size-group);
+}
+
 .company-tools {
   display: flex;
   gap: 8px;
@@ -802,24 +862,6 @@
 
 .company-tools > .button.compact {
   min-height: 48px;
-}
-
-.duplicate-tag {
-  margin-inline-start: 8px;
-  padding: 1px 7px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--wait) 18%, var(--surface));
-  color: var(--wait);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.duplicate-note {
-  padding: 10px 14px;
-  border-radius: var(--radius-small);
-  background: color-mix(in srgb, var(--wait) 12%, var(--surface));
-  font-size: var(--size-group);
 }
 
 .added-banner {

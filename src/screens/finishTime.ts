@@ -8,7 +8,13 @@ export function findSoldierOfFinish(testData: TestData, finish: Finish): Soldier
 }
 
 export function describeFinishTime(testData: TestData, finish: Finish, soldier: Soldier | null): string {
-  if (!soldier) return formatElapsedTime(finish.finishedAt - (getFirstStartTime(testData.waves) ?? 0))
+  if (!soldier) {
+    // A phone that only finishes can record before the start reached it.
+    const firstStartTime = getFirstStartTime(testData.waves)
+    return firstStartTime === null || finish.finishedAt < firstStartTime
+      ? 'ממתין להזנקה'
+      : formatElapsedTime(finish.finishedAt - firstStartTime)
+  }
   const runSeconds = calculateRunSeconds(testData, soldier)
   return runSeconds === null ? 'הקבוצה לא זינקה' : formatSeconds(runSeconds)
 }

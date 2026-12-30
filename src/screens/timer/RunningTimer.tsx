@@ -18,45 +18,60 @@ interface RunningTimerProps {
   currentTime: number
   countdownWave: StartWave | null
   isRunning: boolean
-  isReadOnly: boolean
-  readOnlyReason: string
+  canStart: boolean
+  canFinish: boolean
+  // A phone that only finishes records even before the start reached it.
+  finishesBeforeStart: boolean
 }
 
 export function RunningTimer(props: RunningTimerProps) {
-  const { testData, currentTime, countdownWave, isRunning, isReadOnly, readOnlyReason } = props
+  const { testData, currentTime, countdownWave, isRunning, canStart, canFinish, finishesBeforeStart } = props
   const [isPickerOpen, setIsPickerOpen] = useState(false)
+  const isFinishing = canFinish && (isRunning || finishesBeforeStart)
   const countdown = countdownWave && (
     <CountdownPanel
       wave={countdownWave}
       currentTime={currentTime}
-      isFullScreen={!isRunning}
+      isFullScreen={!isRunning && canStart}
       onCancel={() => void cancelWave(countdownWave.id)}
     />
   )
 
-  if (!isRunning && !isReadOnly) return countdown ?? <WavePicker testData={testData} />
+  if (!isRunning && canStart) return countdown ?? <WavePicker testData={testData} takesTimer={canFinish} />
+  const picker = canFinish ? (
+    isPickerOpen && <WavePicker testData={testData} onClose={() => setIsPickerOpen(false)} />
+  ) : (
+    // A phone that only starts has no finish button, so the next start stays in its place.
+    <WavePicker testData={testData} takesTimer={false} />
+  )
   return (
     <>
       {isRunning && <MasterClock testData={testData} currentTime={currentTime} />}
-      <StartedWaveList waves={testData.waves} currentTime={currentTime} isReadOnly={isReadOnly} />
-      {countdown ??
-        (isPickerOpen && !isReadOnly && <WavePicker testData={testData} onClose={() => setIsPickerOpen(false)} />)}
-      {!isReadOnly && (
+      <StartedWaveList waves={testData.waves} currentTime={currentTime} isReadOnly={!canStart} />
+      {countdown ?? (canStart && picker)}
+      {isFinishing && !isRunning && !countdown && (
+        <p className="hint-text timer-hint">
+          ההזנקה עוד לא הגיעה לטלפון הזה. אפשר לרשום הגעות כרגיל, והזמנים יחושבו כשהיא תגיע.
+        </p>
+      )}
+      {isFinishing && (
         <MeasurementActions
           testData={testData}
           // While a start is being chosen or counted down, the way to another one is already open.
-          onOpenPicker={countdownWave || isPickerOpen ? null : () => setIsPickerOpen(true)}
+          onOpenPicker={!canStart || countdownWave || isPickerOpen ? null : () => setIsPickerOpen(true)}
         />
       )}
-      <TimerFinishes testData={testData} canUndo={!isReadOnly} />
-      <div className="timer-dock">
-        <FinishButton
-          isEnabled={isRunning && !isReadOnly}
-          nextBib={getNextBib(testData.finishes)}
-          disabledReason={isReadOnly ? readOnlyReason : 'אחרי ההזנקה הראשונה'}
-          onFinish={() => void recordFinish(testData.test.id)}
-        />
-      </div>
+      <TimerFinishes testData={testData} canUndo={isFinishing} />
+      {(canFinish || !canStart) && (
+        <div className="timer-dock">
+          <FinishButton
+            isEnabled={isFinishing}
+            nextBib={getNextBib(testData.finishes)}
+            disabledReason={canFinish ? 'אחרי ההזנקה הראשונה' : 'המבחן סגור לעריכה'}
+            onFinish={() => void recordFinish(testData.test.id, finishesBeforeStart)}
+          />
+        </div>
+      )}
     </>
   )
 }

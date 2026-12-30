@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '../../components/Icon'
+import { SoldierDetailButtons } from '../../components/SoldierDetailButtons'
 import { useToast } from '../../components/toast/toastContext'
 import type { Finish, Soldier, TestData } from '../../db/schema'
 import { assignBib, releaseBibs } from '../../db/soldiersRepository'
@@ -114,6 +115,7 @@ export function AssignScreen({ testData, finishes, open, onOpenChange }: AssignS
           </button>
         </div>
       )}
+      {currentHolder && !isAddingNew && <SoldierDetailButtons soldier={currentHolder} isReadOnly={false} />}
       {isAddingNew ? (
         <QuickSoldierForm
           testData={testData}
@@ -130,9 +132,12 @@ export function AssignScreen({ testData, finishes, open, onOpenChange }: AssignS
           bib={bib}
           finishNumbers={finishes.map((other) => other.bib)}
           onChooseNumber={onOpenChange}
-          soldiers={findStartedSoldiers(testData)}
+          // Everyone on the list, so a name is found even if its company was started under
+          // another name; one whose team did not start is marked, not hidden.
+          soldiers={testData.soldiers}
+          notStartedIds={findNotStartedIds(testData)}
           teams={testData.teams}
-          noMatchMessage="אין שם כזה בצוותים שזינקו"
+          noMatchMessage="אין שם כזה ברשימה"
           onChoose={handleChoose}
           onAddNew={(name) => bib !== null && setNewRunner({ bib, name })}
         >
@@ -172,8 +177,12 @@ function StepButton({ label, icon, bib, onStep }: StepButtonProps) {
   )
 }
 
-function findStartedSoldiers(testData: TestData): Soldier[] {
-  return testData.soldiers.filter((soldier) => findWaveOfSoldier(testData.waves, soldier, testData.teams) !== null)
+function findNotStartedIds(testData: TestData): Set<string> {
+  return new Set(
+    testData.soldiers
+      .filter((soldier) => findWaveOfSoldier(testData.waves, soldier, testData.teams) === null)
+      .map((soldier) => soldier.id),
+  )
 }
 
 function describeAssignment(

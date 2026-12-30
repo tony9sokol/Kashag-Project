@@ -37,8 +37,6 @@ const SHEET_CASES: Array<
   ['M', null, 887, 'pass', 75],
   ['M', null, 934, 'pass', 67],
   ['M', null, 973, 'pass', 60],
-  ['M', null, 989, 'thresholdPass', 57],
-  ['M', null, 1016, 'thresholdPass', 52],
   ['F', null, 1032, 'pass', 81],
   ['F', null, 1039, 'pass', 80],
 ]
@@ -98,7 +96,8 @@ describe('scoreSoldier statuses', () => {
       },
     }
     const olderTest = { ...test, rules: olderRules }
-    expect(scoreSoldier(olderTest, soldierOf('M'), clockToSeconds('16:45')).status).toBe('passed')
+    expect(scoreSoldier(olderTest, soldierOf('M'), clockToSeconds('16:15')).status).toBe('passed')
+    expect(scoreSoldier(olderTest, soldierOf('M'), clockToSeconds('16:16')).status).toBe('failed')
     expect(pushUpsScore(olderTest, { ...soldierOf('F'), pushUps: 3 })).toBe(50)
   })
 
@@ -109,7 +108,14 @@ describe('scoreSoldier statuses', () => {
       runScore: 50,
     })
     expect(scoreSoldier(opening, soldierOf('M'), clockToSeconds('17:11')).status).toBe('failed')
-    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('17:10')).grade).toBe('thresholdPass')
+    // The sheet's עובר סף band (scores 50-59) fails in a middle or final test.
+    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('16:29'))).toMatchObject({
+      runScore: 57,
+      status: 'failed',
+    })
+    expect(scoreSoldier(test, soldierOf('M'), clockToSeconds('17:10')).status).toBe('failed')
+    expect(scoreSoldier(test, soldierOf('F'), clockToSeconds('20:00')).status).toBe('passed')
+    expect(scoreSoldier(test, soldierOf('F'), clockToSeconds('20:01')).status).toBe('failed')
     expect(scoreSoldier(opening, soldierOf('F'), clockToSeconds('21:20')).grade).toBe('pass')
     expect(pushUpsStatus(opening, { ...soldierOf('M'), pushUps: 12 })).toBe('passed')
     expect(pushUpsStatus(opening, { ...soldierOf('M'), pushUps: 11 })).toBe('failed')

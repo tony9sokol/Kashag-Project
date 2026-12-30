@@ -1,5 +1,9 @@
 export const SYNCED_TABLES = ['tests', 'teams', 'soldiers', 'startWaves', 'finishes'] as const
 
+// Clock measurements (src/sync/clockProbe.ts) are written under ids with this prefix; the
+// sync never copies them to the phone.
+export const CLOCK_PROBE_PREFIX = 'clock-probe-'
+
 export type SyncedTable = (typeof SYNCED_TABLES)[number]
 
 export type SyncedRecord = Record<string, unknown> & { id: string }

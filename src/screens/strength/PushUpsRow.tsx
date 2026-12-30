@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent } from 'react'
 import { Icon } from '../../components/Icon'
+import { SoldierDetailButtons } from '../../components/SoldierDetailButtons'
 import { Sheet } from '../../components/Sheet'
 import { StatusTag } from '../../components/StatusTag'
 import { setPushUps, setPushUpsExempt } from '../../db/pushUpsRepository'
@@ -58,6 +59,7 @@ export function PushUpsRow({ test, soldier, teamLabel, isReadOnly, inputRef, onS
             {[score === null ? null : `ציון ${score}`, teamLabel].filter(Boolean).join(' · ')}
           </span>
         </span>
+        <SoldierDetailButtons soldier={soldier} isReadOnly={isReadOnly} />
       </div>
       {soldier.isPushUpsExempt ? (
         <span className="exempt-box">פטור</span>
