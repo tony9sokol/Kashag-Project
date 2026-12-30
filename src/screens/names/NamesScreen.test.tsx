@@ -33,15 +33,15 @@ it('finds a name whose team did not start, and marks it', async () => {
   const { testId, teams } = await createTestWithTeams({ הראל: ['19'], א: ['1'] })
   const harel = teams.find((team) => team.company === 'הראל')!
   await registerSoldier(testId, harel, 'תומר סדיחוב', null)
-  // Started as ה, not הראל.
+  // Only א started.
   await database.startWaves.add({
     id: 'w',
     testId,
     waveNumber: 1,
-    label: 'ה',
+    label: 'א',
     teamIds: [],
     markGroups: [],
-    companies: ['ה'],
+    companies: ['א'],
     startedAt: 0,
     cancelledAt: null,
   })
