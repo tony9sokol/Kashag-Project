@@ -16,15 +16,18 @@ export function ResultRow({ report, test }: { report: SoldierReport; test: Test 
     : testStageOf(test) === 'start'
       ? OPENING_PASS_SCORE
       : STAFF_PASS_SCORE
+  const outcome = finalOutcome(report)
+  // A soldier who failed a part is red, whatever the weighted score.
   const scoreClass =
     current === null
       ? undefined
-      : isExcellentFinal(current, soldier)
-        ? 'grade-excellent'
-        : current >= passScore
-          ? 'grade-pass'
-          : 'grade-fail'
-  const outcome = finalOutcome(report)
+      : outcome === 'failed'
+        ? 'grade-fail'
+        : isExcellentFinal(current, soldier)
+          ? 'grade-excellent'
+          : current >= passScore
+            ? 'grade-pass'
+            : 'grade-fail'
   return (
     <tr>
       <td>{soldier.bib ?? ''}</td>

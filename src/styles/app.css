@@ -1395,16 +1395,20 @@ select {
 
 .strength-intro .section-hint {
   margin: 0;
+  min-width: 0;
 }
 
 .strength-progress {
   display: grid;
   justify-items: center;
   min-width: 64px;
+  flex-shrink: 0;
 }
 
 .strength-progress b {
-  font-size: 30px;
+  /* 311/311 still fits next to the hint on a small phone. */
+  font-size: clamp(20px, 7vw, 30px);
+  white-space: nowrap;
   font-weight: 200;
   letter-spacing: -1px;
   color: var(--signal);
@@ -1449,9 +1453,8 @@ select {
 
 .strength-who b {
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* A long name wraps instead of being cut, so the right soldier is easy to find. */
+  overflow-wrap: anywhere;
 }
 
 .strength-status {
@@ -1461,6 +1464,7 @@ select {
 
 .soldier-details {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
 }
@@ -1471,6 +1475,7 @@ select {
 }
 
 .soldier-details button {
+  white-space: nowrap;
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -2081,6 +2086,7 @@ select {
   padding: 8px 2px;
   min-width: 0;
   font-size: 1rem;
+  white-space: nowrap;
 }
 
 .company-picker .segment:last-child {

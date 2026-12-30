@@ -89,8 +89,8 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
     header: 'ציון סופי',
     valueOf: ({ score, finalScore }) =>
       score.grade === 'walking' && score.status === 'failed' ? 'לא עבר הליכה' : finalScore,
-    style: (cell, { finalScore, soldier }) => {
-      if (isExcellentFinal(finalScore, soldier)) fillByGrade(cell, 'excellent')
+    style: (cell, report) => {
+      if (isExcellentReport(report)) fillByGrade(cell, 'excellent')
     },
   },
   {
@@ -122,6 +122,12 @@ export function finalStatusLabel({ score, pushUps, combat }: SoldierReport): str
 }
 
 // Passed both parts, failed one, or not decided yet.
+// Excellent: a final score of 95 and up, never for כ"מ, and never for one who failed a part
+// (a failed run with a high weighted score is still a fail).
+export function isExcellentReport(report: SoldierReport): boolean {
+  return isExcellentFinal(report.finalScore, report.soldier) && finalOutcome(report) !== 'failed'
+}
+
 export function finalOutcome({ score, pushUps, combat }: SoldierReport): 'passed' | 'failed' | null {
   if (combat && score.status !== 'toReview' && score.status !== 'missingResults') return combat.outcome
   if (score.status === 'failed' || pushUps === 'failed') return 'failed'
@@ -159,7 +165,7 @@ export function describeMissing(report: SoldierReport, hasRunBegun: boolean): st
 // missing list says what is still to come.
 export function listsOf(reports: SoldierReport[]) {
   const excellent = reports
-    .filter(({ finalScore, soldier }) => isExcellentFinal(finalScore, soldier))
+    .filter(isExcellentReport)
     .sort(
       (first, second) =>
         second.finalScore! - first.finalScore! || (first.runSeconds ?? Infinity) - (second.runSeconds ?? Infinity),

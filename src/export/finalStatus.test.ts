@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SoldierReport } from '../scoring/soldierReports'
-import { describeMissing, finalOutcome, finalStatusLabel } from './resultsColumns'
+import { describeMissing, finalOutcome, finalStatusLabel, isExcellentReport, listsOf } from './resultsColumns'
 
 function report(
   status: SoldierReport['score']['status'],
@@ -57,5 +57,17 @@ describe('what a soldier still lacks, in either order', () => {
       score: { status: 'passed', grade: 'pass', runScore: 80 },
     })
     expect(describeMissing(ran, true)).toBe('חסר: שכיבות סמיכה')
+  })
+})
+
+describe('excellent', () => {
+  it('needs 95 and a pass: a failed run with 96 is on the failed list only', () => {
+    const failed = { ...report('failed', 'passed'), finalScore: 96, soldier: { limitedFitnessLevel: null } } as SoldierReport
+    const passed = { ...report('passed', 'passed'), finalScore: 96, soldier: { limitedFitnessLevel: null } } as SoldierReport
+    expect(isExcellentReport(failed)).toBe(false)
+    expect(isExcellentReport(passed)).toBe(true)
+    const lists = listsOf([failed, passed])
+    expect(lists.excellent).toEqual([passed])
+    expect(lists.failed).toEqual([failed])
   })
 })

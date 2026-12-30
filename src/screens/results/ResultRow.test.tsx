@@ -45,6 +45,18 @@ describe('ResultRow for staff', () => {
     expect(within(row).getByText('95', { selector: '.weighted-score' })).toHaveClass('grade-excellent')
   })
 
+  it('shows a failed run in red, even with a passing weighted score', () => {
+    const failedRun = { runScore: 56, grade: 'pass', status: 'failed' } as SoldierReport['score']
+    const row = rowOf(staff({ score: failedRun, pushUpsScore: 100, finalScore: 68 }))
+    expect(within(row).getByText('68', { selector: '.weighted-score' })).toHaveClass('grade-fail')
+  })
+
+  it('never marks one who failed the run as מצטיין', () => {
+    const failedRun = { runScore: 56, grade: 'pass', status: 'failed' } as SoldierReport['score']
+    const row = rowOf(staff({ score: failedRun, pushUpsScore: 100, finalScore: 96 }))
+    expect(within(row).getByText('96', { selector: '.weighted-score' })).toHaveClass('grade-fail')
+  })
+
   it('fails on push-ups even after a passed run', () => {
     const row = rowOf(staff({ pushUps: 'failed', pushUpsScore: 40, finalScore: 79 }))
     expect(row).toHaveTextContent('לא עבר שכיבות')

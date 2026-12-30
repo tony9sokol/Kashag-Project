@@ -1,11 +1,10 @@
-import { isExcellentFinal } from '../scoring/pushUps'
 import type { Cell, Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { getLiveFinishes } from '../db/timerSelectors'
 import { secondsToFractionOfDay, toTimeOfDayFraction } from '../lib/timeFormatting'
 import { rulesOfTest } from '../scoring/rules/rulesOfTest'
 import type { SoldierReport } from '../scoring/soldierReports'
-import { describeMissing, finalOutcome, finalStatusLabel, GENDER_LABELS } from './resultsColumns'
+import { describeMissing, finalOutcome, finalStatusLabel, GENDER_LABELS, isExcellentReport } from './resultsColumns'
 import { applyPrintSetup, CLOCK_FORMAT, DURATION_FORMAT, fillCell } from './sheetFormatting'
 
 const GOLD = 'FFDDAE38'
@@ -156,7 +155,7 @@ export function addPhotoCompanySheet(
       fillCell(row.getCell('R'), report.pushUps === 'passed' ? PASS : FAIL)
     }
     row.getCell('S').value = report.finalScore
-    if (isExcellentFinal(report.finalScore, soldier)) fillCell(row.getCell('S'), GOLD)
+    if (isExcellentReport(report)) fillCell(row.getCell('S'), GOLD)
     const outcome = finalOutcome(report)
     if (outcome) {
       row.getCell('T').value = outcome === 'passed' ? 'V' : 'X'
