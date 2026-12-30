@@ -24,9 +24,10 @@ export function TimerScreen() {
   const isRunning = hasStarted && !isEnded
   const isOtherPhoneTiming = isTimerOnOtherDevice(testData)
   // With one phone doing both, a phone whose timer is elsewhere only watches. A phone that
-  // only starts can start whoever times; a phone that only finishes is the one timing.
+  // only starts can start whoever times; a phone that only finishes always records, also
+  // when a start phone left on מזניק ועוצר took the timer first.
   const canStart = !isReadOnly && (role === 'start' || (role === 'both' && !isOtherPhoneTiming))
-  const canFinish = !isReadOnly && !isOtherPhoneTiming && role !== 'start'
+  const canFinish = !isReadOnly && (role === 'finish' || (role === 'both' && !isOtherPhoneTiming))
   useScreenWakeLock(isRunning || countdownWave !== null || (role === 'finish' && !isEnded))
   // Only the phone that starts beeps.
   useCountdownSignals(canStart ? (findSignalledWave(testData.waves, currentTime)?.startedAt ?? null) : null)
@@ -42,7 +43,7 @@ export function TimerScreen() {
           isLocked={getActiveWaves(testData.waves).length > 0 || getLiveFinishes(testData.finishes).length > 0}
         />
       )}
-      {isOtherPhoneTiming && !isReadOnly && role !== 'start' && <TakeOverCard testData={testData} />}
+      {isOtherPhoneTiming && !isReadOnly && role === 'both' && <TakeOverCard testData={testData} />}
       <RunningTimer
         testData={testData}
         currentTime={currentTime}

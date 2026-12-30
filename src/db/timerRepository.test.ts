@@ -26,6 +26,12 @@ async function startedTest() {
   return testId
 }
 
+async function startedTestWithOtherPhoneTiming() {
+  const testId = await startedTest()
+  await database.tests.update(testId, { timerDeviceId: 'start-phone' })
+  return { testId }
+}
+
 describe('timerRepository', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -54,6 +60,20 @@ describe('timerRepository', () => {
     const { testId } = await createTestWithTeams({ א: ['11'] })
     expect(await recordFinish(testId, true)).toBe(1)
     expect(await recordFinish(testId, true)).toBe(2)
+  })
+
+  it('lets the finish phone record when a start phone left on both took the timer', async () => {
+    const { testId } = await startedTestWithOtherPhoneTiming()
+    // Another phone holds the timer: a phone doing both only watches...
+    expect(await recordFinish(testId)).toBeNull()
+    // ...but the phone chosen to finish records.
+    expect(await recordFinish(testId, true)).toBe(1)
+  })
+
+  it('gives the timer to the phone that records the first finish', async () => {
+    const { testId } = await createTestWithTeams({ א: ['11'] })
+    await recordFinish(testId, true)
+    expect((await database.tests.get(testId))?.timerDeviceId).not.toBeNull()
   })
 
   it('leaves the timer free when a phone that only starts starts a wave', async () => {

@@ -1,5 +1,6 @@
 import type { StartWave, TestData } from '../../db/schema'
 import { cancelWave, recordFinish } from '../../db/timerRepository'
+import { getDeviceId } from '../../db/deviceId'
 import { getNextBib, getStartedWaves } from '../../db/timerSelectors'
 import { formatElapsedTime } from '../../lib/timeFormatting'
 import { CountdownPanel } from './CountdownPanel'
@@ -31,6 +32,7 @@ export function RunningTimer({
 }: RunningTimerProps) {
   const testId = testData.test.id
   const isFinishing = canFinish && (isRunning || finishesBeforeStart)
+  const isTimingElsewhere = testData.test.timerDeviceId !== null && testData.test.timerDeviceId !== getDeviceId()
   return (
     <>
       {countdownWave ? (
@@ -52,6 +54,7 @@ export function RunningTimer({
       {(canFinish || !canStart) && (
         <FinishButton
           isEnabled={isFinishing}
+          disabledText={isTimingElsewhere && !finishesBeforeStart ? 'המדידה בטלפון אחר' : undefined}
           nextBib={getNextBib(testData.finishes)}
           onFinish={() => void recordFinish(testId, finishesBeforeStart)}
         />

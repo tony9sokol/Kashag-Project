@@ -50,18 +50,22 @@ export async function cancelWave(waveId: string): Promise<void> {
 }
 
 // A phone that only finishes records even before the start reached it (no reception at the
-// start line): the start's time is filled in once it arrives.
-export async function recordFinish(testId: string, beforeStart = false): Promise<number | null> {
+// start line): the start's time is filled in once it arrives. It records even when another
+// phone holds the timer: it was chosen as the one that finishes.
+export async function recordFinish(testId: string, isFinishPhone = false): Promise<number | null> {
   const finishedAt = sharedNow()
+  const beforeStart = isFinishPhone
   return database.transaction('rw', database.tests, database.startWaves, database.finishes, async () => {
     // A phone whose timer was taken over records nothing more.
     const test = await database.tests.get(testId)
-    if (test?.timerDeviceId && test.timerDeviceId !== getDeviceId()) return null
+    if (!isFinishPhone && test?.timerDeviceId && test.timerDeviceId !== getDeviceId()) return null
     const waves = await database.startWaves.where('testId').equals(testId).toArray()
     const finishes = await database.finishes.where('testId').equals(testId).toArray()
     if (!beforeStart && getStartedWaves(waves, finishedAt).length === 0) return null
     if (getLiveFinishes(finishes).length >= MAXIMUM_FINISHES) return null
     const bib = getNextBib(finishes)
+    // The phone that records the first finish is the one timing, also when it only finishes.
+    if (!test?.timerDeviceId) await database.tests.update(testId, { timerDeviceId: getDeviceId() })
     await database.finishes.add({ id: createId(), testId, bib, finishedAt, deviceId: getDeviceId(), deletedAt: null })
     return bib
   })
