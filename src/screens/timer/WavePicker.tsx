@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { MAXIMUM_WAVES, type Team, type TestData } from '../../db/schema'
 import { START_GROUP_IDS } from '../../db/soldierValidation'
+import { ALON_RULES } from '../../scoring/rules/alonRules'
 import { COUNTDOWN_SECONDS, startWave } from '../../db/timerRepository'
 import { findOpenWave, getActiveWaves, getStartedMarkGroups, getStartedTeamIds } from '../../db/timerSelectors'
 import { ChoiceChipRow } from './ChoiceChipRow'
@@ -92,7 +93,16 @@ function findWaitingTeams(testData: TestData): Team[] {
 function findWaitingMarks(testData: TestData): string[] {
   if (findOpenWave(testData.waves)) return []
   const startedMarks = getStartedMarkGroups(testData.waves)
-  return START_GROUP_IDS.filter((startGroupId) => !startedMarks.has(startGroupId))
+  // Praying soldiers start either all together or as men and women apart, not both ways.
+  const { prayingStartGroupId, prayingStartGroupIdsByGender } = ALON_RULES
+  const genderGroups = Object.values(prayingStartGroupIdsByGender)
+  const hasStartedApart = genderGroups.some((group) => startedMarks.has(group))
+  return START_GROUP_IDS.filter(
+    (startGroupId) =>
+      !startedMarks.has(startGroupId) &&
+      !(startGroupId === prayingStartGroupId && hasStartedApart) &&
+      !(genderGroups.includes(startGroupId) && startedMarks.has(prayingStartGroupId)),
+  )
 }
 
 function describeStartButton(hasSelection: boolean, waveLabel: string, hasReachedWaveLimit: boolean): string {

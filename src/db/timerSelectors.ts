@@ -110,7 +110,12 @@ function findStartGroupsOfSoldier(soldier: Soldier): string[] {
     soldier.limitedFitnessLevel === null
       ? undefined
       : ALON_RULES.limitedFitnessStartGroupIds[soldier.limitedFitnessLevel]
-  return [soldier.isPraying ? ALON_RULES.prayingStartGroupId : undefined, limitedFitnessGroup].filter(
+  // A praying soldier runs with the praying men's or women's start when there is one, and
+  // otherwise with the praying start of both.
+  const prayingGroups = soldier.isPraying
+    ? [ALON_RULES.prayingStartGroupIdsByGender[soldier.gender], ALON_RULES.prayingStartGroupId]
+    : []
+  return [...prayingGroups, limitedFitnessGroup].filter(
     (startGroupId): startGroupId is string => startGroupId !== undefined,
   )
 }

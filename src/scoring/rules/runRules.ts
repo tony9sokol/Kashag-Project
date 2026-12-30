@@ -27,6 +27,8 @@ export interface RunRules {
   runScoreStepsByGender: Record<Gender, RunScoreStep[]>
   startGroups: StartGroup[]
   prayingStartGroupId: string
+  // Praying men and praying women can also start apart, each in a start of their own.
+  prayingStartGroupIdsByGender: Record<Gender, string>
   limitedFitnessStartGroupIds: Partial<Record<LimitedFitnessLevel, string>>
   walkingLimitedFitnessLevel: LimitedFitnessLevel
   // This כ"מ level does not run: the push-up score is the whole final score.
