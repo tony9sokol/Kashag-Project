@@ -26,11 +26,12 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
     header: 'סוג',
     valueOf: ({ score, soldier }) => {
       const isLimited = soldier.limitedFitnessLevel === 2
+      if (soldier.limitedFitnessLevel === 3) return 'כ"מ 3'
       if (score.grade === 'missing') return null
       if (score.grade === 'walking') return 'הליכה'
       if (score.grade === 'pushUpsOnly') return isLimited ? 'כ"מ 2' : 'כוח'
       if (score.grade === 'exempt') return isLimited ? 'כ"מ 2+0' : 'פטור'
-      return 'ריצה'
+      return soldier.limitedFitnessLevel === 0 ? 'כ"מ 0' : 'ריצה'
     },
   },
   {

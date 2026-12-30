@@ -25,8 +25,10 @@ const FIELD_ORDER: Field[] = ['name', 'team', 'company', 'gender']
 
 const LIMITED_FITNESS_OPTIONS: Array<{ value: LimitedFitnessLevel | null; label: string }> = [
   { value: null, label: 'ללא' },
-  { value: 1, label: 'כ"מ 1' },
-  { value: 2, label: 'כ"מ 2' },
+  { value: 0, label: '0' },
+  { value: 1, label: '1' },
+  { value: 2, label: '2' },
+  { value: 3, label: '3' },
 ]
 
 export function ManualSoldierForm({ testData }: { testData: TestData }) {
@@ -235,7 +237,7 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
       </div>
 
       <div className="form-field">
-        <span>כושר מוגבל</span>
+        <span>כושר מוגבל (כ"מ)</span>
         <div className="segmented-control" role="radiogroup" aria-label="כושר מוגבל">
           {LIMITED_FITNESS_OPTIONS.map((option) => (
             <button

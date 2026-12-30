@@ -1,3 +1,4 @@
+import { isExemptFromPushUps } from '../scoring/pushUps'
 import type { Cell, Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { getLiveFinishes } from '../db/timerSelectors'
@@ -148,7 +149,7 @@ export function addPhotoCompanySheet(
     }
     if (score.grade === 'excellent') fillCell(row.getCell('N'), GOLD)
     if (report.pushUps === 'exempt') row.getCell('P').value = 'V'
-    if (soldier.pushUps !== null && soldier.pushUps !== undefined && !soldier.isPushUpsExempt)
+    if (soldier.pushUps !== null && soldier.pushUps !== undefined && !isExemptFromPushUps(soldier))
       row.getCell('Q').value = soldier.pushUps
     if (report.pushUps === 'passed' || report.pushUps === 'failed') {
       row.getCell('R').value = report.pushUps === 'passed' ? 'V' : 'X'

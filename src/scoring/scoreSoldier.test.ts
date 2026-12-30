@@ -137,3 +137,22 @@ describe('scoreSoldier statuses', () => {
     expect(scoreSoldier(test, limited('M', null), null).status).toBe('pending')
   })
 })
+
+describe('כ"מ 0 and כ"מ 3', () => {
+  it('scores כ"מ 0 by the run alone, with no push-ups, never as מצטיין', async () => {
+    const { finalScore, isExcellentFinal } = await import('./pushUps')
+    const runner = soldierOf('M', 0)
+    const score = scoreSoldier(test, runner, 700)
+    expect(score).toMatchObject({ grade: 'excellent', status: 'passed' })
+    expect(pushUpsStatus(test, runner)).toBe('exempt')
+    expect(finalScore(test, runner, score.runScore)).toBe(score.runScore)
+    expect(isExcellentFinal(100, runner)).toBe(false)
+    expect(isExcellentFinal(100, soldierOf('M'))).toBe(true)
+  })
+
+  it('does not test כ"מ 3: no run and no push-ups', () => {
+    const notTested = soldierOf('F', 3)
+    expect(scoreSoldier(test, notTested, null)).toEqual({ runScore: null, grade: 'exempt', status: 'exempt' })
+    expect(pushUpsStatus(test, notTested)).toBe('exempt')
+  })
+})

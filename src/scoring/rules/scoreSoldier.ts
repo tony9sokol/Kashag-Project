@@ -1,5 +1,5 @@
 import type { Soldier, Test } from '../../db/schema'
-import { pushUpsStatus } from '../pushUps'
+import { isExemptFromPushUps, pushUpsStatus } from '../pushUps'
 import { rulesOfTest } from './rulesOfTest'
 import type { RunRules } from './runRules'
 import { findRunScore, gradeRunTime, hasPassedWalking, isWalking } from './runScoring'
@@ -8,7 +8,7 @@ import type { SoldierScore } from '../types'
 export function scoreSoldier(test: Test, soldier: Soldier, runSeconds: number | null): SoldierScore {
   const rules = rulesOfTest(test)
   if (isPushUpsOnly(rules, soldier))
-    return soldier.isPushUpsExempt
+    return isExemptFromPushUps(soldier)
       ? { runScore: null, grade: 'exempt', status: 'exempt' }
       : scorePushUpsOnly(test, soldier)
   if (runSeconds === null) return { runScore: null, grade: 'missing', status: 'missingResults' }
@@ -17,6 +17,8 @@ export function scoreSoldier(test: Test, soldier: Soldier, runSeconds: number | 
 }
 
 export function isPushUpsOnly(rules: RunRules, soldier: Soldier): boolean {
+  // כ"מ 3 is not tested at all: like 2+0, neither run nor push-ups.
+  if (soldier.limitedFitnessLevel === 3) return true
   return soldier.limitedFitnessLevel !== null && soldier.limitedFitnessLevel === rules.pushUpsOnlyLimitedFitnessLevel
 }
 
