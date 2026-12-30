@@ -1,14 +1,14 @@
+import { CompanyLetterPicker } from '../CompanyLetterPicker'
 import { useRef, useState, type FormEvent } from 'react'
 import { FieldMessage } from '../../components/FieldMessage'
 import { TestLevelField } from '../../components/TestLevelField'
 import { allowedTestLevel } from '../../db/soldierValidation'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
-import { addQuickSoldier, QUICK_COMPANY, QUICK_TEAM_NAME } from '../../db/rosterEditing'
+import { addQuickSoldier, QUICK_TEAM_NAME } from '../../db/rosterEditing'
 import { BATTALIONS, type Battalion, type Gender, type TestLevel, type TestData } from '../../db/schema'
 import { assignBib } from '../../db/soldiersRepository'
 import { getActiveWaves } from '../../db/timerSelectors'
 import { findOnlyTeamNamed } from '../../db/teamIdentity'
-import { listCompanies } from '../teamGrouping'
 
 type Field = 'name' | 'gender' | 'wave' | 'team' | 'company'
 const FIELD_ORDER: Field[] = ['name', 'gender', 'wave', 'team', 'company']
@@ -160,28 +160,18 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
               ))}
           </datalist>
         </label>
-        <label className={fieldClass('form-field', errors.company)} data-field="company">
+        <div className={fieldClass('form-field', errors.company)} data-field="company">
           <span>פלוגה</span>
-          <input
-            aria-label="פלוגה"
-            value={company}
-            list="quick-companies"
-            autoComplete="off"
-            aria-invalid={errors.company ? true : undefined}
-            onChange={(event) => {
-              setTypedCompany(event.target.value)
+          <CompanyLetterPicker
+            company={company}
+            isInvalid={Boolean(errors.company)}
+            onChange={(letter) => {
+              setTypedCompany(letter)
               clearError('company')
             }}
           />
-          <datalist id="quick-companies">
-            {listCompanies(testData.teams)
-              .filter((listed) => listed !== QUICK_COMPANY)
-              .map((listed) => (
-                <option key={listed} value={listed} />
-              ))}
-          </datalist>
           <FieldMessage id="quick-company-error" message={errors.company} />
-        </label>
+        </div>
       </div>
 
       <div className="form-pair">

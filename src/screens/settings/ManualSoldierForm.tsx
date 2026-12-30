@@ -1,3 +1,4 @@
+import { CompanyLetterPicker } from '../CompanyLetterPicker'
 import { useRef, useState, type FormEvent } from 'react'
 import { FieldMessage } from '../../components/FieldMessage'
 import { TestLevelField } from '../../components/TestLevelField'
@@ -13,7 +14,6 @@ import {
   type TestData,
 } from '../../db/schema'
 import { findOnlyTeamNamed, findTeam } from '../../db/teamIdentity'
-import { listCompanies } from '../teamGrouping'
 
 const GENDER_OPTIONS: Array<{ value: Gender; label: string }> = [
   { value: 'M', label: 'בן' },
@@ -184,26 +184,18 @@ export function ManualSoldierForm({ testData }: { testData: TestData }) {
             ))}
           </datalist>
         </label>
-        <label className={fieldClass('form-field', errors.company)} data-field="company">
+        <div className={fieldClass('form-field', errors.company)} data-field="company">
           <span>פלוגה</span>
-          <input
-            value={company}
-            list="manual-companies"
-            aria-label="פלוגה"
-            autoComplete="off"
-            aria-invalid={errors.company ? true : undefined}
-            onChange={(event) => {
-              setTypedCompany(event.target.value)
+          <CompanyLetterPicker
+            company={company}
+            isInvalid={Boolean(errors.company)}
+            onChange={(letter) => {
+              setTypedCompany(letter)
               clearError('company')
             }}
           />
           <FieldMessage id="manual-company-error" message={errors.company} />
-          <datalist id="manual-companies">
-            {listCompanies(testData.teams).map((companyName) => (
-              <option key={companyName} value={companyName} />
-            ))}
-          </datalist>
-        </label>
+        </div>
       </div>
       {teamName.trim() !== '' && (
         <p className="hint-text form-note">

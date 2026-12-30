@@ -191,7 +191,7 @@ describe('test day flow', () => {
     fireEvent.click(within(form).getByRole('radio', { name: 'בת' }))
     expect(within(form).queryByText('בוחרים בן או בת')).not.toBeInTheDocument()
     // Two waves started, so the runner's wave sets the time.
-    fireEvent.click(within(form).getByRole('radio', { name: 'ב' }))
+    fireEvent.click(within(within(form).getByRole('radiogroup', { name: 'זינק/ה עם' })).getByRole('radio', { name: 'ב' }))
     fireEvent.change(within(form).getByLabelText('גדוד (לא חובה)'), { target: { value: 'רימון' } })
     fireEvent.change(within(form).getByLabelText('הערות (לא חובה)'), { target: { value: 'פקטור 2' } })
     fireEvent.click(addButton)
