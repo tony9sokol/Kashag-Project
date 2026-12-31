@@ -195,6 +195,8 @@ export function addPhotoListSheet(
 ): void {
   const missing = name === 'חסרי תוצאה'
   const excellent = name === 'מצטיינים'
+  // The failed list also shows how many push-ups were done, to see who failed on them.
+  const failedList = name === 'נכשלים'
   const heading = missing ? 'FFF1CE73' : GREEN
   const firstColumn = missing || excellent ? 6 : 5
   const secondColumn = missing ? 17 : 16
@@ -209,9 +211,11 @@ export function addPhotoListSheet(
     'שם משפחה',
     'שם פרטי',
     'מין (ז/נ)',
-    ...(missing ? ['פירוט'] : ['זמן ריצה סופי', 'כשג כוח', 'ציון סופי']),
+    ...(missing
+      ? ['פירוט']
+      : ['זמן ריצה סופי', ...(failedList ? ['שכיבות סמיכה'] : []), 'כשג כוח', 'ציון סופי']),
   ]
-  const widths = [8, 11, 13, 23, 10, missing ? 28 : 13, 10, 10]
+  const widths = [8, 11, 13, 23, 10, missing ? 28 : 13, 10, 10, 10]
   if (companies.length === 0) sheet.getCell('F8').value = 'אין רשומים'
   let top = 8
   for (let pair = 0; pair < companies.length; pair += 2) {
@@ -247,7 +251,12 @@ export function addPhotoListSheet(
           GENDER_LABELS[soldier.gender],
           ...(missing
             ? [describeMissing(report, hasRunBegun)]
-            : [resultTime(report), report.pushUpsScore, report.finalScore]),
+            : [
+                resultTime(report),
+                ...(failedList ? [pushUpsDone(report)] : []),
+                report.pushUpsScore,
+                report.finalScore,
+              ]),
         ]
         values.forEach((value, offset) => {
           const cell = row.getCell(start + offset)
@@ -258,12 +267,18 @@ export function addPhotoListSheet(
             cell.numFmt = DURATION_FORMAT
             fillCell(cell, excellent ? GOLD : 'FFF5B3B3')
           }
+          if (failedList && offset === 6 && report.pushUps === 'failed') fillCell(cell, 'FFF5B3B3')
         })
       })
     })
     top += Math.max(10, Math.max(...blocks.map(({ entries }) => entries.length)) + 5)
   }
   applyPrintSetup(sheet)
+}
+
+function pushUpsDone({ soldier, pushUps }: SoldierReport): number | string | null {
+  if (pushUps === 'exempt') return 'פטור'
+  return soldier.pushUps ?? null
 }
 
 function resultTime({ runSeconds, score }: SoldierReport): number | null {

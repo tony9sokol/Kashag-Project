@@ -217,6 +217,10 @@ describe('buildResultsFile', () => {
     // מצטיינים is by the final score, so without push-ups nobody is on it yet.
     expect(workbook.getWorksheet('מצטיינים')?.getCell('I10').value).toBeNull()
     expect(workbook.getWorksheet('נכשלים')?.getCell('H10').value).toBe('ג. מעבר לסף')
+    // The failed list also shows the push-ups done.
+    const failed = workbook.getWorksheet('נכשלים')!
+    expect(failed.getCell('K9').value).toBe('שכיבות סמיכה')
+    expect(failed.getCell('L9').value).toBe('כשג כוח')
     const missing = workbook.getWorksheet('חסרי תוצאה')!
     // The list is by the final result: a soldier who ran but has no push-ups yet is on it too.
     const missingRows = [...Array(missing.rowCount).keys()].map((index) => missing.getRow(index + 1))
