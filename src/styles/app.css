@@ -2096,3 +2096,25 @@ select {
 .company-other-input {
   margin-top: 6px;
 }
+
+.start-wave-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.start-wave-select > span {
+  white-space: nowrap;
+}
+
+.start-wave-select select {
+  min-height: 36px;
+  max-width: 180px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}

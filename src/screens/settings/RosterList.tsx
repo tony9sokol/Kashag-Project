@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react'
 import { ConfirmButton } from '../../components/ConfirmButton'
 import { removeSoldier } from '../../db/rosterEditing'
-import type { Soldier, Team } from '../../db/schema'
+import type { Soldier, StartWave, Team } from '../../db/schema'
 import { describeSoldierDetails, describeSoldierMarks } from '../../db/soldierValidation'
 import { CompanyFilter } from '../CompanyFilter'
 import { ALL_COMPANIES, filterSoldiersByCompany, listCompanies } from '../teamGrouping'
@@ -11,11 +11,12 @@ interface RosterListProps {
   testId: string
   soldiers: Soldier[]
   teams: Team[]
+  waves?: StartWave[]
   isReadOnly: boolean
 }
 
 // The list by team (company, then team number), and by name within a team.
-export function RosterList({ testId, soldiers, teams, isReadOnly }: RosterListProps) {
+export function RosterList({ testId, soldiers, teams, waves, isReadOnly }: RosterListProps) {
   const [company, setCompany] = useState(ALL_COMPANIES)
   const [editingId, setEditingId] = useState<string | null>(null)
   const groups = groupByTeam(filterSoldiersByCompany(soldiers, teams, company), teams)
@@ -37,7 +38,7 @@ export function RosterList({ testId, soldiers, teams, isReadOnly }: RosterListPr
             {members.map((soldier) =>
               editingId === soldier.id ? (
                 <li key={soldier.id} className="list-row editing-row">
-                  <EditSoldierForm soldier={soldier} teams={teams} onClose={() => setEditingId(null)} />
+                  <EditSoldierForm soldier={soldier} teams={teams} waves={waves} onClose={() => setEditingId(null)} />
                 </li>
               ) : (
                 <li key={soldier.id} className="list-row">

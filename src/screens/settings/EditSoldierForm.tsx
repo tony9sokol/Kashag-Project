@@ -1,5 +1,6 @@
 import { CompanyLetterPicker } from '../CompanyLetterPicker'
 import { useState, type FormEvent } from 'react'
+import { StartWaveSelect } from '../../components/StartWaveSelect'
 import { TestLevelField } from '../../components/TestLevelField'
 import { updateSoldier } from '../../db/rosterEditing'
 import {
@@ -8,6 +9,7 @@ import {
   type Gender,
   type LimitedFitnessLevel,
   type Soldier,
+  type StartWave,
   type Team,
   type TestLevel,
 } from '../../db/schema'
@@ -29,12 +31,13 @@ const LIMITED_FITNESS_OPTIONS: Array<{ value: LimitedFitnessLevel | null; label:
 interface EditSoldierFormProps {
   soldier: Soldier
   teams: Team[]
+  waves?: StartWave[]
   onClose: () => void
 }
 
 // Fixing a soldier's details after the list is in: name, team, company, gender and the rest.
 // Their finish number and results stay.
-export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProps) {
+export function EditSoldierForm({ soldier, teams, waves = [], onClose }: EditSoldierFormProps) {
   const team = teams.find((each) => each.id === soldier.teamId)
   const [name, setName] = useState(soldier.name)
   const [teamName, setTeamName] = useState(team?.name ?? '')
@@ -44,6 +47,7 @@ export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProp
   const [battalion, setBattalion] = useState<Battalion | null>(soldier.battalion ?? team?.battalion ?? null)
   const [testLevel, setTestLevel] = useState<TestLevel | null>(testLevelOf(soldier))
   const [isPraying, setIsPraying] = useState(soldier.isPraying)
+  const [startWaveId, setStartWaveId] = useState(soldier.startWaveId ?? null)
   const [notes, setNotes] = useState(soldier.notes ?? '')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -61,6 +65,7 @@ export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProp
       battalion,
       testLevel: allowedTestLevel(battalion, gender, testLevel),
       notes,
+      startWaveId,
     })
     setIsSaving(false)
     if (result.error) setError(result.error)
@@ -164,6 +169,7 @@ export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProp
           onChange={(event) => setIsPraying(event.target.checked)}
         />
       </label>
+      <StartWaveSelect soldier={soldier} waves={waves} teams={teams} value={startWaveId} onChange={setStartWaveId} />
       {error && (
         <p className="field-message" role="alert">
           {error}

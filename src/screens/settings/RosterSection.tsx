@@ -22,6 +22,7 @@ export function RosterSection({ testData, isReadOnly }: RosterSectionProps) {
         testId={testData.test.id}
         soldiers={testData.soldiers}
         teams={testData.teams}
+        waves={testData.waves}
         isReadOnly={isReadOnly}
       />
     </section>

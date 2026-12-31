@@ -57,3 +57,35 @@ it('finds a name whose team did not start, and marks it', async () => {
   expect(await screen.findByText('תומר סדיחוב')).toBeInTheDocument()
   expect(screen.getByText(/הקבוצה לא זינקה/)).toBeInTheDocument()
 })
+
+it('sets who a named soldier started with, and back to the usual', async () => {
+  const { testId, teams } = await createTestWithTeams({ א: ['1'], ג: ['2'] })
+  const id = await registerSoldier(testId, teams[0], 'רועי לוי', 1)
+  await database.startWaves.bulkAdd(
+    (['א', 'ג'] as const).map((label, index) => ({
+      id: `w${label}`,
+      testId,
+      waveNumber: index + 1,
+      label,
+      teamIds: [teams[index].id],
+      markGroups: [],
+      startedAt: index * 60_000,
+      cancelledAt: null,
+    })),
+  )
+  await database.finishes.add({ id: 'f1', testId, bib: 1, finishedAt: 900_000, deviceId: 'd', deletedAt: null })
+  const router = createMemoryRouter(appRoutes, { initialEntries: [`/tests/${testId}/names`] })
+  render(
+    <ToastProvider>
+      <RouterProvider router={router} />
+    </ToastProvider>,
+  )
+  const select = await screen.findByRole('combobox', { name: 'רועי לוי: זינק/ה עם' })
+  expect(screen.getByRole('option', { name: 'כרגיל (א)' })).toBeTruthy()
+  expect(screen.getByText('15:00')).toBeTruthy()
+  fireEvent.change(select, { target: { value: 'wג' } })
+  await waitFor(async () => expect((await database.soldiers.get(id))?.startWaveId).toBe('wג'))
+  await screen.findByText('14:00')
+  fireEvent.change(select, { target: { value: '' } })
+  await waitFor(async () => expect((await database.soldiers.get(id))?.startWaveId).toBeNull())
+})

@@ -34,7 +34,14 @@ export function NamesScreen() {
                 isReadOnly={isReadOnly}
                 onToggle={() => setOpenBib(finish.bib)}
               />
-              {soldier && <SoldierDetailButtons soldier={soldier} isReadOnly={isReadOnly} />}
+              {soldier && (
+                <SoldierDetailButtons
+                  soldier={soldier}
+                  isReadOnly={isReadOnly}
+                  waves={testData.waves}
+                  teams={testData.teams}
+                />
+              )}
               {openBib === finish.bib && (
                 <FinishAssignment
                   testData={testData}
