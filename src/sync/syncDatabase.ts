@@ -118,7 +118,7 @@ function watchLocalChanges(database: RunTimerDatabase, table: SyncedTable, track
     queueChange(transaction, tracking, change)
   }
   const onCreating = function (_key: unknown, record: SyncedRecord, transaction: Transaction) {
-    send(transaction, { table, id: record.id, value: cloneRecord(record) })
+    send(transaction, { table, id: record.id, value: cloneRecord(record), isNew: true })
   }
   const onUpdating = function (modifications: object, _key: unknown, record: SyncedRecord, transaction: Transaction) {
     send(transaction, { table, id: record.id, value: applyModifications(record, modifications) })

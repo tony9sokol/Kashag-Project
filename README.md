@@ -26,7 +26,9 @@ The rules are data in `src/scoring/rules/alonRules.ts`, taken from the Alon resu
 
 ### Team login and sync
 
-Everyone on the team logs in with the same team code. The app signs each phone in to Firebase anonymously, and the code is the path of the team's data in Firestore (`spaces/{code}/...`), so knowing the code is what gives access. `firestore.rules` only lets a phone read or write a team whose document exists, so a mistyped code is rejected instead of opening an empty team.
+There are two passwords: staff (מדא״גיות) use the whole app, and commanders (מפק״צים) get only the names and strength screens and a score search by name over the whole battalion. The app signs each phone in to Firebase anonymously and records the typed password in `spaces/{space}/members/{uid}`. On every request `firestore.rules` looks that password up in `passwords/{password}` (`space`, `role`), so a deleted password stops working at once, also on phones that are already logged in. Commanders can read the test but can change only the result fields listed in `src/sync/commanderFields.ts` (and in the rules), and add a runner who is not on the list; hiding soldiers' notes from them is on the screen only.
+
+The space id says where the data is and is the same for both passwords. It used to be the shared team code; knowing it no longer gives access. A phone whose password was replaced goes back to the login screen, and changes it had not sent stay on it and are sent after the next login. A commander cannot log in on a phone that still holds unsent staff changes.
 
 Saving never waits for the network: every change is written to the phone's own database first and sent to Firestore after it commits (`src/sync/syncDatabase.ts`). Changes from other phones are written back into the local database, and the screens update from it as before. Firestore's offline cache keeps unsent changes until the phone is back online, even if the app was closed. Only the phone that started the first wave can use the timer, so finish numbers never collide; other phones see the timer as read-only and can give names, see results and export. Each team code has its own local database, so tests saved on a phone before the login stay on that phone.
 
@@ -38,14 +40,15 @@ Setting up Firebase (once):
 2. Authentication → Sign-in method → enable **Anonymous**.
 3. Firestore Database → Create database (production mode, a European location).
 4. Firestore → Rules → paste the contents of `firestore.rules` → Publish.
-5. Firestore → Data → Start collection `spaces` → Document ID = the team code in lowercase (for example `kashag-a-2026`) → add any field, such as `name: פלוגה א` → Save. To change the code, create a document with the new code and delete the old one.
+5. Firestore → Data → Start collection `spaces` → Document ID = an id for the team → add any field, such as `name: פלוגה א` → Save. Never delete or rename it: the tests are under it.
+   Then start collection `passwords`, with one document per password: Document ID = the password (lowercase, no `/`), and two string fields: `space` = the team's id, `role` = `staff` or `commander`. Use long passwords. To replace a password, create a document with the new one and delete the old one.
 6. Add the four values as `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` and `VITE_FIREBASE_APP_ID` in Vercel → Settings → Environment Variables, and in `.env.local` for local development (see `.env.example`). Redeploy.
 
 ### Results for cadets
 
 A test's results screen has a הצגה לצוערים switch, and ending the timer asks once whether to show the results now. While it is on (48 hours, then it turns off by itself) the cadets see the test at one fixed link per team, `/r/{token}`, with no login: a name search and the list by company, with name, team, time and score only. Times still to be checked, notes, marks, battalion and role are left out. With several tests switched on, the cadets pick one. The link is meant to sit behind the בה״ד 360 login as a button; the card under the switch copies it.
 
-How it works (`src/publish`): every team phone keeps a clean copy of each shown test in `results/{token}/tests/{testId}` and removes it when the test is switched off, expires or is deleted. The token is derived one way from the team code, so every phone of the team gets the same link and the link does not reveal the code; to change the link, change the team code. On login each phone records itself in `spaces/{code}/members/{uid}`, and `firestore.rules` lets only those phones write the copy, while anyone with the link can read it. After changing `firestore.rules`, publish it again in the Firebase console.
+How it works (`src/publish`): every staff phone keeps a clean copy of each shown test in `results/{token}/tests/{testId}` and removes it when the test is switched off, expires or is deleted. The token is derived one way from the space id, so every phone of the team gets the same link, and replacing a password does not change it. `firestore.rules` lets only staff phones write the copy, while anyone with the link can read it. After changing `firestore.rules`, publish it again in the Firebase console.
 
 ### Commands
 
@@ -53,6 +56,7 @@ How it works (`src/publish`): every team phone keeps a clean copy of each shown 
 npm install
 npm run dev      # development server
 npm test         # unit, database and screen tests
+npm run test:rules  # firestore.rules against the emulator (needs Java 21)
 npm run lint     # oxlint
 npm run format   # prettier
 npm run build    # type check, production build and service worker
@@ -70,7 +74,7 @@ src/
   export/       ExcelJS workbook builder
   import/       roster file parser, validation and template
   sync/         Firebase setup and two-way sync between the local database and Firestore
-  space/        team-code login, logout and connecting to the team
+  space/        password login, roles, logout and connecting to the team
   publish/      results for cadets: the clean copy, the link, and keeping it in step
   lib/          time formatting, device feedback, wake lock, storage, share and download
   testing/      test fixtures

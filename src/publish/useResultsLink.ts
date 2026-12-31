@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { readSpaceCode } from '../space/spaceCode'
+import { readLogin } from '../space/login'
 import { isFirebaseConfigured } from '../sync/firebaseConfig'
 import { buildResultsUrl, deriveResultsToken } from './resultsLink'
 
@@ -8,7 +8,7 @@ import { buildResultsUrl, deriveResultsToken } from './resultsLink'
 export function useResultsLink(): string | null {
   const [link, setLink] = useState<string | null>(null)
   useEffect(() => {
-    const spaceCode = isFirebaseConfigured() ? readSpaceCode() : null
+    const spaceCode = isFirebaseConfigured() ? readLogin()?.space : null
     if (!spaceCode) return
     let isCurrent = true
     void deriveResultsToken(spaceCode).then((token) => {

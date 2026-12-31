@@ -2,16 +2,18 @@ import { Link } from 'react-router'
 import { ConfirmButton } from '../../components/ConfirmButton'
 import type { Test } from '../../db/schema'
 import { closeTest, deleteTest, reopenTest } from '../../db/testsRepository'
+import { useRole } from '../../space/roleContext'
 import { formatDayMonthYear } from '../../lib/timeFormatting'
 
 export function TestListItem({ test }: { test: Test }) {
+  const isStaff = useRole() === 'staff'
   return (
     <li className="card test-item">
       <Link to={`/tests/${test.id}`} className="test-link">
         <b>{test.name}</b>
         <span className="hint-text">{formatDayMonthYear(new Date(test.createdAt))}</span>
       </Link>
-      {test.status === 'open' ? (
+      {!isStaff ? null : test.status === 'open' ? (
         <ConfirmButton
           label="סגירה"
           confirmationLabel="לסגור?"
