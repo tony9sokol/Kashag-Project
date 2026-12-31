@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTestContext } from '../../app/testContext'
 import { EmptyState } from '../../components/EmptyState'
 import { buildSoldierReports } from '../../scoring/soldierReports'
-import { ResultsTable } from '../results/ResultsTable'
+import { ScoreCard } from './ScoreCard'
 import { findReportsByName } from './findReportsByName'
 
 const MAXIMUM_SHOWN = 20
@@ -32,7 +32,11 @@ export function ScoreSearchScreen() {
         <EmptyState message="אין שם כזה במבחן הזה." />
       ) : (
         <>
-          <ResultsTable reports={shown} test={testData.test} />
+          <ul className="plain-list" aria-label="תוצאות החיפוש">
+            {shown.map((report) => (
+              <ScoreCard key={report.soldier.id} report={report} />
+            ))}
+          </ul>
           {found.length > shown.length && (
             <p className="hint-text">
               מוצגים {shown.length} מתוך {found.length}. ממשיכים להקליד כדי לצמצם.

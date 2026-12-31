@@ -2,7 +2,7 @@ import { finalOutcome, finalStatusLabel } from '../../export/resultsColumns'
 import { testStageOf } from '../../scoring/combat/scoreCombat'
 import { formatSeconds } from '../../lib/timeFormatting'
 import { OPENING_PASS_SCORE } from '../../scoring/rules/rulesOfTest'
-import type { SoldierReport } from '../../scoring/soldierReports'
+import { currentScore, type SoldierReport } from '../../scoring/soldierReports'
 import type { Test } from '../../db/schema'
 import { isExcellentFinal } from '../../scoring/pushUps'
 
@@ -45,13 +45,4 @@ export function ResultRow({ report, test }: { report: SoldierReport; test: Test 
       <td className={`status-${outcome ?? score.status}`}>{finalStatusLabel(report)}</td>
     </tr>
   )
-}
-
-// The weighted score so far: with only the run or only the push-ups in, that part is the whole
-// score, so a station can see where a soldier stands before the other part.
-function currentScore({ combat, finalScore, pushUps, pushUpsScore, score }: SoldierReport): number | null {
-  if (combat) return combat.finalScore
-  if (finalScore !== null) return finalScore
-  if (pushUps === 'passed' || pushUps === 'failed') return pushUpsScore
-  return score.runScore
 }

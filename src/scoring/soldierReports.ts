@@ -102,3 +102,12 @@ function scoreOfCombat(combat: CombatReport): SoldierScore {
   const grade = combat.outcome === 'passed' ? 'pass' : combat.outcome === 'failed' ? 'fail' : 'pending'
   return { runScore: combat.scores.run, grade, status: combat.outcome ?? 'pending' }
 }
+
+// The weighted score so far: with only the run or only the push-ups in, that part is the whole
+// score, so a station can see where a soldier stands before the other part.
+export function currentScore({ combat, finalScore, pushUps, pushUpsScore, score }: SoldierReport): number | null {
+  if (combat) return combat.finalScore
+  if (finalScore !== null) return finalScore
+  if (pushUps === 'passed' || pushUps === 'failed') return pushUpsScore
+  return score.runScore
+}

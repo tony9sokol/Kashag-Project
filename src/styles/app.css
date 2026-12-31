@@ -2118,3 +2118,20 @@ select {
   color: var(--text);
   font-size: 14px;
 }
+
+.score-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 10px 0;
+}
+
+.score-parts dt {
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+
+.score-parts dd {
+  margin: 0;
+  font-size: 18px;
+}
