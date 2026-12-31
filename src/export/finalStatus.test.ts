@@ -42,6 +42,7 @@ describe('what a soldier still lacks, in either order', () => {
       combat: null,
       pushUps: 'passed',
       timingIssue: 'חסר מספר סיום',
+      soldier: { bib: null, limitedFitnessLevel: null },
       ...overrides,
     }) as unknown as SoldierReport
   it('names the run, not a missing finish number, before anyone has run', () => {
@@ -49,6 +50,12 @@ describe('what a soldier still lacks, in either order', () => {
     expect(describeMissing(lacking({ pushUps: 'missing' }), false)).toBe('חסר: ריצה, שכיבות סמיכה')
     expect(describeMissing(lacking({}), true)).toBe('חסר מספר סיום')
   })
+  it('starts with the כ"מ level, and asks a כ"מ 1 for the walk', () => {
+    expect(describeMissing(lacking({ soldier: { bib: null, limitedFitnessLevel: 1 } }), true)).toBe('כ"מ 1 · חסר: הליכה')
+    expect(describeMissing(lacking({ soldier: { bib: null, limitedFitnessLevel: 0 } }), true)).toBe('כ"מ 0 · חסר מספר סיום')
+    expect(describeMissing(lacking({}), true)).toBe('חסר מספר סיום')
+  })
+
   it('names the push-ups after the run', () => {
     const ran = lacking({
       runSeconds: 900,

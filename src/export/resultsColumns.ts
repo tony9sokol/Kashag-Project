@@ -147,11 +147,22 @@ export function issueColumns(hasRunBegun: boolean): ResultsColumn[] {
 // a soldier without a finish number just has the run to come; once the run has begun, a
 // timing problem is shown as it is.
 export function describeMissing(report: SoldierReport, hasRunBegun: boolean): string {
-  const { score, combat, pushUps, timingIssue } = report
-  if (hasRunBegun && timingIssue) return timingIssue
+  const level = report.soldier.limitedFitnessLevel
+  // The כ"מ level first, so the list says at a glance who walks and who does not run.
+  const mark = level === null || level === undefined ? '' : `כ"מ ${level} · `
+  return mark + describeMissingPart(report, hasRunBegun)
+}
+
+function describeMissingPart(report: SoldierReport, hasRunBegun: boolean): string {
+  const { score, combat, pushUps, timingIssue, soldier } = report
+  const isWalker = soldier.limitedFitnessLevel === 1
+  const noBib = soldier.bib === null || soldier.bib === undefined
+  if (hasRunBegun && timingIssue && !(noBib && isWalker)) return timingIssue
   if (score.status === 'toReview') return finalStatusLabel(report)
   const parts = [
-    ...(report.runSeconds === null && score.grade !== 'pushUpsOnly' && score.grade !== 'exempt' ? ['ריצה'] : []),
+    ...(report.runSeconds === null && score.grade !== 'pushUpsOnly' && score.grade !== 'exempt'
+      ? [isWalker ? 'הליכה' : 'ריצה']
+      : []),
     ...(combat
       ? combat.missing.filter((event) => event !== 'run').map((event) => combatEventLabel(event, combat.track))
       : pushUps === 'missing'
