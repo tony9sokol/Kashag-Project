@@ -127,7 +127,7 @@ export function addPhotoCompanySheet(
       tableCell(row.getCell(column), null, column === 2 ? GRAY : stripe(index), column === 2 || column === 14)
     }
     if (!report) continue
-    const { soldier, score, wave, teamName, timingIssue } = report
+    const { soldier, score, wave, teamName } = report
     const finish = firstFinish(report)
     row.getCell('B').value = soldier.bib
     row.getCell('C').value = localDate
@@ -164,20 +164,11 @@ export function addPhotoCompanySheet(
     } else {
       row.getCell('T').value = finalStatusLabel(report)
     }
-    row.getCell('U').value =
-      score.grade === 'exempt'
-        ? 'כ"מ 2+0: פטור מהמבחן'
-        : score.grade === 'pushUpsOnly'
-          ? 'כ"מ 2: הציון לפי שכיבות בלבד'
-          : score.grade === 'walking' && !timingIssue
-            ? score.status === 'passed'
-              ? report.pushUps === 'exempt'
-                ? 'הליכה ופטור משכיבות: עובר לפי ההליכה'
-                : 'הליכה: הציון לפי שכיבות בלבד'
-              : 'לא עבר הליכה: נכשל במבחן'
-            : hasRunBegun(data)
-              ? timingIssue
-              : null
+    row.getCell('U').value = companyNote(report, hasRunBegun(data))
+    // The template's exemption columns: who walks instead of running, and who does neither.
+    const level = soldier.limitedFitnessLevel
+    if (level === 1 || level === 2 || level === 3) row.getCell('J').value = 'V'
+    if (level === 2 || level === 3) row.getCell('K').value = 'V'
     row.getCell('U').alignment = { horizontal: 'right', vertical: 'middle', wrapText: true }
   }
   sheet.autoFilter = { from: 'B14', to: 'V' + (14 + Math.max(60, reports.length)) }
@@ -274,6 +265,27 @@ export function addPhotoListSheet(
     top += Math.max(10, Math.max(...blocks.map(({ entries }) => entries.length)) + 5)
   }
   applyPrintSetup(sheet)
+}
+
+// What the note column says. A soldier with no time says first whether they are כ"מ, so a
+// gap in the times is clear: a כ"מ 1 still to walk, or a runner with no finish number.
+function companyNote(report: SoldierReport, runHasBegun: boolean): string | null {
+  const { soldier, score, timingIssue } = report
+  const level = soldier.limitedFitnessLevel ?? null
+  if (score.grade === 'exempt') return level === 3 ? 'כ"מ 3: לא נבחן' : 'כ"מ 2+0: פטור מהמבחן'
+  if (score.grade === 'pushUpsOnly') return 'כ"מ 2: הציון לפי שכיבות בלבד'
+  if (score.grade === 'walking' && !timingIssue)
+    return score.status === 'passed'
+      ? report.pushUps === 'exempt'
+        ? 'הליכה ופטור משכיבות: עובר לפי ההליכה'
+        : 'הליכה: הציון לפי שכיבות בלבד'
+      : 'לא עבר הליכה: נכשל במבחן'
+  if (report.runSeconds === null && score.status !== 'toReview') {
+    const mark = level === null ? 'לא כ"מ' : `כ"מ ${level}`
+    return `${mark} · חסרה ${level === 1 ? 'הליכה' : 'ריצה'}`
+  }
+  if (level === 0) return timingIssue ?? 'כ"מ 0: ריצה בלבד, פטור משכיבות'
+  return runHasBegun ? timingIssue : null
 }
 
 function pushUpsDone({ soldier, pushUps }: SoldierReport): number | string | null {
