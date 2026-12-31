@@ -156,3 +156,19 @@ describe('כ"מ 0 and כ"מ 3', () => {
     expect(pushUpsStatus(test, notTested)).toBe('exempt')
   })
 })
+
+describe('כ"מ 1 in the final test', () => {
+  const final = { ...test, name: 'כש"ג סוף אלון' }
+  it('passes or fails by the push-ups alone, with no walk', () => {
+    const walker = { ...soldierOf('M', 1), pushUps: 30 }
+    expect(scoreSoldier(final, walker, null)).toMatchObject({ grade: 'pushUpsOnly', status: 'passed' })
+    expect(scoreSoldier(final, { ...walker, pushUps: 5 }, null)).toMatchObject({ grade: 'pushUpsOnly', status: 'failed' })
+    expect(scoreSoldier(final, { ...walker, isPushUpsExempt: true }, null)).toMatchObject({ grade: 'exempt' })
+  })
+
+  it('keeps the walk in a middle test, and a walk already timed in the final', () => {
+    const walker = { ...soldierOf('M', 1), pushUps: 30 }
+    expect(scoreSoldier({ ...test, name: 'כשג אמצע ארז' }, walker, null)).toMatchObject({ grade: 'missing' })
+    expect(scoreSoldier(final, walker, 3000)).toMatchObject({ grade: 'walking' })
+  })
+})
