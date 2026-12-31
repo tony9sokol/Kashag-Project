@@ -1,3 +1,4 @@
+import { isFinalTest } from '../scoring/rules/scoreSoldier'
 import { isExemptFromPushUps } from '../scoring/pushUps'
 import type { Cell, Workbook, Worksheet } from 'exceljs'
 import type { TestData } from '../db/schema'
@@ -168,7 +169,8 @@ export function addPhotoCompanySheet(
     // The template's exemption columns: who walks instead of running, and who does neither.
     const level = soldier.limitedFitnessLevel
     if (level === 1 || level === 2 || level === 3) row.getCell('J').value = 'V'
-    if (level === 2 || level === 3) row.getCell('K').value = 'V'
+    if (level === 2 || level === 3 || (level === 1 && score.grade !== 'walking' && isFinalTest(data.test)))
+      row.getCell('K').value = 'V'
     row.getCell('U').alignment = { horizontal: 'right', vertical: 'middle', wrapText: true }
   }
   sheet.autoFilter = { from: 'B14', to: 'V' + (14 + Math.max(60, reports.length)) }
@@ -272,8 +274,8 @@ export function addPhotoListSheet(
 function companyNote(report: SoldierReport, runHasBegun: boolean): string | null {
   const { soldier, score, timingIssue } = report
   const level = soldier.limitedFitnessLevel ?? null
-  if (score.grade === 'exempt') return level === 3 ? 'כ"מ 3: לא נבחן' : 'כ"מ 2+0: פטור מהמבחן'
-  if (score.grade === 'pushUpsOnly') return 'כ"מ 2: הציון לפי שכיבות בלבד'
+  if (score.grade === 'exempt') return level === 3 ? 'כ"מ 3: לא נבחן' : `כ"מ ${level ?? 2}+0: פטור מהמבחן`
+  if (score.grade === 'pushUpsOnly') return `כ"מ ${level ?? 2}: הציון לפי שכיבות בלבד`
   if (score.grade === 'walking' && !timingIssue)
     return score.status === 'passed'
       ? report.pushUps === 'exempt'
