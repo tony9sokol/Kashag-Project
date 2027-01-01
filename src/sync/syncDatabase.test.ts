@@ -253,6 +253,22 @@ describe('a phone with no reception', () => {
     await vi.waitFor(async () => expect(await database.finishes.count()).toBe(0))
   })
 
+  it('keeps a change saved at the same moment an older copy arrives from the server', async () => {
+    const database = new RunTimerDatabase(`sync-test-${crypto.randomUUID()}`)
+    openDatabases.push(database)
+    const outbox = trackLocalChanges(database, createOutbox(null, 'x'))
+    await database.tests.add({ ...test, timerEndedAt: 5 })
+    for (const change of outbox.list()) outbox.acknowledge(change)
+    // "New measurement" is being saved while the server's answer to "end" is on its way in.
+    const saving = database.tests.update(test.id, { timerEndedAt: null })
+    const older: RemoteChange = { table: 'tests', id: test.id, value: { ...test, timerEndedAt: 5, name: 'x' } }
+    await applyRemoteSnapshot(database, 'tests', { changes: [older], confirmedIds: null }, outbox)
+    await saving
+    expect((await database.tests.get(test.id))?.timerEndedAt).toBeNull()
+    expect(outbox.list().map((change) => change.value?.timerEndedAt)).toEqual([null])
+    stopTrackingLocalChanges(database)
+  })
+
   it('sends again what failed to send', async () => {
     const server = new FakeServer()
     const remote = server.remoteFor(1)

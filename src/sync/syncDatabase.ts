@@ -163,19 +163,20 @@ export async function applyRemoteSnapshot(
   // A change this phone made that the server has not confirmed yet wins over the server's
   // older copy, so an unsent record is never removed or overwritten.
   const isPending = (id: string) => outbox?.has(table, id) === true
-  const changes = snapshot.changes.filter(
-    (change) => !isPending(change.id) && !change.id.startsWith(CLOCK_PROBE_PREFIX),
-  )
-  for (const change of changes)
-    known.set(recordKey(table, change.id), { value: serialize(change.value), sentFromHere: false })
+  const fromServer = snapshot.changes.filter((change) => !change.id.startsWith(CLOCK_PROBE_PREFIX))
   await database.transaction('rw', localTable, async () => {
+    // The first read waits for a save already in progress to finish and reach the outbox.
+    // Choosing before that would put the server's older copy over what was just entered.
+    const localIds = (await localTable.toCollection().primaryKeys()) as string[]
+    const changes = fromServer.filter((change) => !isPending(change.id))
+    for (const change of changes)
+      known.set(recordKey(table, change.id), { value: serialize(change.value), sentFromHere: false })
     const removedIds = changes.filter((change) => change.value === null).map((change) => change.id)
     const records = changes.flatMap((change) => (change.value ? [change.value] : []))
     if (removedIds.length > 0) await localTable.bulkDelete(removedIds)
     if (records.length > 0) await localTable.bulkPut(records)
     const { confirmedIds } = snapshot
     if (confirmedIds) {
-      const localIds = (await localTable.toCollection().primaryKeys()) as string[]
       // A record this phone sent may be newer than the list, so only records known from
       // the server are treated as deleted elsewhere.
       const staleIds = localIds.filter(
