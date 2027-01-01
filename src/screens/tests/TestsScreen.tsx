@@ -6,7 +6,8 @@ import { AppMark } from '../../components/AppMark'
 import { useTests } from '../../db/hooks'
 import type { Test } from '../../db/schema'
 import { LogoutButton } from '../../space/LogoutButton'
-import { readSpaceCode } from '../../space/spaceCode'
+import { readLogin } from '../../space/login'
+import { useRole } from '../../space/roleContext'
 import { ClosedTestRow } from './ClosedTestRow'
 import { CreateTestForm } from './CreateTestForm'
 import { OpenTestCard } from './OpenTestCard'
@@ -20,7 +21,8 @@ export function TestsScreen() {
   const [testWithActions, setTestWithActions] = useState<Test | null>(null)
   const openTests = tests?.filter((test) => test.status === 'open') ?? []
   const closedTests = tests?.filter((test) => test.status === 'closed') ?? []
-  const spaceCode = readSpaceCode()
+  const isLoggedIn = readLogin() !== null
+  const isStaff = useRole() === 'staff'
   const closeWindow = () => setOpenWindow(null)
 
   return (
@@ -29,11 +31,8 @@ export function TestsScreen() {
         <span className="home-mark">
           <AppMark />
         </span>
-        <div>
-          <h1>ניהול כש"ג</h1>
-          {spaceCode && <p className="detail-text">קוד צוות: {spaceCode}</p>}
-        </div>
-        {spaceCode && (
+        <h1>ניהול כש"ג</h1>
+        {isLoggedIn && (
           <button
             type="button"
             className="icon-button"
@@ -53,7 +52,10 @@ export function TestsScreen() {
         <h2 className="group-heading">{openTests.length === 1 ? 'מבחן פתוח' : 'מבחנים פתוחים'}</h2>
       )}
       {tests && openTests.length === 0 && (
-        <EmptyState icon="timer" message="אין מבחן פתוח. יוצרים מבחן חדש בכפתור למטה." />
+        <EmptyState
+          icon="timer"
+          message={isStaff ? 'אין מבחן פתוח. יוצרים מבחן חדש בכפתור למטה.' : 'אין מבחן פתוח כרגע.'}
+        />
       )}
       {openTests.map((test) => (
         <OpenTestCard key={test.id} test={test} onShowActions={() => setTestWithActions(test)} />
@@ -68,16 +70,18 @@ export function TestsScreen() {
           </ul>
         </>
       )}
-      <div className="sticky-action">
-        <button
-          type="button"
-          className={`button ${openTests.length === 0 ? 'primary' : ''}`.trim()}
-          onClick={() => setOpenWindow('create')}
-        >
-          <Icon name="plus" size={20} />
-          מבחן חדש
-        </button>
-      </div>
+      {isStaff && (
+        <div className="sticky-action">
+          <button
+            type="button"
+            className={`button ${openTests.length === 0 ? 'primary' : ''}`.trim()}
+            onClick={() => setOpenWindow('create')}
+          >
+            <Icon name="plus" size={20} />
+            מבחן חדש
+          </button>
+        </div>
+      )}
       {openWindow === 'create' && (
         <Sheet title="מבחן חדש" onClose={closeWindow}>
           <CreateTestForm />

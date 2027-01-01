@@ -115,7 +115,14 @@ export function AssignScreen({ testData, finishes, open, onOpenChange }: AssignS
           </button>
         </div>
       )}
-      {currentHolder && !isAddingNew && <SoldierDetailButtons soldier={currentHolder} isReadOnly={false} />}
+      {currentHolder && !isAddingNew && (
+        <SoldierDetailButtons
+          soldier={currentHolder}
+          isReadOnly={false}
+          waves={testData.waves}
+          teams={testData.teams}
+        />
+      )}
       {isAddingNew ? (
         <QuickSoldierForm
           testData={testData}

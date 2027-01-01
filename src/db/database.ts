@@ -38,15 +38,19 @@ export class RunTimerDatabase extends Dexie {
   }
 }
 
-// Each team code gets its own local database, so tests saved before login and tests of
+// Each team gets its own local database, so tests saved before login and tests of
 // another team never mix with the team's shared tests. Modules import this binding live,
 // so reassigning it in openSpaceDatabase switches every repository and hook to that database.
 export let database = new RunTimerDatabase()
 
 export function openSpaceDatabase(spaceCode: string): RunTimerDatabase {
   database.close()
-  database = new RunTimerDatabase(`${DATABASE_NAME}.space.${spaceCode}`)
+  database = new RunTimerDatabase(spaceDatabaseName(spaceCode))
   return database
+}
+
+export function spaceDatabaseName(spaceCode: string): string {
+  return `${DATABASE_NAME}.space.${spaceCode}`
 }
 
 export function createId(): string {

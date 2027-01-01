@@ -7,14 +7,15 @@ import '@fontsource/heebo/800.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
-import { appRoutes } from './app/routes'
+import { appRoutes, commanderRoutes } from './app/routes'
 import { ToastProvider } from './components/toast/ToastProvider'
 import { requestPersistentStorage } from './lib/persistentStorage'
 import { readResultsTokenFromPath } from './publish/resultsLink'
 import { CadetResultsPage } from './screens/cadets/CadetResultsPage'
-import { checkSpaceExists, connectSpace } from './space/connectSpace'
+import { connectSpace, findLogin } from './space/connectSpace'
 import { LoginScreen } from './space/LoginScreen'
-import { readSpaceCode, saveSpaceCode } from './space/spaceCode'
+import { endLogin, readLogin, saveLogin, wasPasswordReplaced } from './space/login'
+import { RoleContext } from './space/roleContext'
 import { isFirebaseConfigured } from './sync/firebaseConfig'
 import './styles/app.css'
 import './styles/screens.css'
@@ -40,25 +41,37 @@ const cadetResultsToken = readResultsTokenFromPath(window.location.pathname)
 
 if (!cadetResultsToken) void requestPersistentStorage()
 
-const spaceCode = isFirebaseConfigured() && !cadetResultsToken ? readSpaceCode() : null
-if (spaceCode) connectSpace(spaceCode)
+const login = isFirebaseConfigured() && !cadetResultsToken ? readLogin() : null
+if (login)
+  connectSpace(login, () => {
+    endLogin({ wasReplaced: true })
+    window.location.reload()
+  })
+const role = login?.role ?? 'staff'
 
 createRoot(rootElement).render(
   <StrictMode>
     {cadetResultsToken ? (
       <CadetResultsPage token={cadetResultsToken} />
-    ) : isFirebaseConfigured() && !spaceCode ? (
+    ) : isFirebaseConfigured() && !login ? (
       <LoginScreen
-        checkSpace={checkSpaceExists}
-        onLogin={(code) => {
-          saveSpaceCode(code)
+        findLogin={findLogin}
+        wasReplaced={wasPasswordReplaced()}
+        onLogin={(found) => {
+          saveLogin(found)
           window.location.reload()
         }}
       />
     ) : (
-      <ToastProvider>
-        <RouterProvider router={createBrowserRouter(appRoutes, { basename: import.meta.env.BASE_URL })} />
-      </ToastProvider>
+      <RoleContext value={role}>
+        <ToastProvider>
+          <RouterProvider
+            router={createBrowserRouter(role === 'commander' ? commanderRoutes : appRoutes, {
+              basename: import.meta.env.BASE_URL,
+            })}
+          />
+        </ToastProvider>
+      </RoleContext>
     )}
   </StrictMode>,
 )

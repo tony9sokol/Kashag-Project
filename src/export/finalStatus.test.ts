@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SoldierReport } from '../scoring/soldierReports'
-import { describeMissing, finalOutcome, finalStatusLabel } from './resultsColumns'
+import { describeMissing, finalOutcome, finalStatusLabel, isExcellentReport, listsOf } from './resultsColumns'
 
 function report(
   status: SoldierReport['score']['status'],
@@ -42,6 +42,7 @@ describe('what a soldier still lacks, in either order', () => {
       combat: null,
       pushUps: 'passed',
       timingIssue: 'חסר מספר סיום',
+      soldier: { bib: null, limitedFitnessLevel: null },
       ...overrides,
     }) as unknown as SoldierReport
   it('names the run, not a missing finish number, before anyone has run', () => {
@@ -49,6 +50,16 @@ describe('what a soldier still lacks, in either order', () => {
     expect(describeMissing(lacking({ pushUps: 'missing' }), false)).toBe('חסר: ריצה, שכיבות סמיכה')
     expect(describeMissing(lacking({}), true)).toBe('חסר מספר סיום')
   })
+  it('starts with the כ"מ level, and asks a כ"מ 1 for the walk', () => {
+    expect(describeMissing(lacking({ soldier: { bib: null, limitedFitnessLevel: 1 } }), true)).toBe(
+      'כ"מ 1 · חסר: הליכה',
+    )
+    expect(describeMissing(lacking({ soldier: { bib: null, limitedFitnessLevel: 0 } }), true)).toBe(
+      'כ"מ 0 · חסר מספר סיום',
+    )
+    expect(describeMissing(lacking({}), true)).toBe('חסר מספר סיום')
+  })
+
   it('names the push-ups after the run', () => {
     const ran = lacking({
       runSeconds: 900,
@@ -57,5 +68,25 @@ describe('what a soldier still lacks, in either order', () => {
       score: { status: 'passed', grade: 'pass', runScore: 80 },
     })
     expect(describeMissing(ran, true)).toBe('חסר: שכיבות סמיכה')
+  })
+})
+
+describe('excellent', () => {
+  it('needs 95 and a pass: a failed run with 96 is on the failed list only', () => {
+    const failed = {
+      ...report('failed', 'passed'),
+      finalScore: 96,
+      soldier: { limitedFitnessLevel: null },
+    } as SoldierReport
+    const passed = {
+      ...report('passed', 'passed'),
+      finalScore: 96,
+      soldier: { limitedFitnessLevel: null },
+    } as SoldierReport
+    expect(isExcellentReport(failed)).toBe(false)
+    expect(isExcellentReport(passed)).toBe(true)
+    const lists = listsOf([failed, passed])
+    expect(lists.excellent).toEqual([passed])
+    expect(lists.failed).toEqual([failed])
   })
 })

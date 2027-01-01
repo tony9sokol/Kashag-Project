@@ -15,3 +15,7 @@ export async function setGender(soldierId: string, gender: Gender): Promise<void
 export async function setPraying(soldierId: string, isPraying: boolean): Promise<void> {
   await database.soldiers.update(soldierId, { isPraying, updatedAt: Date.now() })
 }
+
+export async function setStartWave(soldierId: string, startWaveId: string | null): Promise<void> {
+  await database.soldiers.update(soldierId, { startWaveId, updatedAt: Date.now() })
+}
