@@ -169,6 +169,7 @@
 }
 
 .wave-picker.is-inline {
+  scroll-margin-top: calc(var(--header-height) + 8px);
   padding: 14px;
   border-radius: var(--radius);
   background: var(--surface);

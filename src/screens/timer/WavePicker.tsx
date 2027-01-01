@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { MAXIMUM_WAVES, type TestData } from '../../db/schema'
 import { COUNTDOWN_SECONDS, startWave } from '../../db/timerRepository'
@@ -24,6 +24,12 @@ interface WavePickerProps {
 export function WavePicker({ testData, onClose, takesTimer = true }: WavePickerProps) {
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([])
   const [selectedMarks, setSelectedMarks] = useState<string[]>([])
+  const pickerRef = useRef<HTMLDivElement>(null)
+  const isInline = onClose !== undefined
+  // On a short phone it opens under the finish button, so bring it up to where it is seen.
+  useEffect(() => {
+    if (isInline) pickerRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+  }, [isInline])
   const waitingCompanies = findWaitingCompanies(testData)
   const waitingMarks = findWaitingMarks(testData)
   const companiesToStart = waitingCompanies.filter((company) => selectedCompanies.includes(company))
@@ -70,9 +76,9 @@ export function WavePicker({ testData, onClose, takesTimer = true }: WavePickerP
   const startAriaLabel = isDisabled ? undefined : `הזנקה: ${waveLabel}`
 
   return (
-    <div className={onClose ? 'wave-picker is-inline' : 'wave-picker'}>
+    <div ref={pickerRef} className={isInline ? 'wave-picker is-inline' : 'wave-picker'}>
       <div className="title-row">
-        <h2 className="screen-title">מי מזנק עכשיו?</h2>
+        <h2 className="screen-title">{isInline ? 'מי מזנק?' : 'מי מזנק עכשיו?'}</h2>
         <button
           type="button"
           aria-pressed={isEveryoneSelected}
