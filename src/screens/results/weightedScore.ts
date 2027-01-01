@@ -7,7 +7,7 @@ import type { SoldierReport } from '../../scoring/soldierReports'
 
 const STAFF_PASS_SCORE = 60
 
-export type ScoreTone = 'excellent' | 'pass' | 'fail'
+type ScoreTone = 'excellent' | 'pass' | 'fail'
 
 // A soldier who failed a part is red, whatever the weighted score.
 export function findScoreTone(score: number, report: SoldierReport, test: Test): ScoreTone {

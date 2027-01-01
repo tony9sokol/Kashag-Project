@@ -91,20 +91,6 @@ function normalizeText(text: string): string {
   return text.trim().toLowerCase().replace(/״/g, '"').replace(/\s+/g, ' ')
 }
 
-// Roles as people write them in a file: חיר, שריון, הנדסה, עוקץ and so on.
-const ROLE_WORDS: Array<[RoleType, string[]]> = [
-  ['חי"ר', ['חי"ר', 'חיר', "חי'ר"]],
-  ['מיוחדות', ['מיוחדות', 'מיוחד']],
-  ['שריון+הנדסה', ['שריון+הנדסה', 'שריון', 'הנדסה', 'שריון והנדסה', 'שריון/הנדסה']],
-  ['יהלום/עוקץ', ['יהלום/עוקץ', 'יהלום', 'עוקץ', 'יהלום ועוקץ', 'יהל"ם']],
-]
-
-export function parseRoleType(text: string): RoleType | null | 'unknown' {
-  const normalized = normalizeText(text)
-  if (normalized === '' || normalized === 'מטה') return null
-  return ROLE_WORDS.find(([, words]) => words.includes(normalized))?.[0] ?? 'unknown'
-}
-
 // The battalion can settle the role: אלון and ארז are all staff (מטה) and גפן all מובחר ב׳, so
 // there is no role to choose there.
 export function battalionRoleNote(battalion: Battalion | null | undefined): string | null {
@@ -113,7 +99,7 @@ export function battalionRoleNote(battalion: Battalion | null | undefined): stri
   return null
 }
 
-export function roleTypesOf(battalion: Battalion | null | undefined): readonly RoleType[] {
+function roleTypesOf(battalion: Battalion | null | undefined): readonly RoleType[] {
   return battalionRoleNote(battalion) ? [] : ROLE_TYPES
 }
 

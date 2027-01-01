@@ -61,7 +61,7 @@ export async function exportSimpleResults(testData: TestData): Promise<void> {
   await shareOrDownload(file, buildExportFileName(`${testData.test.name} זמנים`, testDate))
 }
 
-export async function buildSimpleResultsFile(testData: TestData, testDate: Date): Promise<Blob> {
+async function buildSimpleResultsFile(testData: TestData, testDate: Date): Promise<Blob> {
   const { default: ExcelJS } = await import('exceljs')
   const workbook = new ExcelJS.Workbook()
   fillSimpleWorkbook(workbook, testData, testDate)

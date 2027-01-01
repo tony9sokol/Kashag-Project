@@ -1,7 +1,7 @@
 import type { Soldier, Team } from '../../db/schema'
 import { describeSoldierMarks } from '../../db/soldierValidation'
 import { findTeamLabel } from '../teamGrouping'
-import { keepInputFocused } from './keepInputFocused'
+import { keepInputFocused } from '../../components/keepInputFocused'
 
 interface SoldierSuggestionListProps {
   soldiers: Soldier[]

@@ -3,7 +3,7 @@ import type { Gender, LimitedFitnessLevel, Soldier, Test } from '../db/schema'
 import { ALON_RULES } from './rules/alonRules'
 import { clockToSeconds, type RunRules } from './rules/runRules'
 import { pushUpsScore, pushUpsStatus } from './pushUps'
-import { scoreSoldier } from './scoreSoldier'
+import { scoreSoldier } from './rules/scoreSoldier'
 import type { Grade } from './types'
 
 const test: Test = {

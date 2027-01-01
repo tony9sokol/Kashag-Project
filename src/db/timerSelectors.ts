@@ -31,7 +31,7 @@ export function getStartedTeamIds(waves: StartWave[]): Set<string> {
   return new Set(getActiveWaves(waves).flatMap((wave) => wave.teamIds))
 }
 
-export function findWaveOfTeam(waves: StartWave[], teamId: string): StartWave | null {
+function findWaveOfTeam(waves: StartWave[], teamId: string): StartWave | null {
   return getActiveWaves(waves).find((wave) => wave.teamIds.includes(teamId)) ?? null
 }
 
@@ -39,7 +39,7 @@ export function getStartedCompanies(waves: StartWave[]): Set<string> {
   return new Set(getActiveWaves(waves).flatMap((wave) => wave.companies ?? []))
 }
 
-export function findWaveOfCompany(waves: StartWave[], company: string): StartWave | null {
+function findWaveOfCompany(waves: StartWave[], company: string): StartWave | null {
   return getActiveWaves(waves).find((wave) => (wave.companies ?? []).includes(company)) ?? null
 }
 
@@ -47,7 +47,7 @@ export function getStartedMarkGroups(waves: StartWave[]): Set<string> {
   return new Set(getActiveWaves(waves).flatMap((wave) => wave.markGroups))
 }
 
-export function findWaveOfStartGroup(waves: StartWave[], startGroupId: string): StartWave | null {
+function findWaveOfStartGroup(waves: StartWave[], startGroupId: string): StartWave | null {
   return getActiveWaves(waves).find((wave) => wave.markGroups.includes(startGroupId)) ?? null
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Icon } from '../../components/Icon'
+import { SegmentedControl } from '../../components/SegmentedControl'
 import { Sheet } from '../../components/Sheet'
 import { setTestStage } from '../../db/testsRepository'
 import type { Test, TestStage } from '../../db/schema'
@@ -24,20 +25,12 @@ export function TestStageRow({ test, isReadOnly }: { test: Test; isReadOnly: boo
       </button>
       {isOpen && (
         <Sheet title="סוג המבחן" onClose={() => setIsOpen(false)}>
-          <div className="segmented-control" role="radiogroup" aria-label="סוג המבחן">
-            {OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={stage === option.value}
-                className={`segment ${stage === option.value ? 'selected' : ''}`}
-                onClick={() => void setTestStage(test.id, option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="סוג המבחן"
+            options={OPTIONS}
+            value={stage}
+            onChange={(chosen) => void setTestStage(test.id, chosen)}
+          />
           <p className="hint-text">
             לוחמים נמדדים מול סף {stage === 'start' ? 'ההתחלה' : 'הסיום'} של המסלול שלהם. מי שאין לו רמת מבחן או גדוד
             גפן, וכל מי שבגדוד אלון או ארז, נמדד כמטה: ריצה ושכיבות סמיכה, עם ציון עובר{' '}

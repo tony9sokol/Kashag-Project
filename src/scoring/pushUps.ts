@@ -3,18 +3,18 @@ import { rulesOfSoldier } from './rules/rulesOfSoldier'
 
 export type PushUpsStatus = 'missing' | 'exempt' | 'passed' | 'failed'
 
-export const MAXIMUM_PUSH_UPS = 150
+const MAXIMUM_PUSH_UPS = 150
 
 // A final (weighted) score from this is מצטיין, in the app and in the Excel.
-export const EXCELLENT_FINAL_SCORE = 95
+const EXCELLENT_FINAL_SCORE = 95
 
-// One with limited fitness (כ"מ) is never מצטיין, whatever the score.
 // No push-ups: exempt by a station or the list (1+0, 2+0), or כ"מ 0 (only runs) and כ"מ 3
 // (not tested).
 export function isExemptFromPushUps(soldier: Pick<Soldier, 'isPushUpsExempt' | 'limitedFitnessLevel'>): boolean {
   return Boolean(soldier.isPushUpsExempt) || soldier.limitedFitnessLevel === 0 || soldier.limitedFitnessLevel === 3
 }
 
+// One with limited fitness (כ"מ) is never מצטיין, whatever the score.
 export function isExcellentFinal(finalScore: number | null, soldier: Pick<Soldier, 'limitedFitnessLevel'>): boolean {
   return (
     finalScore !== null &&

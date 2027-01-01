@@ -1,11 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { BattalionSelect } from '../../components/BattalionSelect'
 import { MoreDetails } from '../../components/MoreDetails'
 import { FieldMessage } from '../../components/FieldMessage'
+import { SegmentedControl } from '../../components/SegmentedControl'
+import { GENDER_OPTIONS } from '../../components/soldierOptions'
 import { TestLevelField } from '../../components/TestLevelField'
 import { allowedTestLevel } from '../../db/soldierValidation'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
 import { addQuickSoldier, QUICK_TEAM_NAME } from '../../db/rosterEditing'
-import { BATTALIONS, type Battalion, type Gender, type TestLevel, type TestData } from '../../db/schema'
+import type { Battalion, Gender, TestLevel, TestData } from '../../db/schema'
 import { assignBib } from '../../db/soldiersRepository'
 import { getActiveWaves } from '../../db/timerSelectors'
 import { findOnlyTeamNamed } from '../../db/teamIdentity'
@@ -84,7 +87,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
     <form
       ref={formRef}
       noValidate
-      className="form assign-form"
+      className="form"
       aria-label={`חייל חדש למספר ${bib}`}
       onSubmit={(event) => void handleSubmit(event)}
     >
@@ -112,15 +115,12 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
 
       <ChoiceGroup
         label="מין"
-        options={[
-          { value: 'M', label: 'בן' },
-          { value: 'F', label: 'בת' },
-        ]}
+        options={GENDER_OPTIONS}
         selectedValue={gender}
         field="gender"
         error={errors.gender}
         onSelect={(value) => {
-          setGender(value as Gender)
+          setGender(value)
           clearError('gender')
         }}
       />
@@ -176,20 +176,7 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
         </div>
 
         <div className="form-pair">
-          <label className="form-field">
-            <span>גדוד (לא חובה)</span>
-            <select
-              value={battalion ?? ''}
-              onChange={(event) => setBattalion((event.target.value || null) as Battalion | null)}
-            >
-              <option value="">ללא</option>
-              {BATTALIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
+          <BattalionSelect label="גדוד (לא חובה)" value={battalion} onChange={setBattalion} />
           <TestLevelField battalion={battalion} gender={gender} value={testLevel} onChange={setTestLevel} />
         </div>
 
@@ -211,33 +198,21 @@ export function QuickSoldierForm({ testData, bib, initialName, onAdded, onCancel
   )
 }
 
-interface ChoiceGroupProps {
+interface ChoiceGroupProps<Value> {
   label: string
-  options: Array<{ value: string; label: string }>
-  selectedValue: string | null
+  options: Array<{ value: Value; label: string }>
+  selectedValue: Value | null
   field: Field
   error?: string
-  onSelect: (value: string) => void
+  onSelect: (value: Value) => void
 }
 
-function ChoiceGroup({ label, options, selectedValue, field, error, onSelect }: ChoiceGroupProps) {
+function ChoiceGroup<Value extends string>(props: ChoiceGroupProps<Value>) {
+  const { label, options, selectedValue, field, error, onSelect } = props
   return (
     <div className={fieldClass('form-field', error)} data-field={field}>
       <span>{label}</span>
-      <div className="segmented-control" role="radiogroup" aria-label={label}>
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={selectedValue === option.value}
-            className={`segment ${selectedValue === option.value ? 'selected' : ''}`}
-            onClick={() => onSelect(option.value)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl label={label} options={options} value={selectedValue} onChange={onSelect} />
       <FieldMessage id={`quick-${field}-error`} message={error} />
     </div>
   )

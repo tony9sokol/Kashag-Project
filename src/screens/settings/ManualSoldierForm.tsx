@@ -1,37 +1,20 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { BattalionSelect } from '../../components/BattalionSelect'
 import { FieldMessage } from '../../components/FieldMessage'
 import { MoreDetails } from '../../components/MoreDetails'
+import { SegmentedControl } from '../../components/SegmentedControl'
 import { Sheet } from '../../components/Sheet'
+import { GENDER_OPTIONS, LIMITED_FITNESS_OPTIONS } from '../../components/soldierOptions'
 import { TestLevelField } from '../../components/TestLevelField'
 import { allowedTestLevel } from '../../db/soldierValidation'
 import { fieldClass, focusFirstInvalid } from '../../components/fieldErrors'
 import { addSoldierManually } from '../../db/rosterEditing'
-import {
-  BATTALIONS,
-  type Battalion,
-  type Gender,
-  type LimitedFitnessLevel,
-  type TestLevel,
-  type TestData,
-} from '../../db/schema'
+import { type Battalion, type Gender, type LimitedFitnessLevel, type TestLevel, type TestData } from '../../db/schema'
 import { findOnlyTeamNamed, findTeam } from '../../db/teamIdentity'
 import { CompanyLetterPicker } from '../CompanyLetterPicker'
 
-const GENDER_OPTIONS: Array<{ value: Gender; label: string }> = [
-  { value: 'M', label: 'בן' },
-  { value: 'F', label: 'בת' },
-]
-
 type Field = 'name' | 'team' | 'company' | 'gender'
 const FIELD_ORDER: Field[] = ['name', 'team', 'company', 'gender']
-
-const LIMITED_FITNESS_OPTIONS: Array<{ value: LimitedFitnessLevel | null; label: string }> = [
-  { value: null, label: 'ללא' },
-  { value: 0, label: '0' },
-  { value: 1, label: '1' },
-  { value: 2, label: '2' },
-  { value: 3, label: '3' },
-]
 
 interface ManualSoldierFormProps {
   testData: TestData
@@ -209,65 +192,32 @@ export function ManualSoldierForm({ testData, onClose }: ManualSoldierFormProps)
 
         <div className={fieldClass('form-field', errors.gender)} data-field="gender">
           <span>מין</span>
-          <div
-            className="segmented-control"
-            role="radiogroup"
-            aria-label="מין"
-            aria-invalid={errors.gender ? true : undefined}
-          >
-            {GENDER_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={gender === option.value}
-                className={`segment ${gender === option.value ? 'selected' : ''}`}
-                onClick={() => {
-                  setGender(option.value)
-                  clearError('gender')
-                }}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="מין"
+            options={GENDER_OPTIONS}
+            value={gender}
+            isInvalid={Boolean(errors.gender)}
+            onChange={(chosen) => {
+              setGender(chosen)
+              clearError('gender')
+            }}
+          />
           <FieldMessage id="manual-gender-error" message={errors.gender} />
         </div>
 
         <MoreDetails description={describeExtras()}>
           <div className="form-field">
             <span>כושר מוגבל (כ"מ)</span>
-            <div className="segmented-control" role="radiogroup" aria-label="כושר מוגבל">
-              {LIMITED_FITNESS_OPTIONS.map((option) => (
-                <button
-                  key={option.label}
-                  type="button"
-                  role="radio"
-                  aria-checked={limitedFitnessLevel === option.value}
-                  className={`segment ${limitedFitnessLevel === option.value ? 'selected' : ''}`}
-                  onClick={() => setLimitedFitnessLevel(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              label="כושר מוגבל"
+              options={LIMITED_FITNESS_OPTIONS}
+              value={limitedFitnessLevel}
+              onChange={setLimitedFitnessLevel}
+            />
           </div>
 
           <div className="form-pair">
-            <label className="form-field">
-              <span>גדוד (לא חובה)</span>
-              <select
-                value={teamBattalion ?? ''}
-                onChange={(event) => setBattalion((event.target.value || null) as Battalion | null)}
-              >
-                <option value="">ללא</option>
-                {BATTALIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <BattalionSelect label="גדוד (לא חובה)" value={teamBattalion} onChange={setBattalion} />
             <TestLevelField battalion={teamBattalion} gender={gender} value={testLevel} onChange={setTestLevel} />
           </div>
 

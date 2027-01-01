@@ -15,22 +15,18 @@
   },
   "dependencies": {
     "@fontsource/heebo": "^5.3.0",
-    "@hookform/resolvers": "^7.0.10",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "exceljs": "^4.4.0",
     "firebase": "^12.19.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-hook-form": "^7.92.0",
-    "react-router": "^8.5.3",
-    "zod": "^4.6.7"
+    "react-router": "^8.5.3"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.13",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

@@ -3,7 +3,7 @@ import { COMBAT_TABLES, PRESS_LABELS, scoreReps, scoreTime, type CombatEvent } f
 import { findCombatTrack, tableGenderOf, type CombatTrack } from './combatTracks'
 
 // The weight of each exercise in a combat soldier's final score.
-export const COMBAT_WEIGHTS: Record<CombatEvent, number> = {
+const COMBAT_WEIGHTS: Record<CombatEvent, number> = {
   run: 0.3,
   pullUps: 0.2,
   press: 0.2,
@@ -11,7 +11,7 @@ export const COMBAT_WEIGHTS: Record<CombatEvent, number> = {
   sprint: 0.1,
 }
 
-export const COMBAT_EVENTS: CombatEvent[] = ['run', 'pullUps', 'press', 'trapBar', 'sprint']
+const COMBAT_EVENTS: CombatEvent[] = ['run', 'pullUps', 'press', 'trapBar', 'sprint']
 
 export interface CombatReport {
   track: CombatTrack
@@ -56,7 +56,7 @@ export function weightedScore(scores: Record<CombatEvent, number | null>): numbe
   return Math.round(total + 1e-9)
 }
 
-export const COMBAT_EVENT_LABELS: Record<Exclude<CombatEvent, 'press'>, string> = {
+const COMBAT_EVENT_LABELS: Record<Exclude<CombatEvent, 'press'>, string> = {
   run: 'ריצת 3000',
   sprint: '2×150',
   pullUps: 'מתח',

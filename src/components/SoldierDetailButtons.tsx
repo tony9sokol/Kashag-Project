@@ -1,6 +1,6 @@
-import type { MouseEvent, PointerEvent } from 'react'
 import { setGender, setPraying, setStartWave } from '../db/soldierDetailsRepository'
 import type { Soldier, StartWave, Team } from '../db/schema'
+import { keepInputFocused } from './keepInputFocused'
 import { StartWaveSelect } from './StartWaveSelect'
 
 // One-tap fixes next to a soldier's name, for a list that came without gender or praying.
@@ -52,8 +52,4 @@ export function SoldierDetailButtons({ soldier, isReadOnly, waves, teams = [] }:
       )}
     </div>
   )
-}
-
-function keepInputFocused(event: PointerEvent<HTMLButtonElement> | MouseEvent<HTMLButtonElement>): void {
-  event.preventDefault()
 }

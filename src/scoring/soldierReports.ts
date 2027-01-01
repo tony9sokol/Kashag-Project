@@ -2,7 +2,7 @@ import type { Finish, Soldier, StartWave, Team, TestData } from '../db/schema'
 import { findWaveOfSoldier, getLiveFinishes } from '../db/timerSelectors'
 import { buildCombatReport, type CombatReport } from './combat/scoreCombat'
 import { finalScore, pushUpsScore, pushUpsStatus, type PushUpsStatus } from './pushUps'
-import { scoreSoldier } from './scoreSoldier'
+import { scoreSoldier } from './rules/scoreSoldier'
 import type { SoldierScore } from './types'
 
 const MILLISECONDS_PER_SECOND = 1000
