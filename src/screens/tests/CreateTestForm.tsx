@@ -1,39 +1,54 @@
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { z } from 'zod'
 import { FieldMessage } from '../../components/FieldMessage'
 import { fieldClass } from '../../components/fieldErrors'
 import { createTest } from '../../db/testsRepository'
 
-const createTestSchema = z.object({
-  name: z.string().trim().min(1, 'צריך לתת שם למבחן').max(60, 'שם ארוך מדי'),
-})
-
-type CreateTestValues = z.infer<typeof createTestSchema>
+const MAXIMUM_NAME_LENGTH = 60
 
 export function CreateTestForm() {
   const navigate = useNavigate()
-  const { register, handleSubmit, formState } = useForm<CreateTestValues>({
-    resolver: zodResolver(createTestSchema),
-    defaultValues: { name: '' },
-  })
+  const [name, setName] = useState('')
+  const [hasTried, setHasTried] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  // Shown from the first try on, and then kept up to date while typing.
+  const problem = describeNameProblem(name.trim())
+  const message = hasTried && problem ? problem : undefined
 
-  async function handleCreate(values: CreateTestValues) {
-    const testId = await createTest({ name: values.name, kind: 'alon' })
-    await navigate(`/tests/${testId}/settings`)
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setHasTried(true)
+    if (problem || isSaving) return
+    setIsSaving(true)
+    try {
+      const testId = await createTest({ name: name.trim(), kind: 'alon' })
+      await navigate(`/tests/${testId}/settings`)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
-    <form className="form" onSubmit={handleSubmit(handleCreate)}>
-      <label className={fieldClass('form-field', formState.errors.name?.message)}>
+    <form className="form" noValidate onSubmit={(event) => void handleSubmit(event)}>
+      <label className={fieldClass('form-field', message)}>
         <span>שם המבחן</span>
-        <input aria-label="שם המבחן" autoFocus autoComplete="off" {...register('name')} />
-        <FieldMessage id="new-test-name-error" message={formState.errors.name?.message} />
+        <input
+          aria-label="שם המבחן"
+          autoFocus
+          autoComplete="off"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <FieldMessage id="new-test-name-error" message={message} />
       </label>
-      <button type="submit" className="button primary" disabled={formState.isSubmitting}>
+      <button type="submit" className="button primary" disabled={isSaving}>
         יצירה
       </button>
     </form>
   )
+}
+
+function describeNameProblem(name: string): string | null {
+  if (name === '') return 'צריך לתת שם למבחן'
+  return name.length > MAXIMUM_NAME_LENGTH ? 'שם ארוך מדי' : null
 }

@@ -281,6 +281,22 @@ describe('test day flow', () => {
     expect(screen.queryByLabelText('שכיבות סמיכה של אורי לוי')).not.toBeInTheDocument()
   })
 
+  it('starts praying men and praying women apart, instead of one praying start', async () => {
+    renderApp()
+    await createTestWithRoster()
+    fireEvent.click(screen.getByRole('link', { name: 'טיימר' }))
+    for (const mark of ['מתפלל/ת', 'מתפללים', 'מתפללות'])
+      expect(await screen.findByRole('button', { name: mark })).toBeInTheDocument()
+    await startWave('מתפללים', START_TIME)
+    const [wave] = await database.startWaves.toArray()
+    expect(wave).toMatchObject({ markGroups: ['מתפללים'], label: 'מתפללים' })
+    // Once the men started apart, the women start on their own, not in a start of both.
+    vi.setSystemTime(SECOND_WAVE_PRESS)
+    fireEvent.click(await screen.findByRole('button', { name: /^הזנקה נוספת/ }, { timeout: 3000 }))
+    expect(await screen.findByRole('button', { name: 'מתפללות' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'מתפלל/ת' })).not.toBeInTheDocument()
+  })
+
   it('offers companies א to ו and the companies of the list, listed or not', async () => {
     renderApp()
     await createTestWithRoster()

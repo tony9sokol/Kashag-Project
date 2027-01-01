@@ -1,4 +1,4 @@
-import { keepInputFocused } from './keepInputFocused'
+import { keepInputFocused } from '../../components/keepInputFocused'
 
 interface NumberGridProps {
   bibs: number[]

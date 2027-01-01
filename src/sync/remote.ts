@@ -12,6 +12,8 @@ export interface RemoteChange {
   table: SyncedTable
   id: string
   value: SyncedRecord | null
+  // The record was created on this phone and the server has not confirmed it yet.
+  isNew?: boolean
 }
 
 export interface RemoteSnapshot {

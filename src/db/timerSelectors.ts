@@ -31,7 +31,7 @@ export function getStartedTeamIds(waves: StartWave[]): Set<string> {
   return new Set(getActiveWaves(waves).flatMap((wave) => wave.teamIds))
 }
 
-export function findWaveOfTeam(waves: StartWave[], teamId: string): StartWave | null {
+function findWaveOfTeam(waves: StartWave[], teamId: string): StartWave | null {
   return getActiveWaves(waves).find((wave) => wave.teamIds.includes(teamId)) ?? null
 }
 
@@ -39,7 +39,7 @@ export function getStartedCompanies(waves: StartWave[]): Set<string> {
   return new Set(getActiveWaves(waves).flatMap((wave) => wave.companies ?? []))
 }
 
-export function findWaveOfCompany(waves: StartWave[], company: string): StartWave | null {
+function findWaveOfCompany(waves: StartWave[], company: string): StartWave | null {
   return getActiveWaves(waves).find((wave) => (wave.companies ?? []).includes(company)) ?? null
 }
 
@@ -47,7 +47,7 @@ export function getStartedMarkGroups(waves: StartWave[]): Set<string> {
   return new Set(getActiveWaves(waves).flatMap((wave) => wave.markGroups))
 }
 
-export function findWaveOfStartGroup(waves: StartWave[], startGroupId: string): StartWave | null {
+function findWaveOfStartGroup(waves: StartWave[], startGroupId: string): StartWave | null {
   return getActiveWaves(waves).find((wave) => wave.markGroups.includes(startGroupId)) ?? null
 }
 
@@ -105,12 +105,17 @@ export function findOpenWave(waves: StartWave[]): StartWave | null {
   )
 }
 
-function findStartGroupsOfSoldier(soldier: Soldier): string[] {
+export function findStartGroupsOfSoldier(soldier: Soldier): string[] {
   const limitedFitnessGroup =
     soldier.limitedFitnessLevel === null
       ? undefined
       : ALON_RULES.limitedFitnessStartGroupIds[soldier.limitedFitnessLevel]
-  return [soldier.isPraying ? ALON_RULES.prayingStartGroupId : undefined, limitedFitnessGroup].filter(
+  // A praying soldier runs with the praying men's or women's start when there is one, and
+  // otherwise with the praying start of both.
+  const prayingGroups = soldier.isPraying
+    ? [ALON_RULES.prayingStartGroupIdsByGender[soldier.gender], ALON_RULES.prayingStartGroupId]
+    : []
+  return [...prayingGroups, limitedFitnessGroup].filter(
     (startGroupId): startGroupId is string => startGroupId !== undefined,
   )
 }

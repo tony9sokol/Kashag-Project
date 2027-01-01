@@ -58,7 +58,14 @@ export function NamesScreen() {
                   isReadOnly={isReadOnly}
                   onOpen={() => setOpenBib(finish.bib)}
                 />
-                {soldier && <SoldierDetailButtons soldier={soldier} isReadOnly={isReadOnly} />}
+                {soldier && (
+                  <SoldierDetailButtons
+                    soldier={soldier}
+                    isReadOnly={isReadOnly}
+                    waves={testData.waves}
+                    teams={testData.teams}
+                  />
+                )}
               </li>
             )
           })}

@@ -1,5 +1,5 @@
 import type { Cell, Worksheet } from 'exceljs'
-import type { Grade, ThresholdStatus } from '../scoring/types'
+import type { Grade } from '../scoring/types'
 
 // No brackets: the phone's spreadsheet viewer shows [hh] or [mm] as written. Run and walk times
 // stay under 24 hours, so plain hh:mm:ss shows them right.
@@ -21,15 +21,6 @@ const GRADE_FILL_COLORS: Record<Grade, string> = {
   exempt: 'FFE0E0E0',
   missing: 'FFE0E0E0',
   pending: 'FFF2F2F2',
-}
-
-const STATUS_GRADES: Record<ThresholdStatus, Grade> = {
-  passed: 'pass',
-  failed: 'fail',
-  exempt: 'exempt',
-  missingResults: 'missing',
-  toReview: 'missing',
-  pending: 'pending',
 }
 
 export function applyTableLayout(sheet: Worksheet, frozenColumnCount: number, headerRow = 1): void {
@@ -77,10 +68,6 @@ export function fillByGrade(cell: Cell, grade: Grade): void {
 
 export function fillCell(cell: Cell, argb: string): void {
   cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb } }
-}
-
-export function fillByStatus(cell: Cell, status: ThresholdStatus): void {
-  fillByGrade(cell, STATUS_GRADES[status])
 }
 
 export function fitColumnWidths(sheet: Worksheet): void {

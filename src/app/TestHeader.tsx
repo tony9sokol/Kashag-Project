@@ -2,12 +2,14 @@ import { Link } from 'react-router'
 import { Icon } from '../components/Icon'
 import type { TestData } from '../db/schema'
 import { TestStatusLine } from '../screens/TestStatusLine'
+import { useRole } from '../space/roleContext'
 import { PendingChangesNotice } from './PendingChangesNotice'
 import { SyncButton } from './SyncButton'
 import { TestMenu } from './TestMenu'
 import { useLatePendingCount } from './useLatePendingCount'
 
 export function TestHeader({ testData }: { testData: TestData }) {
+  const isStaff = useRole() === 'staff'
   const hasLateChanges = useLatePendingCount() > 0
   return (
     <header className="test-header">
@@ -21,7 +23,7 @@ export function TestHeader({ testData }: { testData: TestData }) {
         <PendingChangesNotice />
       </div>
       <SyncButton />
-      <TestMenu testData={testData} />
+      {isStaff && <TestMenu testData={testData} />}
     </header>
   )
 }

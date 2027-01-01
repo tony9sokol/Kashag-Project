@@ -14,7 +14,7 @@ export function setSyncStatus(next: SyncStatus): void {
   listeners.forEach((listener) => listener())
 }
 
-export function getSyncStatus(): SyncStatus {
+function getSyncStatus(): SyncStatus {
   return status
 }
 

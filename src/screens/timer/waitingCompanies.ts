@@ -4,7 +4,7 @@ import { aliasLetterOf, findOpenWave, getStartedCompanies, getStartedTeamIds } f
 
 // Companies that can always be started, even before anyone is listed. Companies from the
 // list are added after them.
-export const FIXED_COMPANIES = ['א', 'ב', 'ג', 'ד', 'ה', 'ו']
+const FIXED_COMPANIES = ['א', 'ב', 'ג', 'ד', 'ה', 'ו']
 
 // א to ו, then the list's other companies. A company is waiting until it started by name or
 // all its listed teams started.

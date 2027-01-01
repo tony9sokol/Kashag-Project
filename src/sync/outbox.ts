@@ -32,7 +32,10 @@ export function createOutbox(
   }
   return {
     put(changes) {
-      for (const change of changes) entries.set(keyOf(change), change)
+      for (const change of changes) {
+        const isNew = change.isNew || (change.value !== null && entries.get(keyOf(change))?.isNew)
+        entries.set(keyOf(change), isNew ? { ...change, isNew } : change)
+      }
       save()
     },
     list: () => [...entries.values()],

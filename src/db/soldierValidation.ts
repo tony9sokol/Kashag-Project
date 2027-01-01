@@ -18,7 +18,16 @@ const MALE_WORDS = ['ב', 'בן', 'ז', 'זכר', 'm', 'male']
 const FEMALE_WORDS = ['נ', 'בת', 'נקבה', 'f', 'female']
 const PRAYING_WORDS = ['כן', 'v', 'x', '✓', '✔', '1', 'מתפלל', 'מתפללת', 'מתפלל/ת', 'true', 'yes']
 const NOT_PRAYING_WORDS = ['', 'לא', '0', 'false', 'no']
-const LIMITED_FITNESS_TEXTS: Record<string, LimitedFitnessLevel> = { '1': 1, '2': 2, 'כ"מ 1': 1, 'כ"מ 2': 2 }
+const LIMITED_FITNESS_TEXTS: Record<string, LimitedFitnessLevel> = {
+  '0': 0,
+  '1': 1,
+  '2': 2,
+  '3': 3,
+  'כ"מ 0': 0,
+  'כ"מ 1': 1,
+  'כ"מ 2': 2,
+  'כ"מ 3': 3,
+}
 const PRAYING_LABEL = 'מתפלל/ת'
 
 export function parseGender(text: string): Gender | null {
@@ -47,7 +56,10 @@ function splitLimitedFitnessText(text: string): { level: string; isPushUpsExempt
 
 export function isKnownLimitedFitnessText(text: string): boolean {
   const { level, isPushUpsExempt } = splitLimitedFitnessText(text)
-  return (level === '' && !isPushUpsExempt) || level in LIMITED_FITNESS_TEXTS
+  if (level === '') return !isPushUpsExempt
+  const parsed = LIMITED_FITNESS_TEXTS[level]
+  // 0 and 3 already do no push-ups: 0+0 and 3+0 mean nothing more.
+  return parsed !== undefined && !(isPushUpsExempt && (parsed === 0 || parsed === 3))
 }
 
 export function parseLimitedFitnessLevel(text: string): LimitedFitnessLevel | null {
@@ -62,7 +74,9 @@ export function isPushUpsExemptText(text: string): boolean {
 export function describeSoldierMarks(soldier: Soldier): string[] {
   const marks = soldier.isPraying ? [PRAYING_LABEL] : []
   if (soldier.limitedFitnessLevel === null) return marks
-  return [...marks, `כ"מ ${soldier.limitedFitnessLevel}${soldier.isPushUpsExempt ? '+0' : ''}`]
+  const level = soldier.limitedFitnessLevel
+  const withZero = soldier.isPushUpsExempt && (level === 1 || level === 2)
+  return [...marks, `כ"מ ${level}${withZero ? '+0' : ''}`]
 }
 
 // The optional details entered by hand, for showing next to a soldier's name.
@@ -77,20 +91,6 @@ function normalizeText(text: string): string {
   return text.trim().toLowerCase().replace(/״/g, '"').replace(/\s+/g, ' ')
 }
 
-// Roles as people write them in a file: חיר, שריון, הנדסה, עוקץ and so on.
-const ROLE_WORDS: Array<[RoleType, string[]]> = [
-  ['חי"ר', ['חי"ר', 'חיר', "חי'ר"]],
-  ['מיוחדות', ['מיוחדות', 'מיוחד']],
-  ['שריון+הנדסה', ['שריון+הנדסה', 'שריון', 'הנדסה', 'שריון והנדסה', 'שריון/הנדסה']],
-  ['יהלום/עוקץ', ['יהלום/עוקץ', 'יהלום', 'עוקץ', 'יהלום ועוקץ', 'יהל"ם']],
-]
-
-export function parseRoleType(text: string): RoleType | null | 'unknown' {
-  const normalized = normalizeText(text)
-  if (normalized === '' || normalized === 'מטה') return null
-  return ROLE_WORDS.find(([, words]) => words.includes(normalized))?.[0] ?? 'unknown'
-}
-
 // The battalion can settle the role: אלון and ארז are all staff (מטה) and גפן all מובחר ב׳, so
 // there is no role to choose there.
 export function battalionRoleNote(battalion: Battalion | null | undefined): string | null {
@@ -99,7 +99,7 @@ export function battalionRoleNote(battalion: Battalion | null | undefined): stri
   return null
 }
 
-export function roleTypesOf(battalion: Battalion | null | undefined): readonly RoleType[] {
+function roleTypesOf(battalion: Battalion | null | undefined): readonly RoleType[] {
   return battalionRoleNote(battalion) ? [] : ROLE_TYPES
 }
 

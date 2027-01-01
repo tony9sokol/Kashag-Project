@@ -177,6 +177,24 @@ describe('buildResultsFile', () => {
     expect(tables.getCell('L33').value).toBe('30+')
   })
 
+  it('says in a company sheet whether a soldier with no time is כ"מ, and what is missing', async () => {
+    const base = scoringScenarios()
+    const extra = [
+      { id: 'walker', name: 'ו. כ"מ 1 בלי הליכה', limitedFitnessLevel: 1 },
+      { id: 'plain', name: 'ז. לא כ"מ בלי ריצה', limitedFitnessLevel: null },
+      { id: 'notTested', name: 'ח. כ"מ 3', limitedFitnessLevel: 3 },
+    ].map((each) => ({ ...base.soldiers[0], ...each, bib: null }))
+    const workbook = await readWorkbook({ ...base, soldiers: [...base.soldiers, ...extra] as TestData['soldiers'] })
+    const company = workbook.getWorksheet('א')!
+    const rows = [...Array(company.rowCount).keys()].map((index) => company.getRow(index + 1))
+    const noteOf = (name: string) => rows.find((row) => row.getCell('G').value === name)!
+    expect(noteOf('ו. כ"מ 1 בלי הליכה').getCell('U').value).toBe('כ"מ 1 · חסרה הליכה')
+    expect(noteOf('ו. כ"מ 1 בלי הליכה').getCell('J').value).toBe('V')
+    expect(noteOf('ז. לא כ"מ בלי ריצה').getCell('U').value).toBe('לא כ"מ · חסרה ריצה')
+    expect(noteOf('ח. כ"מ 3').getCell('U').value).toBe('כ"מ 3: לא נבחן')
+    expect(noteOf('ח. כ"מ 3').getCell('K').value).toBe('V')
+  })
+
   it('uses effective thresholds and separates missing times from review and failure in company blocks', async () => {
     const workbook = await readWorkbook(scoringScenarios())
     const company = workbook.getWorksheet('א')!
@@ -217,6 +235,10 @@ describe('buildResultsFile', () => {
     // מצטיינים is by the final score, so without push-ups nobody is on it yet.
     expect(workbook.getWorksheet('מצטיינים')?.getCell('I10').value).toBeNull()
     expect(workbook.getWorksheet('נכשלים')?.getCell('H10').value).toBe('ג. מעבר לסף')
+    // The failed list also shows the push-ups done.
+    const failed = workbook.getWorksheet('נכשלים')!
+    expect(failed.getCell('K9').value).toBe('שכיבות סמיכה')
+    expect(failed.getCell('L9').value).toBe('כשג כוח')
     const missing = workbook.getWorksheet('חסרי תוצאה')!
     // The list is by the final result: a soldier who ran but has no push-ups yet is on it too.
     const missingRows = [...Array(missing.rowCount).keys()].map((index) => missing.getRow(index + 1))

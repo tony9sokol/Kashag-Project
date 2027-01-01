@@ -1,6 +1,12 @@
 import type { Team, TestData } from '../../db/schema'
 import { START_GROUP_IDS } from '../../db/soldierValidation'
-import { findOpenWave, findStartGroupOfSoldier, getStartedMarkGroups, getStartedTeamIds } from '../../db/timerSelectors'
+import { ALON_RULES } from '../../scoring/rules/alonRules'
+import {
+  findOpenWave,
+  findStartGroupsOfSoldier,
+  getStartedMarkGroups,
+  getStartedTeamIds,
+} from '../../db/timerSelectors'
 import { findWaitingCompanies } from './waitingCompanies'
 
 export function findWaitingTeams(testData: TestData): Team[] {
@@ -11,7 +17,16 @@ export function findWaitingTeams(testData: TestData): Team[] {
 export function findWaitingMarks(testData: TestData): string[] {
   if (findOpenWave(testData.waves)) return []
   const startedMarks = getStartedMarkGroups(testData.waves)
-  return START_GROUP_IDS.filter((startGroupId) => !startedMarks.has(startGroupId))
+  // Praying soldiers start either all together or as men and women apart, not both ways.
+  const { prayingStartGroupId, prayingStartGroupIdsByGender } = ALON_RULES
+  const genderGroups = Object.values(prayingStartGroupIdsByGender)
+  const hasStartedApart = genderGroups.some((group) => startedMarks.has(group))
+  return START_GROUP_IDS.filter(
+    (startGroupId) =>
+      !startedMarks.has(startGroupId) &&
+      !(startGroupId === prayingStartGroupId && hasStartedApart) &&
+      !(genderGroups.includes(startGroupId) && startedMarks.has(prayingStartGroupId)),
+  )
 }
 
 export function countInSelection(
@@ -26,9 +41,9 @@ export function countInSelection(
     waitingTeams.filter((team) => isEveryone || companies.includes(team.company)).map((team) => team.id),
   )
   return testData.soldiers.filter((soldier) => {
-    const mark = findStartGroupOfSoldier(soldier)
-    if (mark !== null && startedMarks.has(mark)) return false
-    return teamIds.has(soldier.teamId) || (mark !== null && marks.includes(mark))
+    const ownGroups = findStartGroupsOfSoldier(soldier)
+    if (ownGroups.some((group) => startedMarks.has(group))) return false
+    return teamIds.has(soldier.teamId) || ownGroups.some((group) => marks.includes(group))
   }).length
 }
 

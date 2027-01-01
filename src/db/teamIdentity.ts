@@ -8,7 +8,7 @@ export interface TeamKey {
   battalion?: Battalion | null
 }
 
-export function isSameTeam(team: Team, key: TeamKey): boolean {
+function isSameTeam(team: Team, key: TeamKey): boolean {
   return (
     team.name === key.name.trim() &&
     team.company === key.company.trim() &&

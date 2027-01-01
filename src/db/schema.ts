@@ -3,7 +3,8 @@ import type { RunRules } from '../scoring/rules/runRules'
 export type TestKind = 'alon'
 export type TestStatus = 'open' | 'closed'
 export type Gender = 'M' | 'F'
-export type LimitedFitnessLevel = 1 | 2
+// כ"מ 0 only runs, 1 walks and does push-ups, 2 only does push-ups, 3 is not tested.
+export type LimitedFitnessLevel = 0 | 1 | 2 | 3
 
 export const MAXIMUM_FINISHES = 400
 export const MAXIMUM_WAVES = 10

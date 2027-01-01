@@ -1,10 +1,19 @@
-import type { MouseEvent, PointerEvent } from 'react'
-import { setGender, setPraying } from '../db/soldierDetailsRepository'
-import type { Soldier } from '../db/schema'
+import { setGender, setPraying, setStartWave } from '../db/soldierDetailsRepository'
+import type { Soldier, StartWave, Team } from '../db/schema'
+import { keepInputFocused } from './keepInputFocused'
+import { StartWaveSelect } from './StartWaveSelect'
 
 // One-tap fixes next to a soldier's name, for a list that came without gender or praying.
 // The keyboard stays open on the field being typed in.
-export function SoldierDetailButtons({ soldier, isReadOnly }: { soldier: Soldier; isReadOnly: boolean }) {
+interface SoldierDetailButtonsProps {
+  soldier: Soldier
+  isReadOnly: boolean
+  // Given on the names screen, where a wrong start shows as a wrong time.
+  waves?: StartWave[]
+  teams?: Team[]
+}
+
+export function SoldierDetailButtons({ soldier, isReadOnly, waves, teams = [] }: SoldierDetailButtonsProps) {
   const isFemale = soldier.gender === 'F'
   return (
     <div className="soldier-details">
@@ -30,10 +39,17 @@ export function SoldierDetailButtons({ soldier, isReadOnly }: { soldier: Soldier
       >
         {soldier.isPraying ? '✓ ' : ''}מתפלל/ת
       </button>
+      {waves && (
+        <StartWaveSelect
+          soldier={soldier}
+          waves={waves}
+          teams={teams}
+          value={soldier.startWaveId ?? null}
+          disabled={isReadOnly}
+          className="start-wave-select"
+          onChange={(startWaveId) => void setStartWave(soldier.id, startWaveId)}
+        />
+      )}
     </div>
   )
-}
-
-function keepInputFocused(event: PointerEvent<HTMLButtonElement> | MouseEvent<HTMLButtonElement>): void {
-  event.preventDefault()
 }

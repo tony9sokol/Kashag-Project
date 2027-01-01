@@ -1,11 +1,10 @@
-import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc, type Firestore } from 'firebase/firestore'
+import { collection, deleteDoc, doc, onSnapshot, setDoc, type Firestore } from 'firebase/firestore'
 import type { PublishedResultsWriter } from './publisher'
 import type { PublishedTest } from './publishedResults'
 
-// results/{token} holds the team code, readable only by the security rules, which use it to
-// check that a writer belongs to the team. results/{token}/tests/{testId} is the cadets' copy.
-export async function prepareResultsSpace(firestore: Firestore, spaceCode: string, uid: string, token: string) {
-  await setDoc(doc(firestore, 'spaces', spaceCode, 'members', uid), { joinedAt: serverTimestamp() })
+// results/{token} holds the space id, readable only by the security rules, which use it to
+// check that a writer is a staff phone of the team. results/{token}/tests/{testId} is the cadets' copy.
+export async function prepareResultsSpace(firestore: Firestore, spaceCode: string, token: string) {
   await setDoc(doc(firestore, 'results', token), { spaceCode })
 }
 

@@ -65,7 +65,7 @@ function validateFields(values: RosterRowValues): string[] {
   if (normalizeSoldierName(values.name).length < 2) errors.push('חסר שם מלא')
   if (parseGender(values.genderText) === null) errors.push('מין לא מוכר (בן או בת)')
   if (!isKnownPrayingText(values.prayingText)) errors.push('מתפלל: כן או ריק')
-  if (!isKnownLimitedFitnessText(values.limitedFitnessText)) errors.push('כ"מ: 1, 2, 1+0, 2+0 או ריק')
+  if (!isKnownLimitedFitnessText(values.limitedFitnessText)) errors.push('כ"מ: 0, 1, 2, 3, 1+0, 2+0 או ריק')
   const level = parseTestLevel(values.levelText)
   if (level === 'unknown') errors.push('רמת מבחן: 1, 2, 3 או ריק')
   else if (level === 3 && parseGender(values.genderText) === 'F') errors.push('רמת מבחן לבנות: 1, 2 או ריק')

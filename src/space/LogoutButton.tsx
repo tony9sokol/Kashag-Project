@@ -1,17 +1,19 @@
 import { ConfirmButton } from '../components/ConfirmButton'
-import { forgetSpaceCode, readSpaceCode } from './spaceCode'
+import { endLogin, readLogin, type Role } from './login'
+
+const ROLE_LABELS: Record<Role, string> = { staff: 'מדא״גיות', commander: 'מפק״צים' }
 
 export function LogoutButton() {
-  const spaceCode = readSpaceCode()
-  if (!spaceCode) return null
+  const login = readLogin()
+  if (!login) return null
   return (
     <>
-      <p className="hint-text">קוד צוות: {spaceCode}. כדי לחזור אחרי יציאה צריך את הקוד ואינטרנט.</p>
+      <p className="hint-text">כניסה של {ROLE_LABELS[login.role]}. כדי לחזור אחרי יציאה צריך את הסיסמה ואינטרנט.</p>
       <ConfirmButton
         label="יציאה מהצוות"
         confirmationLabel="לצאת?"
         onConfirm={() => {
-          forgetSpaceCode()
+          endLogin()
           window.location.reload()
         }}
       />

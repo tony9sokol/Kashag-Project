@@ -8,6 +8,7 @@ import type { Soldier, Team } from '../../db/schema'
 import { rulesOfTest } from '../../scoring/rules/rulesOfTest'
 import { pushUpsStatus } from '../../scoring/pushUps'
 import { buildSoldierReports } from '../../scoring/soldierReports'
+import { useRole } from '../../space/roleContext'
 import { CombatRow } from './CombatRow'
 import { COMBAT_CELLS } from './strengthCells'
 import { ClosedTestNotice } from '../settings/ClosedTestNotice'
@@ -21,13 +22,19 @@ const ALL_TEAMS = 'all'
 // result, Enter moves to the next box.
 export function StrengthScreen() {
   const { testData, isReadOnly } = useTestContext()
+  const isStaff = useRole() === 'staff'
   const [teamId, setTeamId] = useState(ALL_TEAMS)
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const inputs = useRef(new Map<string, HTMLInputElement>())
   const rules = rulesOfTest(testData.test)
 
   if (testData.soldiers.length === 0)
-    return <EmptyState icon="strength" message="אין עדיין רשימת חיילים. מוסיפים אותה במסך ״חיילים״." />
+    return (
+      <EmptyState
+        icon="strength"
+        message={`אין עדיין רשימת חיילים. ${isStaff ? 'מוסיפים אותה במסך ״חיילים״.' : 'המדא״גיות מוסיפות אותה.'}`}
+      />
+    )
 
   const teams = sortTeams(testData.teams.filter((team) => testData.soldiers.some((s) => s.teamId === team.id)))
   const shown = testData.soldiers

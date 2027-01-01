@@ -3,10 +3,9 @@ import { StatusTag } from '../../components/StatusTag'
 import { describeSoldierDetails, describeSoldierMarks } from '../../db/soldierValidation'
 import { formatSeconds } from '../../lib/timeFormatting'
 import { combatEventLabel } from '../../scoring/combat/scoreCombat'
-import type { SoldierReport } from '../../scoring/soldierReports'
+import { currentScore, type SoldierReport } from '../../scoring/soldierReports'
 import { COMBAT_CELLS } from '../strength/strengthCells'
 import { describeResult } from './resultStatus'
-import { findCurrentScore } from './weightedScore'
 
 const NOTHING = '–'
 
@@ -45,7 +44,7 @@ export function ResultDetails({ report, teamLabel, onClose }: ResultDetailsProps
             <Detail label="ציון שכיבות" value={report.pushUpsScore} />
           </>
         )}
-        <Detail label="ציון משוקלל" value={findCurrentScore(report)} />
+        <Detail label="ציון משוקלל" value={currentScore(report)} />
         {combat && <Detail label={`סף · ${combat.track.label}`} value={combat.track.thresholdScore} />}
         {soldier.notes && <Detail label="הערות" value={soldier.notes} />}
       </dl>

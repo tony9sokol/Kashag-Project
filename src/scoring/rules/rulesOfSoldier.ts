@@ -7,7 +7,7 @@ import type { RunRules } from './runRules'
 // their tables are in.
 export type ScoreProfile = 'staff'
 
-export function profileOfSoldier(_soldier: Soldier): ScoreProfile {
+function profileOfSoldier(_soldier: Soldier): ScoreProfile {
   return 'staff'
 }
 

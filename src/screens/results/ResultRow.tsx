@@ -1,9 +1,9 @@
 import { StatusTag } from '../../components/StatusTag'
 import type { Test } from '../../db/schema'
 import { formatSeconds } from '../../lib/timeFormatting'
-import type { SoldierReport } from '../../scoring/soldierReports'
+import { currentScore, type SoldierReport } from '../../scoring/soldierReports'
 import { describeResult } from './resultStatus'
-import { findCurrentScore, findScoreTone } from './weightedScore'
+import { findScoreTone } from './weightedScore'
 
 const NOTHING = '–'
 
@@ -18,7 +18,7 @@ interface ResultRowProps {
 export function ResultRow({ report, test, onOpen }: ResultRowProps) {
   const { soldier, score, combat, pushUps } = report
   const result = describeResult(report)
-  const current = findCurrentScore(report)
+  const current = currentScore(report)
   const tone = current === null ? 'none' : findScoreTone(current, report, test)
   return (
     <button type="button" className="row result-row" aria-label={`פרטים על ${soldier.name}`} onClick={onOpen}>

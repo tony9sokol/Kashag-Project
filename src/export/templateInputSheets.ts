@@ -1,3 +1,4 @@
+import { isExemptFromPushUps } from '../scoring/pushUps'
 import type { Workbook } from 'exceljs'
 import type { TestData } from '../db/schema'
 import { findStartGroupOfSoldier, getLiveFinishes } from '../db/timerSelectors'
@@ -32,7 +33,7 @@ export function addTemplateInputSheets(workbook: Workbook, testData: TestData, r
   for (const { soldier, teamName } of reports) {
     const mark = findStartGroupOfSoldier(soldier)
     const gender = GENDER_LABELS[soldier.gender]
-    const pushUps = soldier.isPushUpsExempt ? 'פטור' : (soldier.pushUps ?? null)
+    const pushUps = isExemptFromPushUps(soldier) ? 'פטור' : (soldier.pushUps ?? null)
     if (soldier.bib !== null) names.addRow([soldier.bib, soldier.name, teamName, gender, pushUps, mark])
     strength.addRow([teamName, soldier.name, pushUps, soldier.bib])
     roster.addRow([soldier.name, teamName, gender, mark])

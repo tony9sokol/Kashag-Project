@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
+import { SegmentedControl } from '../../components/SegmentedControl'
 import { getClockSync, subscribeClockSync } from '../../lib/sharedClock'
 import { useTemporaryArming } from '../../lib/useTemporaryArming'
 import { isFirebaseConfigured } from '../../sync/firebaseConfig'
@@ -48,20 +49,7 @@ export function TimerRolePicker({ role, onChange, isLocked }: TimerRolePickerPro
   }
   return (
     <div className="timer-role">
-      <div className="segmented-control" role="radiogroup" aria-label="תפקיד הטלפון">
-        {TIMER_ROLES.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={role === value}
-            className={`segment ${role === value ? 'selected' : ''}`}
-            onClick={() => choose(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl label="תפקיד הטלפון" options={TIMER_ROLES} value={role} onChange={choose} />
       <p className="hint-text">{HINTS[role]}</p>
       <ClockStatus />
     </div>

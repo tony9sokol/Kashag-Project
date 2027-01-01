@@ -19,7 +19,7 @@ const REMEASURE_MILLISECONDS = 10 * 60 * 1000
 // Measures this phone's clock against the server's: writes a server-stamped probe and reads
 // the stamp back. The probe sits in startWaves (the rules allow only the synced tables) under
 // an id the sync skips, and is deleted right after.
-export async function measureClockOffset(firestore: Firestore, spaceCode: string, deviceId: string): Promise<void> {
+async function measureClockOffset(firestore: Firestore, spaceCode: string, deviceId: string): Promise<void> {
   if (typeof navigator !== 'undefined' && !navigator.onLine) return
   const probe = doc(firestore, 'spaces', spaceCode, 'startWaves', `${CLOCK_PROBE_PREFIX}${deviceId}`)
   const samples: ClockSync[] = []

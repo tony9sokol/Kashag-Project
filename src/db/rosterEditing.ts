@@ -140,6 +140,8 @@ export interface SoldierEdit {
   battalion: Battalion | null
   testLevel: TestLevel | null
   notes: string
+  // Left out, the start stays as it is.
+  startWaveId?: string | null
 }
 
 // Changes a soldier's details: their results and finish number stay. A team, company or
@@ -183,6 +185,7 @@ export async function updateSoldier(soldierId: string, edit: SoldierEdit): Promi
       // The level now says it; a role from before levels would only disagree.
       roleType: null,
       notes: cleanNotes(edit.notes),
+      ...(edit.startWaveId !== undefined && { startWaveId: edit.startWaveId }),
       updatedAt: Date.now(),
     })
     return {}

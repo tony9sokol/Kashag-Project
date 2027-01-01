@@ -162,8 +162,11 @@ export const ALON_RULES: RunRules = {
   startGroups: [
     { id: 'כ"מ 1', label: 'כ"מ 1' },
     { id: 'מתפלל', label: 'מתפלל/ת' },
+    { id: 'מתפללים', label: 'מתפללים' },
+    { id: 'מתפללות', label: 'מתפללות' },
   ],
   prayingStartGroupId: 'מתפלל',
+  prayingStartGroupIdsByGender: { M: 'מתפללים', F: 'מתפללות' },
   limitedFitnessStartGroupIds: { 1: 'כ"מ 1' },
   walkingLimitedFitnessLevel: 1,
   pushUpsOnlyLimitedFitnessLevel: 2,

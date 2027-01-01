@@ -4,7 +4,7 @@ import { EmptyState } from '../../components/EmptyState'
 import { Icon } from '../../components/Icon'
 import { Sheet } from '../../components/Sheet'
 import { removeSoldier } from '../../db/rosterEditing'
-import type { Soldier, Team } from '../../db/schema'
+import type { Soldier, StartWave, Team } from '../../db/schema'
 import { describeSoldierDetails, describeSoldierMarks } from '../../db/soldierValidation'
 import { CompanyFilter } from '../CompanyFilter'
 import { CompanyRename } from '../CompanyRename'
@@ -15,10 +15,11 @@ interface RosterListProps {
   testId: string
   soldiers: Soldier[]
   teams: Team[]
+  waves?: StartWave[]
   isReadOnly: boolean
 }
 
-export function RosterList({ testId, soldiers, teams, isReadOnly }: RosterListProps) {
+export function RosterList({ testId, soldiers, teams, waves, isReadOnly }: RosterListProps) {
   const [query, setQuery] = useState('')
   const [chosenCompany, setCompany] = useState(ALL_COMPANIES)
   // A company that was just renamed is not there to filter by any more.
@@ -97,7 +98,12 @@ export function RosterList({ testId, soldiers, teams, isReadOnly }: RosterListPr
           ) : (
             <>
               <p className="hint-text">{describeResults(openSoldier).join(' · ')}</p>
-              <EditSoldierForm soldier={openSoldier} teams={teams} onClose={() => setOpenSoldierId(null)} />
+              <EditSoldierForm
+                soldier={openSoldier}
+                teams={teams}
+                waves={waves}
+                onClose={() => setOpenSoldierId(null)}
+              />
               <p className="hint-text">
                 {openSoldier.bib === null
                   ? 'הסרה מוחקת את החייל/ת מהרשימה, יחד עם תוצאות הכוח.'

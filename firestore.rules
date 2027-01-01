@@ -2,45 +2,79 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isMemberOf(spaceCode) {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/spaces/$(spaceCode)/members/$(request.auth.uid));
+    // The role this phone's password gives it in a team, or null. The password is looked up
+    // on every request, so deleting it in the Firebase console cuts off at once every phone
+    // that logged in with it.
+    function roleIn(space) {
+      let member = get(/databases/$(database)/documents/spaces/$(space)/members/$(request.auth.uid));
+      let password = get(/databases/$(database)/documents/passwords/$(member.data.password));
+      return password.data.space == space ? password.data.role : null;
     }
 
-    // A team exists only if its document was created in the Firebase console.
-    // The document id is the team code, so knowing the code is what gives access.
-    match /spaces/{spaceCode} {
-      // The app checks a typed code by reading this one document. Listing all teams,
-      // or creating and changing teams from the app, is not allowed.
-      allow get: if request.auth != null;
+    function isStaff(space) {
+      return request.auth != null && roleIn(space) == 'staff';
+    }
 
+    function isCommander(space) {
+      return request.auth != null && roleIn(space) == 'commander';
+    }
+
+    // What a commander enters on the names and strength screens. The same list is in
+    // src/sync/commanderFields.ts.
+    function commanderChangesOnlyResults() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'bib', 'gender', 'testLevel', 'isPraying', 'startWaveId',
+        'pushUps', 'isPushUpsExempt', 'sprintSeconds', 'pullUps', 'pressReps', 'trapBarReps',
+        'updatedAt'
+      ]);
+    }
+
+    // passwords/{password}: { space, role: 'staff' | 'commander' }, created only in the
+    // Firebase console. The app checks a typed password by reading this one document;
+    // listing passwords, or changing them from the app, is not allowed.
+    match /passwords/{password} {
+      allow get: if request.auth != null;
+    }
+
+    // The space id says where a team's data is. Knowing it gives no access.
+    match /spaces/{space} {
       match /{table}/{recordId} {
-        allow read, write: if request.auth != null
-          && table in ['tests', 'teams', 'soldiers', 'startWaves', 'finishes']
-          && exists(/databases/$(database)/documents/spaces/$(spaceCode));
+        allow read: if table in ['tests', 'teams', 'soldiers', 'startWaves', 'finishes']
+          && (isStaff(space) || isCommander(space));
+        allow write: if table in ['tests', 'teams', 'soldiers', 'startWaves', 'finishes']
+          && isStaff(space);
       }
 
-      // A phone that logged in with the code records itself here, so the results rules
-      // below can tell team phones from cadets.
+      match /soldiers/{soldierId} {
+        allow update: if isCommander(space) && commanderChangesOnlyResults();
+        // A runner who is not on the list, added from a finish number.
+        allow create: if isCommander(space);
+      }
+
+      match /teams/{teamId} {
+        allow create: if isCommander(space);
+      }
+
+      // A phone records here the password it logged in with, which is what gives it a role.
       match /members/{uid} {
         allow create, update: if request.auth != null
           && request.auth.uid == uid
-          && exists(/databases/$(database)/documents/spaces/$(spaceCode));
+          && get(/databases/$(database)/documents/passwords/$(request.resource.data.password)).data.space == space;
       }
     }
 
-    // The cadets' results. The link token is derived from the team code but does not
-    // reveal it. results/{token} holds the team code and is never readable by phones:
-    // the rules read it to check that a writer is a team phone.
+    // The cadets' results. The link token is derived from the space id but does not reveal
+    // it. results/{token} holds the space id and is never readable by phones: the rules read
+    // it to check that a writer is a staff phone.
     match /results/{token} {
-      allow create: if token.size() == 32 && isMemberOf(request.resource.data.spaceCode);
+      allow create: if token.size() == 32 && isStaff(request.resource.data.spaceCode);
       allow update: if request.resource.data.spaceCode == resource.data.spaceCode
-        && isMemberOf(resource.data.spaceCode);
+        && isStaff(resource.data.spaceCode);
 
       match /tests/{testId} {
-        // Anyone with the link can read; only team phones can change what is shown.
+        // Anyone with the link can read; only staff phones can change what is shown.
         allow read: if true;
-        allow write: if isMemberOf(get(/databases/$(database)/documents/results/$(token)).data.spaceCode);
+        allow write: if isStaff(get(/databases/$(database)/documents/results/$(token)).data.spaceCode);
       }
     }
   }

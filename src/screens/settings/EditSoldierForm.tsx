@@ -1,38 +1,24 @@
 import { CompanyLetterPicker } from '../CompanyLetterPicker'
 import { useState, type FormEvent } from 'react'
+import { BattalionSelect } from '../../components/BattalionSelect'
+import { SegmentedControl } from '../../components/SegmentedControl'
+import { GENDER_OPTIONS, LIMITED_FITNESS_OPTIONS } from '../../components/soldierOptions'
+import { StartWaveSelect } from '../../components/StartWaveSelect'
 import { TestLevelField } from '../../components/TestLevelField'
 import { updateSoldier } from '../../db/rosterEditing'
-import {
-  BATTALIONS,
-  type Battalion,
-  type Gender,
-  type LimitedFitnessLevel,
-  type Soldier,
-  type Team,
-  type TestLevel,
-} from '../../db/schema'
+import { type Battalion, type Gender, type Soldier, type StartWave, type Team, type TestLevel } from '../../db/schema'
 import { allowedTestLevel, testLevelOf } from '../../db/soldierValidation'
-
-const GENDER_OPTIONS: Array<{ value: Gender; label: string }> = [
-  { value: 'M', label: 'בן' },
-  { value: 'F', label: 'בת' },
-]
-
-const LIMITED_FITNESS_OPTIONS: Array<{ value: LimitedFitnessLevel | null; label: string }> = [
-  { value: null, label: 'ללא' },
-  { value: 1, label: 'כ"מ 1' },
-  { value: 2, label: 'כ"מ 2' },
-]
 
 interface EditSoldierFormProps {
   soldier: Soldier
   teams: Team[]
+  waves?: StartWave[]
   onClose: () => void
 }
 
 // Fixing a soldier's details after the list is in: name, team, company, gender and the rest.
 // Their finish number and results stay.
-export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProps) {
+export function EditSoldierForm({ soldier, teams, waves = [], onClose }: EditSoldierFormProps) {
   const team = teams.find((each) => each.id === soldier.teamId)
   const [name, setName] = useState(soldier.name)
   const [teamName, setTeamName] = useState(team?.name ?? '')
@@ -42,6 +28,7 @@ export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProp
   const [battalion, setBattalion] = useState<Battalion | null>(soldier.battalion ?? team?.battalion ?? null)
   const [testLevel, setTestLevel] = useState<TestLevel | null>(testLevelOf(soldier))
   const [isPraying, setIsPraying] = useState(soldier.isPraying)
+  const [startWaveId, setStartWaveId] = useState(soldier.startWaveId ?? null)
   const [notes, setNotes] = useState(soldier.notes ?? '')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -59,6 +46,7 @@ export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProp
       battalion,
       testLevel: allowedTestLevel(battalion, gender, testLevel),
       notes,
+      startWaveId,
     })
     setIsSaving(false)
     if (result.error) setError(result.error)
@@ -76,71 +64,35 @@ export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProp
         <span>שם מלא</span>
         <input aria-label="שם מלא" value={name} autoComplete="off" onChange={(event) => setName(event.target.value)} />
       </label>
-      <>
-        <label className="form-field">
-          <span>צוות</span>
-          <input
-            aria-label="צוות"
-            value={teamName}
-            inputMode="numeric"
-            autoComplete="off"
-            onChange={(event) => setTeamName(event.target.value)}
-          />
-        </label>
-        <div className="form-field">
-          <span>פלוגה</span>
-          <CompanyLetterPicker company={company} onChange={setCompany} />
-        </div>
-      </>
+      <label className="form-field">
+        <span>צוות</span>
+        <input
+          aria-label="צוות"
+          value={teamName}
+          inputMode="numeric"
+          autoComplete="off"
+          onChange={(event) => setTeamName(event.target.value)}
+        />
+      </label>
+      <div className="form-field">
+        <span>פלוגה</span>
+        <CompanyLetterPicker company={company} onChange={setCompany} />
+      </div>
       <div className="form-field">
         <span>מין</span>
-        <div className="segmented-control" role="radiogroup" aria-label="מין">
-          {GENDER_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              aria-checked={gender === option.value}
-              className={`segment ${gender === option.value ? 'selected' : ''}`}
-              onClick={() => setGender(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl label="מין" options={GENDER_OPTIONS} value={gender} onChange={setGender} />
       </div>
       <div className="form-field">
-        <span>כושר מוגבל</span>
-        <div className="segmented-control" role="radiogroup" aria-label="כושר מוגבל">
-          {LIMITED_FITNESS_OPTIONS.map((option) => (
-            <button
-              key={option.label}
-              type="button"
-              role="radio"
-              aria-checked={limitedFitnessLevel === option.value}
-              className={`segment ${limitedFitnessLevel === option.value ? 'selected' : ''}`}
-              onClick={() => setLimitedFitnessLevel(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <span>כושר מוגבל (כ"מ)</span>
+        <SegmentedControl
+          label="כושר מוגבל"
+          options={LIMITED_FITNESS_OPTIONS}
+          value={limitedFitnessLevel}
+          onChange={setLimitedFitnessLevel}
+        />
       </div>
       <div className="form-pair">
-        <label className="form-field">
-          <span>גדוד</span>
-          <select
-            value={battalion ?? ''}
-            onChange={(event) => setBattalion((event.target.value || null) as Battalion | null)}
-          >
-            <option value="">ללא</option>
-            {BATTALIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </label>
+        <BattalionSelect label="גדוד" value={battalion} onChange={setBattalion} />
         <TestLevelField battalion={battalion} gender={gender} value={testLevel} onChange={setTestLevel} />
       </div>
       <label className="form-field">
@@ -156,6 +108,7 @@ export function EditSoldierForm({ soldier, teams, onClose }: EditSoldierFormProp
           onChange={(event) => setIsPraying(event.target.checked)}
         />
       </label>
+      <StartWaveSelect soldier={soldier} waves={waves} teams={teams} value={startWaveId} onChange={setStartWaveId} />
       {error && (
         <p className="field-error" role="alert">
           {error}

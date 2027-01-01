@@ -25,12 +25,14 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
   {
     header: 'סוג',
     valueOf: ({ score, soldier }) => {
-      const isLimited = soldier.limitedFitnessLevel === 2
+      const level = soldier.limitedFitnessLevel
+      const isLimited = level === 1 || level === 2
+      if (level === 3) return 'כ"מ 3'
       if (score.grade === 'missing') return null
       if (score.grade === 'walking') return 'הליכה'
-      if (score.grade === 'pushUpsOnly') return isLimited ? 'כ"מ 2' : 'כוח'
-      if (score.grade === 'exempt') return isLimited ? 'כ"מ 2+0' : 'פטור'
-      return 'ריצה'
+      if (score.grade === 'pushUpsOnly') return isLimited ? `כ"מ ${level}` : 'כוח'
+      if (score.grade === 'exempt') return isLimited ? `כ"מ ${level}+0` : 'פטור'
+      return soldier.limitedFitnessLevel === 0 ? 'כ"מ 0' : 'ריצה'
     },
   },
   {
@@ -89,8 +91,8 @@ export const RESULTS_COLUMNS: ResultsColumn[] = [
     header: 'ציון סופי',
     valueOf: ({ score, finalScore }) =>
       score.grade === 'walking' && score.status === 'failed' ? 'לא עבר הליכה' : finalScore,
-    style: (cell, { finalScore, soldier }) => {
-      if (isExcellentFinal(finalScore, soldier)) fillByGrade(cell, 'excellent')
+    style: (cell, report) => {
+      if (isExcellentReport(report)) fillByGrade(cell, 'excellent')
     },
   },
   {
@@ -122,6 +124,12 @@ export function finalStatusLabel({ score, pushUps, combat }: SoldierReport): str
 }
 
 // Passed both parts, failed one, or not decided yet.
+// Excellent: a final score of 95 and up, never for כ"מ, and never for one who failed a part
+// (a failed run with a high weighted score is still a fail).
+export function isExcellentReport(report: SoldierReport): boolean {
+  return isExcellentFinal(report.finalScore, report.soldier) && finalOutcome(report) !== 'failed'
+}
+
 export function finalOutcome({ score, pushUps, combat }: SoldierReport): 'passed' | 'failed' | null {
   if (combat && score.status !== 'toReview' && score.status !== 'missingResults') return combat.outcome
   if (score.status === 'failed' || pushUps === 'failed') return 'failed'
@@ -140,11 +148,22 @@ export function issueColumns(hasRunBegun: boolean): ResultsColumn[] {
 // a soldier without a finish number just has the run to come; once the run has begun, a
 // timing problem is shown as it is.
 export function describeMissing(report: SoldierReport, hasRunBegun: boolean): string {
-  const { score, combat, pushUps, timingIssue } = report
-  if (hasRunBegun && timingIssue) return timingIssue
+  const level = report.soldier.limitedFitnessLevel
+  // The כ"מ level first, so the list says at a glance who walks and who does not run.
+  const mark = level === null || level === undefined ? '' : `כ"מ ${level} · `
+  return mark + describeMissingPart(report, hasRunBegun)
+}
+
+function describeMissingPart(report: SoldierReport, hasRunBegun: boolean): string {
+  const { score, combat, pushUps, timingIssue, soldier } = report
+  const isWalker = soldier.limitedFitnessLevel === 1
+  const noBib = soldier.bib === null || soldier.bib === undefined
+  if (hasRunBegun && timingIssue && !(noBib && isWalker)) return timingIssue
   if (score.status === 'toReview') return finalStatusLabel(report)
   const parts = [
-    ...(report.runSeconds === null && score.grade !== 'pushUpsOnly' && score.grade !== 'exempt' ? ['ריצה'] : []),
+    ...(report.runSeconds === null && score.grade !== 'pushUpsOnly' && score.grade !== 'exempt'
+      ? [isWalker ? 'הליכה' : 'ריצה']
+      : []),
     ...(combat
       ? combat.missing.filter((event) => event !== 'run').map((event) => combatEventLabel(event, combat.track))
       : pushUps === 'missing'
@@ -159,7 +178,7 @@ export function describeMissing(report: SoldierReport, hasRunBegun: boolean): st
 // missing list says what is still to come.
 export function listsOf(reports: SoldierReport[]) {
   const excellent = reports
-    .filter(({ finalScore, soldier }) => isExcellentFinal(finalScore, soldier))
+    .filter(isExcellentReport)
     .sort(
       (first, second) =>
         second.finalScore! - first.finalScore! || (first.runSeconds ?? Infinity) - (second.runSeconds ?? Infinity),
