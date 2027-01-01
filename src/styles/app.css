@@ -126,15 +126,6 @@ a {
   flex: none;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* Times and numbers read left to right inside the Hebrew. */
 .number {
   direction: ltr;
