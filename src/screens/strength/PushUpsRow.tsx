@@ -5,7 +5,7 @@ import { Sheet } from '../../components/Sheet'
 import { StatusTag } from '../../components/StatusTag'
 import { setPushUps, setPushUpsExempt } from '../../db/pushUpsRepository'
 import type { Soldier, Test } from '../../db/schema'
-import { parsePushUps, pushUpsScore, pushUpsStatus } from '../../scoring/pushUps'
+import { isExemptFromPushUps, parsePushUps, pushUpsScore, pushUpsStatus } from '../../scoring/pushUps'
 
 interface PushUpsRowProps {
   test: Test
@@ -22,6 +22,8 @@ export function PushUpsRow({ test, soldier, teamLabel, isReadOnly, inputRef, onS
   const [draft, setDraft] = useState<string | null>(null)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isInvalid, setIsInvalid] = useState(false)
+  // כ"מ 0 only runs and כ"מ 3 is not tested, so there is no exemption to turn on or off.
+  const isExemptByLevel = soldier.limitedFitnessLevel === 0 || soldier.limitedFitnessLevel === 3
   const status = pushUpsStatus(test, soldier)
   const score = pushUpsScore(test, soldier)
   const shownText = draft ?? (saved === null ? '' : String(saved))
@@ -61,7 +63,7 @@ export function PushUpsRow({ test, soldier, teamLabel, isReadOnly, inputRef, onS
         </span>
         <SoldierDetailButtons soldier={soldier} isReadOnly={isReadOnly} />
       </div>
-      {soldier.isPushUpsExempt ? (
+      {isExemptFromPushUps(soldier) ? (
         <span className="exempt-box">פטור</span>
       ) : (
         <input
@@ -95,18 +97,20 @@ export function PushUpsRow({ test, soldier, teamLabel, isReadOnly, inputRef, onS
       {isMenuOpen && (
         <Sheet title={soldier.name} onClose={() => setIsMenuOpen(false)}>
           <p className="hint-text">{describeExemption(soldier, saved)}</p>
-          <button
-            type="button"
-            className="button"
-            // As before, a count that was typed is cleared by hand first, never by this button.
-            disabled={saved !== null}
-            onClick={() => {
-              setIsMenuOpen(false)
-              void setPushUpsExempt(soldier.id, !soldier.isPushUpsExempt)
-            }}
-          >
-            {soldier.isPushUpsExempt ? 'ביטול פטור' : 'פטור משכיבות סמיכה'}
-          </button>
+          {!isExemptByLevel && (
+            <button
+              type="button"
+              className="button"
+              // As before, a count that was typed is cleared by hand first, never by this button.
+              disabled={saved !== null}
+              onClick={() => {
+                setIsMenuOpen(false)
+                void setPushUpsExempt(soldier.id, !soldier.isPushUpsExempt)
+              }}
+            >
+              {soldier.isPushUpsExempt ? 'ביטול פטור' : 'פטור משכיבות סמיכה'}
+            </button>
+          )}
         </Sheet>
       )}
     </li>
@@ -114,6 +118,8 @@ export function PushUpsRow({ test, soldier, teamLabel, isReadOnly, inputRef, onS
 }
 
 function describeExemption(soldier: Soldier, saved: number | null): string {
+  if (soldier.limitedFitnessLevel === 0) return 'בכ״מ 0 רק רצים, בלי שכיבות סמיכה. הציון הסופי הוא ציון הריצה.'
+  if (soldier.limitedFitnessLevel === 3) return 'בכ״מ 3 לא נבחנים, לא בריצה ולא בשכיבות סמיכה.'
   if (soldier.isPushUpsExempt) return 'יש פטור משכיבות סמיכה. ביטול הפטור מחזיר את התיבה להזנה.'
   if (saved !== null) return `כבר הוזנו ${saved} שכיבות. כדי לסמן פטור, מוחקים קודם את המספר.`
   if (soldier.limitedFitnessLevel === 2) return 'בכ״מ 2 אין ריצה, ולכן פטור משכיבות הוא פטור מכל המבחן.'

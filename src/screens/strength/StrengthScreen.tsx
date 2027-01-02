@@ -6,7 +6,7 @@ import { ProgressBar } from '../../components/ProgressBar'
 import { Sheet } from '../../components/Sheet'
 import type { Soldier, Team } from '../../db/schema'
 import { rulesOfTest } from '../../scoring/rules/rulesOfTest'
-import { pushUpsStatus } from '../../scoring/pushUps'
+import { isExemptFromPushUps, pushUpsStatus } from '../../scoring/pushUps'
 import { buildSoldierReports } from '../../scoring/soldierReports'
 import { useRole } from '../../space/roleContext'
 import { CombatRow } from './CombatRow'
@@ -51,7 +51,7 @@ export function StrengthScreen() {
   }).length
   // Every box in screen order, so Enter always moves to the next one.
   const cellOrder = [
-    ...staff.filter((soldier) => !soldier.isPushUpsExempt).map((soldier) => `${soldier.id}:pushUps`),
+    ...staff.filter((soldier) => !isExemptFromPushUps(soldier)).map((soldier) => `${soldier.id}:pushUps`),
     ...fighters.flatMap((soldier) => COMBAT_CELLS.map(({ field }) => `${soldier.id}:${field}`)),
   ]
   const registerInput = (key: string, input: HTMLInputElement | null) => {
